@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import SenateMagicWall from "./SenateMagicWall";
+import ElectionCenter2028 from "./ElectionCenter2028";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
