@@ -1,0 +1,71 @@
+# Automated polling data: source audit and implementation plan
+
+**Audit date:** 5 December 2026  
+**Scope:** 2028 presidential, U.S. Senate and U.S. House polling  
+**Status:** source discovery completed; no third-party feed is yet approved for production ingestion.
+
+## Executive decision
+
+Do not connect a broad aggregator feed directly to the production poll table yet. The available services are useful discovery and research sources, but the audit found important gaps between a feed being technically accessible and its rows being suitable for this site's 2028 polling dataset.
+
+The current ingestion pipeline is deliberately conservative: a poll must map to a known race, pass arithmetic and metadata validation, and link to a source domain approved for the named pollster. Keep those controls. Add provider-level provenance and explicit licence metadata before accepting aggregator-supplied rows whose underlying pollster source differs from the feed host.
+
+## Source findings
+
+| Source | Machine-readable access | What the audit confirmed | 2028 suitability |
+|---|---|---|---|
+| [Polling Forecast](https://pollingforecast.com/us/data) | Public JSON API, no key; documented 10-minute cache and 120 requests/minute ceiling | The documented polls endpoint is explicitly the **2026 cycle**. Its 2028 item is an early Electoral College projection, not a 2028 poll feed. Each row carries source grade and licence information; Wikipedia-derived rows are CC BY-SA 4.0. | Do not import its 2026 poll feed into 2028. Re-audit when a dedicated 2028 polling dataset is published. |
+| [ElectionsUSA](https://electionsusa.org/data) | Public CSV/JSON downloads and static JSON endpoints; descriptive User-Agent requested | Its compilation is CC BY 4.0 with attribution. Wikipedia-derived rows are CC BY-SA 4.0. The published endpoint list includes hypothetical 2028 presidential matchup series, not a verified all-office 2028 poll feed. | Potential first integration for explicitly identified 2028 presidential matchup polls, after validating row-level source, licence, cycle and pollster mapping. Not a complete Senate/House solution. |
+| [Decision Labs](https://decisionlabs.ai/docs/api) | Public JSON API and OpenAPI 3.1; documented rate limits | The documented bulk poll export is for the 2026 cycle. Underlying source data remains subject to original licences. | Not a 2028 polling source at present. |
+| [FiveThirtyEight archive](https://github.com/fivethirtyeight/data) | Public historical CSV archive | Useful for historical research and pollster-performance analysis; it is not a live feed. | Historical data only. Never treat it as current 2028 polling. |
+| [YouGov](https://yougov.com/en-us/topics/topic/Elections) | Public reports; no confirmed open polling API in this audit | Its public-data terms and anti-automation restrictions need to be respected; do not scrape it without written permission. | Manual/source-link workflow only unless permission or a documented licensed feed is obtained. |
+| Direct pollster releases | Usually HTML, PDF or press releases rather than stable feeds | Availability, automation permissions and reuse terms vary by pollster. Some providers explicitly restrict automated access or redistribution. | Build individual adapters only after source-specific terms and robots rules are checked. |
+
+The endpoints and terms above were checked on 5 December 2026. A public URL is not, by itself, evidence that the underlying poll figures may be republished. Keep a dated source/terms review with each production connector.
+
+## Production acceptance rules
+
+A source connector must not be enabled until all of these are true:
+
+1. **Cycle and race are explicit.** Only rows that identify an eligible 2028 contest can enter a 2028 dataset. A date alone is not enough to determine the election cycle.
+2. **Pollster identity is resolved.** Preserve the named pollster separately from the aggregator/provider that supplied the row. Never label the aggregator as the pollster.
+3. **Primary source is retained.** Store the pollster's release URL where available, plus the provider URL, provider row ID and retrieval timestamp.
+4. **Licence is row-aware.** Retain the source grade and licence. Exclude rows with unknown, incompatible or unclear reuse terms pending review. CC BY-SA material must not silently be mixed into a differently licensed export.
+5. **No unsupported inference.** Missing sponsor, sample size, population, field dates, margin of error or candidate share stays null. Do not infer candidate identities from a matchup label.
+6. **Race/candidate matching is deterministic.** Unknown candidates, ambiguous race labels, non-election issue polls and approval/favorability polls go to a review queue rather than a contest average.
+7. **Arithmetic is checked.** Candidate shares and undecided/other values must pass validation. Re-uploads and corrections must be recorded, not silently overwritten.
+8. **Attribution is visible.** Show the provider and pollster attribution required by the applicable licence alongside the poll details and in downloadable datasets.
+9. **Fetch policy is respected.** Respect published rate limits, robots directives and terms. Treat 401, 403, 429 and 503 as a stop/manual-review condition; never work around a block.
+10. **Audit trail is durable.** Preserve a content hash, retrieval timestamp, parser version and correction/supersession relationship for each accepted source record.
+
+## Recommended phased rollout
+
+### Phase 1 — safe foundations (current branch)
+
+- Keep the 2028 election catalogue separate from historical 2026 Senate records.
+- Keep the Emerson adapter restricted to its known 2026 Senate scope.
+- Record provider provenance and licence metadata in the normalized model before enabling an aggregator adapter.
+- Add fixture tests for each provider's documented response shape and negative tests for wrong-cycle, unknown-pollster and unknown-race rows.
+- Keep the UI honest: show "No verified 2028 polling yet" rather than reusing 2026 polls or displaying hypothetical projections as polls.
+
+### Phase 2 — first approved feed
+
+- Re-check ElectionsUSA's 2028 endpoint contents and per-row source metadata at implementation time.
+- Start with a narrowly scoped presidential adapter only if real poll rows, pollster identities, source URLs and licence labels are present and parseable.
+- Route Senate and House feeds separately; do not assume the provider has adequate coverage because presidential endpoints exist.
+- Add a corrections log and provider freshness status to the API.
+
+### Phase 3 — broader coverage
+
+- Add direct pollster adapters only after a written source/terms review and a fixture from the real release.
+- Seed Senate contests and House districts from authoritative election-reference data, including special elections and the correct congressional-district vintage.
+- Keep House projections in a separate model/projection type. A projection must never be rendered or exported as a poll.
+- Publish source notes, methodology, data freshness and a downloadable provenance manifest.
+
+## Current repository status (important)
+
+The repository has an adapter-based ingestion pipeline, PostgreSQL storage, validation, deduplication and an ingestion-status API. Emerson is the only implemented pollster adapter, and it is intentionally limited to the historical 2026 Senate race.
+
+The recurring GitHub Actions ingestion schedule is currently disabled because there is no configured deployed API URL or ingestion secret. The workflow can be run manually, but that is not the same as a live automated polling service. The 2028 frontend is currently a safe setup shell and is not yet connected to an active 2028 poll feed.
+
+**Therefore: automated 2028 polling is not live yet.** The next implementation milestone is to introduce provider provenance/licence fields and an approved 2028 race registry, then add a narrowly scoped adapter with fixture-backed tests. Do not claim that polls update automatically on the public site until the API, database, scheduler and frontend connection have all been deployed and verified end to end.
