@@ -4,6 +4,6 @@ import ElectionCenter2028 from "./ElectionCenter2028";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <SenateMagicWall />
+    <ElectionCenter2028 />
   </React.StrictMode>
 );
