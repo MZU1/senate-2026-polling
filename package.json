@@ -7,7 +7,14 @@
     "test": "test"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:validate && npm run test:weighting",
+    "typecheck": "tsc --noEmit",
+    "test:dedupe": "tsx test/dedupe.test.ts",
+    "test:emerson": "tsx test/emerson.test.ts",
+    "test:emerson-extraction": "tsx test/emerson-extraction.test.ts",
+    "test:pipeline": "tsx test/pipeline.test.ts",
+    "test:validate": "tsx test/validate.test.ts",
+    "test:weighting": "tsx test/weighting.test.ts"
   },
   "keywords": [],
   "author": "",
