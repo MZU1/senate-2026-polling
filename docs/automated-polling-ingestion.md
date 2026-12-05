@@ -15,13 +15,13 @@ The current ingestion pipeline is deliberately conservative: a poll must map to 
 | Source | Machine-readable access | What the audit confirmed | 2028 suitability |
 |---|---|---|---|
 | [Polling Forecast](https://pollingforecast.com/us/data) | Public JSON API, no key; documented 10-minute cache and 120 requests/minute ceiling | The documented polls endpoint is explicitly the **2026 cycle**. Its 2028 item is an early Electoral College projection, not a 2028 poll feed. Each row carries source grade and licence information; Wikipedia-derived rows are CC BY-SA 4.0. | Do not import its 2026 poll feed into 2028. Re-audit when a dedicated 2028 polling dataset is published. |
-| [ElectionsUSA](https://electionsusa.org/data) | Public CSV/JSON downloads and static JSON endpoints; descriptive User-Agent requested | Its compilation is CC BY 4.0 with attribution. Wikipedia-derived rows are CC BY-SA 4.0. The published endpoint list includes hypothetical 2028 presidential matchup series, not a verified all-office 2028 poll feed. | Potential first integration for explicitly identified 2028 presidential matchup polls, after validating row-level source, licence, cycle and pollster mapping. Not a complete Senate/House solution. |
+| [ElectionsUSA](https://electionsusa.org/data) | Public CSV/JSON downloads and static JSON endpoints; descriptive User-Agent requested | It publishes limited 2028 presidential matchup and primary endpoints. The inspected matchup endpoint exposed pollster, sponsor, field dates, sample/population, candidate shares and original source URLs; its published CSV labels the inspected rows `source_type=wikipedia`. The compilation is CC BY 4.0, while Wikipedia-derived rows are CC BY-SA 4.0. The feed also exposes a weighted average/trend, which is not raw poll data. | Discovery and cross-checking only for now. Do not ingest its averages or trust every row automatically. A presidential-only adapter may be considered after verifying each underlying poll against its original release, preserving the row-level CC BY-SA attribution/share-alike requirements and resolving candidate matchup semantics. No equivalent verified Senate/House feed was found. |
 | [Decision Labs](https://decisionlabs.ai/docs/api) | Public JSON API and OpenAPI 3.1; documented rate limits | The documented bulk poll export is for the 2026 cycle. Underlying source data remains subject to original licences. | Not a 2028 polling source at present. |
 | [FiveThirtyEight archive](https://github.com/fivethirtyeight/data) | Public historical CSV archive | Useful for historical research and pollster-performance analysis; it is not a live feed. | Historical data only. Never treat it as current 2028 polling. |
 | [YouGov](https://yougov.com/en-us/topics/topic/Elections) | Public reports; no confirmed open polling API in this audit | Its public-data terms and anti-automation restrictions need to be respected; do not scrape it without written permission. | Manual/source-link workflow only unless permission or a documented licensed feed is obtained. |
 | Direct pollster releases | Usually HTML, PDF or press releases rather than stable feeds | Availability, automation permissions and reuse terms vary by pollster. Some providers explicitly restrict automated access or redistribution. | Build individual adapters only after source-specific terms and robots rules are checked. |
 
-The endpoints and terms above were checked on 5 December 2026. A public URL is not, by itself, evidence that the underlying poll figures may be republished. Keep a dated source/terms review with each production connector.
+The endpoints and terms above were checked on 5 December 2026. The ElectionsUSA sample endpoint reported 20 total underlying polls (7 included in its weighted average) as of 5 December 2026; this is a source inventory, not a count of verified 2028 election polls for our product. The sample records included original source links, but the inspected CSV rows were marked `wikipedia`, and the API response did not supply all fields our normalized poll model expects (notably a consistently structured margin of error). A public URL is not, by itself, evidence that the underlying poll figures may be republished. Keep a dated source/terms review with each production connector.
 
 ## Production acceptance rules
 
@@ -44,14 +44,14 @@ A source connector must not be enabled until all of these are true:
 
 - Keep the 2028 election catalogue separate from historical 2026 Senate records.
 - Keep the Emerson adapter restricted to its known 2026 Senate scope.
-- Record provider provenance and licence metadata in the normalized model before enabling an aggregator adapter.
+- Record provider provenance and licence metadata in the normalized model before enabling an aggregator adapter. The provider and the original pollster must remain distinct.
 - Add fixture tests for each provider's documented response shape and negative tests for wrong-cycle, unknown-pollster and unknown-race rows.
 - Keep the UI honest: show "No verified 2028 polling yet" rather than reusing 2026 polls or displaying hypothetical projections as polls.
 
 ### Phase 2 — first approved feed
 
-- Re-check ElectionsUSA's 2028 endpoint contents and per-row source metadata at implementation time.
-- Start with a narrowly scoped presidential adapter only if real poll rows, pollster identities, source URLs and licence labels are present and parseable.
+- Treat ElectionsUSA's 2028 matchup endpoints as a discovery index, not a trusted bulk import.
+- Start with a narrowly scoped presidential adapter only after independently verifying each underlying poll against its primary release, recording its original pollster, sponsor, source URL, field dates, sample/population and licence lineage.
 - Route Senate and House feeds separately; do not assume the provider has adequate coverage because presidential endpoints exist.
 - Add a corrections log and provider freshness status to the API.
 
@@ -68,4 +68,4 @@ The repository has an adapter-based ingestion pipeline, PostgreSQL storage, vali
 
 The recurring GitHub Actions ingestion schedule is currently disabled because there is no configured deployed API URL or ingestion secret. The workflow can be run manually, but that is not the same as a live automated polling service. The 2028 frontend is currently a safe setup shell and is not yet connected to an active 2028 poll feed.
 
-**Therefore: automated 2028 polling is not live yet.** The next implementation milestone is to introduce provider provenance/licence fields and an approved 2028 race registry, then add a narrowly scoped adapter with fixture-backed tests. Do not claim that polls update automatically on the public site until the API, database, scheduler and frontend connection have all been deployed and verified end to end.
+**Therefore: automated 2028 polling is not live yet.** The next implementation milestone is to introduce provider provenance/licence fields and an approved 2028 race registry, then add a narrowly scoped adapter with fixture-backed tests. The cycle-aware runner now enumerates all database races, while each adapter remains responsible for refusing unsupported cycles. Do not claim that polls update automatically on the public site until the API, database, scheduler and frontend connection have all been deployed and verified end to end.
