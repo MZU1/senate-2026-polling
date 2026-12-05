@@ -7,28 +7,35 @@ Every other pollster is still the map's original hand-compiled snapshot, untouch
 
 ## Run it yourself
 
+Requirements: Node.js (see the versions supported by the installed dependencies) and npm.
+The unit/integration-style test fixtures are local; they do not require a database or network access.
+
+```bash
+npm ci
+npm test          # runs all six existing test suites
+npm run typecheck # TypeScript check for the root ingestion/API code
+npm --prefix web install
+npm --prefix web run build
 ```
-npm install
-npx tsc --noEmit                        # 0 errors across the whole codebase
 
-# unit/integration tests (no DB required)
-npx tsx test/emerson.test.ts            # real adapter vs. two real fetched pages (IA, TX -- different phrasing)
-npx tsx test/emerson-extraction.test.ts # Readability HTML extraction vs. a realistic synthetic page
-npx tsx test/dedupe.test.ts
-npx tsx test/validate.test.ts
-npx tsx test/weighting.test.ts
-npx tsx test/pipeline.test.ts
+To initialise the database, set `DATABASE_URL` and pass the current map source file to the seed script:
 
-# the real system (needs Postgres -- see below)
+```bash
 export DATABASE_URL=postgresql://app:PASSWORD@HOST:5432/elections_polling
-npx tsx db/seed.ts /path/to/3senate-2026-magic-wall.tsx   # one-time: pollsters + races
-npx tsx api/server.ts                    # the data service, port 4001 by default
-npx tsx ingestion/scheduler-daemon.ts    # the recurring ingestion loop (long-lived process)
+npx tsx db/seed.ts web/src/SenateMagicWall.tsx
 ```
 
-All 6 test suites pass, 58 assertions total. Everything below "the real system" was run
-against an actual local Postgres 16 instance this session, not simulated -- see "What was
-actually run and verified" below for the specific commands and results.
+Then start the API and, if using a continuously running worker, the scheduler:
+
+```bash
+npx tsx api/server.ts
+npx tsx ingestion/scheduler-daemon.ts
+```
+
+The API and scheduler require a reachable PostgreSQL database. The web map is built separately
+from the `web/` directory and reads the polling API URL from `VITE_POLLING_API_BASE`.
+Do not treat a successful local build or fixture test as proof that a live data source or
+public deployment is operational.
 
 ## What changed this session
 
