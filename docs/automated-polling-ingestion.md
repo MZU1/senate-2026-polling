@@ -10,6 +10,16 @@ Do not connect a broad aggregator feed directly to the production poll table yet
 
 The current ingestion pipeline is deliberately conservative: a poll must map to a known race, pass arithmetic and metadata validation, and link to a source domain approved for the named pollster. Keep those controls. Add provider-level provenance and explicit licence metadata before accepting aggregator-supplied rows whose underlying pollster source differs from the feed host.
 
+## Research-tool findings and confidence
+
+A TinyFish deep-research report was used as a discovery aid (5 December 2026). It is useful for locating candidate providers, endpoints, licensing leads and implementation risks, but it is not itself a data source or legal opinion. Its broad summary describes several open APIs and 2028 coverage; those claims must be reconciled with direct endpoint inspection before implementation.
+
+In particular, direct inspection of the ElectionsUSA sample feed found records marked `source_type=wikipedia`, while the research report describes broader structured coverage. The inspected ElectionsUSA data is therefore not approved for automatic poll ingestion. Use it only to discover candidate poll releases; verify each record against its original pollster/commissioning source and preserve the applicable attribution and share-alike obligations. Do not ingest provider-calculated averages as individual polls.
+
+The report also describes Polling Forecast endpoints and wider cycle coverage, but the previously inspected feed evidence did not establish a stable, complete 2028 poll feed suitable for this application's President/Senate/House schema. No Polling Forecast adapter is approved until the exact endpoint, current 2028 records, row-level source grade, terms and update behaviour are independently reproduced and fixture-tested.
+
+**Decision:** TinyFish is helpful for research and source discovery, not a substitute for source verification. No third-party aggregator is currently trusted as an unattended production import source. A source may be used only after its live records, original provenance, licence/terms and correction behaviour pass the acceptance checks below.
+
 ## Source findings
 
 | Source | Machine-readable access | What the audit confirmed | 2028 suitability |
