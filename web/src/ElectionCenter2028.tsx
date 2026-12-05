@@ -53,6 +53,18 @@ export default function ElectionCenter2028() {
         <Metric label="Election areas" value="3" detail="President · Senate · House"/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
       </section>
+      <section className="ec-card" style={{padding:20,marginBottom:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+          <div><div className="ec-eyebrow">The verification desk</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 4px"}}>From source to published poll.</h2><p className="ec-muted" style={{fontSize:12,lineHeight:1.6,margin:0,maxWidth:650}}>A poll is published only after its original release, election cycle, race, field dates and reported figures can be checked. Aggregator feeds help us discover records; they do not automatically make a record publishable.</p></div>
+          <a className="ec-source" href="https://agent.tinyfish.ai/research/01a247bc-9e6f-7b30-96de-889084884f8c" target="_blank" rel="noreferrer" style={{fontSize:11}}>Read source research ↗</a>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginTop:17}} className="ec-metrics">
+          {[["01 · DISCOVER","Find candidate records","Public feeds and pollster releases"],["02 · VERIFY","Check the original poll","Pollster, sponsor, dates and methodology"],["03 · PUBLISH","Keep a full audit trail","Corrections, attribution and cycle checks"]].map(([step,title,detail])=><div key={step} style={{padding:14,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}><div className="ec-eyebrow">{step}</div><div style={{fontSize:13,fontWeight:650,marginTop:8}}>{title}</div><div className="ec-muted" style={{fontSize:11,lineHeight:1.5,marginTop:5}}>{detail}</div></div>)}
+        </div>
+        <div style={{display:"flex",gap:10,alignItems:"flex-start",padding:"12px 13px",marginTop:13,border:"1px solid rgba(227,180,91,.28)",borderRadius:10,background:"rgba(227,180,91,.06)"}}>
+          <span style={{color:C.gold,fontSize:15}}>!</span><div><div style={{fontSize:12,fontWeight:650}}>ElectionsUSA: discovery only, not an automatic import</div><div className="ec-muted" style={{fontSize:11,lineHeight:1.55,marginTop:3}}>The inspected 2028 feed includes Wikipedia-attributed rows. We will not treat its averages or every listed record as verified polling. Original poll releases and reuse terms must be checked before publication.</div></div>
+        </div>
+      </section>
       <section className="ec-content" style={{display:"grid",gridTemplateColumns:"minmax(0,1.55fr) minmax(280px,.85fr)",gap:14}}>
         <div className="ec-card" style={{minHeight:365,padding:22,position:"relative",overflow:"hidden"}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
