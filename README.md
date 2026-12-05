@@ -1,10 +1,10 @@
-# 2026 Senate Polling Map
+# U.S. Election Center
 
-An interactive view of the 2026 U.S. Senate races, combining race ratings, polling data and a state-level map. The project includes a React/Vite frontend and a Node.js/TypeScript polling-data service backed by PostgreSQL.
+An interactive U.S. election platform being prepared for the 2028 presidential, Senate and House elections. The project includes a React/Vite frontend and a Node.js/TypeScript polling-data service backed by PostgreSQL. The 2026 Senate cycle is retained as historical material.
 
-## Project status
+## Election scope\n\nThe 2028 catalogue defines three separate election areas: president (state-level geography, with an explicit national `US` geography), Senate (state-level races), and House (congressional-district races). These are separate datasets and must not be mixed in one polling average. The catalogue is setup metadata only: it intentionally contains no invented candidates, ratings, race rosters or polling numbers. State and district race records must be loaded from verified election-reference data before they are presented as active.\n\nThe 2026 Senate map and its polling snapshot are historical and must not be used as a fallback for 2028.\n\n## Project status
 
-The frontend currently includes a compiled polling snapshot as its baseline. When the polling API is configured and reachable, it overlays records returned by the ingestion service for the pollsters that have an implemented adapter.
+The existing frontend still contains a compiled 2026 Senate polling snapshot as its baseline. When the polling API is configured and reachable, it overlays records returned by the ingestion service for the pollsters that have an implemented adapter.
 
 The ingestion registry contains 13 pollsters. **Emerson College is currently the only pollster with an implemented automated adapter.** Other pollsters remain in the registry for validation and source attribution, but their records are not automatically collected by this pipeline. Do not interpret the registry as a list of fully automated sources.
 
