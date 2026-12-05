@@ -1,198 +1,123 @@
-# Polling ingestion architecture — status report
+# 2026 Senate Polling Map
 
-Emerson, end to end, for real: official page -> adapter -> validation -> dedup -> **persistent
-Postgres store** -> **HTTP API** -> **the map fetches it live** instead of having it hardcoded.
-Every other pollster is still the map's original hand-compiled snapshot, untouched, per
-"start with Emerson only."
+An interactive view of the 2026 U.S. Senate races, combining race ratings, polling data and a state-level map. The project includes a React/Vite frontend and a Node.js/TypeScript polling-data service backed by PostgreSQL.
 
-## Run it yourself
+## Project status
 
-Requirements: Node.js (see the versions supported by the installed dependencies) and npm.
-The unit/integration-style test fixtures are local; they do not require a database or network access.
+The frontend currently includes a compiled polling snapshot as its baseline. When the polling API is configured and reachable, it overlays records returned by the ingestion service for the pollsters that have an implemented adapter.
+
+The ingestion registry contains 13 pollsters. **Emerson College is currently the only pollster with an implemented automated adapter.** Other pollsters remain in the registry for validation and source attribution, but their records are not automatically collected by this pipeline. Do not interpret the registry as a list of fully automated sources.
+
+There is no public production deployment configured by this repository at present. A successful local build or CI run does not mean that a live database, scheduled ingestion service or public API is running.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `web/` | React/Vite map application |
+| `adapters/` | Pollster-specific source adapters |
+| `config/pollsters.ts` | Pollster allowlist, source domains and ingestion metadata |
+| `ingestion/` | Ingestion pipeline, pass runner and scheduler |
+| `validation/` | Poll validation and duplicate detection |
+| `polling-average/` | Poll aggregation and weighting |
+| `api/` | HTTP API and response contracts |
+| `db/` | PostgreSQL schema, connection and storage implementation |
+| `test/` | Automated test suites and fixtures |
+| `.github/workflows/ci.yml` | Automated test, type-check and frontend build workflow |
+
+## Requirements
+
+- Node.js 22 or a compatible current LTS release
+- npm
+- PostgreSQL for the API and ingestion service
+
+## Install and verify
+
+Install the root dependencies and run the automated checks:
 
 ```bash
 npm ci
-npm test          # runs all six existing test suites
-npm run typecheck # TypeScript check for the root ingestion/API code
-npm --prefix web install
-npm --prefix web run build
+npm test
+npm run typecheck
 ```
 
-To initialise the database, set `DATABASE_URL` and pass the current map source file to the seed script:
+Install the frontend dependencies and create a production build:
 
 ```bash
-export DATABASE_URL=postgresql://app:PASSWORD@HOST:5432/elections_polling
+cd web
+npm ci
+npm run build
+```
+
+The test suites use local fixtures and do not require a live polling source or database. The root TypeScript check covers the API and ingestion code; the Vite build checks the frontend separately.
+
+## Run the data service locally
+
+Create a PostgreSQL database, then apply the schema:
+
+```bash
+psql "$DATABASE_URL" -f db/schema.sql
+```
+
+Seed the pollster registry and Senate races from the map's race definitions:
+
+```bash
 npx tsx db/seed.ts web/src/SenateMagicWall.tsx
 ```
 
-Then start the API and, if using a continuously running worker, the scheduler:
+Set the database connection string and start the API:
 
 ```bash
+export DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+export PORT=4001
+export INGEST_SECRET="$(openssl rand -hex 32)"
+export ALLOWED_ORIGINS="http://localhost:5173"
 npx tsx api/server.ts
-npx tsx ingestion/scheduler-daemon.ts
 ```
 
-The API and scheduler require a reachable PostgreSQL database. The web map is built separately
-from the `web/` directory and reads the polling API URL from `VITE_POLLING_API_BASE`.
-Do not treat a successful local build or fixture test as proof that a live data source or
-public deployment is operational.
+The API exposes:
 
-## What changed this session
+- `GET /health` — process liveness
+- `GET /api/races` — configured races
+- `GET /api/polls?raceId=senate_2026&geographicId=IA` — polls for one geography
+- `GET /api/polls/emerson?raceId=senate_2026` — Emerson records grouped by state
+- `GET /api/polls/average?raceId=senate_2026&geographicId=IA` — weighted average
+- `GET /api/ingestion-status?raceId=senate_2026` — ingestion and database status
+- `POST /api/ingest` — manually run ingestion; requires `Authorization: Bearer $INGEST_SECRET`
 
-- **`adapters/emerson.ts`**: fixed a real bug -- `fetchLatestPolls()` was feeding raw HTML
-  into a plain-text parser (a `text = html` placeholder). Now runs real Readability+jsdom
-  extraction. Also generalized the Senate-sentence regex: Iowa's release says "...for U.S.
-  Senate, 48% support..." but Texas's says "...the U.S. Senate race in a dead heat: 47%
-  support..." -- the original pattern only matched Iowa's phrasing. Now scans a window after
-  any "U.S. Senate" mention rather than requiring that exact prefix. Both real pages parse
-  correctly now; see `test/emerson.test.ts`.
-- **`db/connection.ts`, `db/postgres-store.ts`, `db/seed.ts`** (new): a real `PollStore`
-  implementation against `db/schema.sql` (unmodified), plus a one-time seed script that loads
-  pollsters from `config/pollsters.ts` and races from the map's own `RACES` data.
-- **`ingestion/run-pass.ts`** (new): the real single-pass function -- real `ADAPTERS` (Emerson
-  only), real `PostgresPollStore`, races read from the database. This is what both the
-  scheduler and the API's manual-trigger endpoint call.
-- **`ingestion/scheduler-daemon.ts`** (new): a real, dependency-free recurring scheduler
-  (self-rescheduling `setTimeout`, not `node-cron` -- one less dependency). Ran it for real
-  this session; see below.
-- **`api/server.ts`** (new): a real HTTP API (Node's built-in `http`, no framework) serving
-  `/api/races`, `/api/polls`, `/api/polls/emerson` (bulk), `/api/polls/average`, and
-  `POST /api/ingest`.
-- **The map** (`3senate-2026-magic-wall.tsx`): `POLLS` renamed to `STATIC_POLLS` (unchanged,
-  still the baseline for every non-Emerson pollster). Added a `useEffect` that fetches
-  `/api/polls/emerson` once on mount and a `useMemo` that overlays those rows onto the static
-  baseline -- Emerson's data is no longer hardcoded; everything else is exactly as before if
-  the API is unreachable. The methodology text no longer claims "nothing here is a live API
-  call" -- it now says which pollster is live and reports honestly when the service is down.
-  Total diff: 74 lines changed out of 941, all in one file, none of it touching map/zoom/county
-  rendering or interaction code.
+For the frontend, set `VITE_POLLING_API_BASE` to the API origin at build time. For local Vite development, for example:
 
-## What was actually run and verified this session (not simulated)
+```bash
+cd web
+VITE_POLLING_API_BASE=http://localhost:4001 npm run dev
+```
 
-- Installed Postgres 16 in this dev environment, created a real `app`/`elections_polling`
-  database (not the superuser), ran `db/schema.sql` unmodified against it, seeded it with the
-  real pollster and race data.
-- **Tried the real network fetch for real**: `emersonAdapter.fetchLatestPolls()` against
-  `emersoncollegepolling.com` from this dev sandbox returns `403`, body `Host not in
-  allowlist: emersoncollegepolling.com`, header `x-deny-reason: host_not_allowed`. That's
-  this sandbox's own egress proxy blocking the domain -- not Emerson, not a code bug. Ran the
-  real scheduler daemon for ~20s at a short interval; it fired 3 times unattended, and each
-  time correctly logged 11 real `403` failures to `ingestion_failures` instead of fabricating
-  anything or crashing.
-- To verify everything *downstream* of a successful fetch (which this sandbox cannot produce),
-  `integration/verify-downstream-with-live-fetch.ts` substitutes real, previously live-fetched
-  Emerson text (`integration/live-fetches/*.txt`, fetched 2026-08-26 via a tool with different
-  network access) for the network call only -- every function after that (`parseEmersonPost`,
-  `validatePoll`, `isDuplicateOfExisting`, `ingestOne`, the real Postgres write) is the exact
-  same unmodified code the production path uses. **This script is not part of the deployed
-  system** -- nothing in `scheduler-daemon.ts` or `api/server.ts` calls it.
-  Result: real rows landed in Postgres; re-running it correctly deduped instead of
-  double-inserting; `GET /api/polls/average?geographicId=IA` computed a real weighted margin
-  from those rows via `polling-average/weighting.ts`.
-- `integration/verify-map-merge-logic.js` replays the map component's exact fetch+merge logic
-  against the real running API: confirms Iowa and Texas get live-sourced Emerson rows with
-  every other pollster's row for those states untouched, and confirms a state with no live
-  Emerson data (checked: North Carolina) comes back byte-identical to the static baseline.
+The county boundary files are loaded on demand from `/data/counties` by default. Configure `NEXT_PUBLIC_COUNTY_DATA_BASE` if they are hosted elsewhere.
 
-## What "deployed for real" still requires
+## Automated ingestion
 
-Nothing above is a public deployment -- it's real code, run and verified against a real local
-database in this session. To actually go live:
+The recurring worker can be started as a long-running process:
 
-1. **A real, persistent Postgres instance somewhere that survives restarts** -- Neon, Supabase,
-   RDS, a self-managed instance, anything. Point `DATABASE_URL` at it and run `db/seed.ts`
-   once. (What was verified here was a local Postgres in a dev sandbox; that specific instance
-   does not persist between sessions -- the schema and seed script are what need re-running
-   against wherever this actually gets hosted.)
-2. **Normal outbound network access to emersoncollegepolling.com.** The only thing that failed
-   this session was this sandbox's own egress allowlist -- a real server/VM/container host
-   should reach it fine. Worth actually confirming once deployed, the same way this session
-   did (`curl -I https://emersoncollegepolling.com/`), rather than assuming.
-3. **Something to keep `scheduler-daemon.ts` alive continuously** -- a systemd unit, a Docker
-   container with a restart policy, pm2, or a platform's background-worker primitive
-   (Railway/Render/Fly/an EC2 box). Plain `node`/`tsx` processes don't survive on their own.
-   Alternative: skip the always-on daemon and instead point a platform's own cron primitive
-   (Vercel Cron, a scheduled GitHub Actions workflow, a Cloudflare Cron Trigger) at
-   `POST /api/ingest` on whatever interval you want -- same underlying `runIngestionPass()`
-   either way, so this choice doesn't touch application code.
-4. **Somewhere to run `api/server.ts`** reachable by the deployed map, and
-   `NEXT_PUBLIC_POLLING_API_BASE` (or equivalent) set on the map's build to point at it. It's
-   plain Node `http`, so it runs as-is on any Node host, or its four handlers can be lifted
-   into framework-specific routes (Next.js API routes, Vercel/Cloudflare functions) with
-   minimal change.
+```bash
+DATABASE_URL="$DATABASE_URL" INGEST_INTERVAL_MS=1800000 npx tsx ingestion/scheduler-daemon.ts
+```
 
-## Pollster registry -- 13 requested, 1 with a real adapter, 12 honestly not
+The worker runs immediately and then repeats every 30 minutes by default. It must be kept alive by the host. The API's `POST /api/ingest` endpoint can instead be called by an external scheduler. Both paths use the same ingestion-pass implementation.
 
-- **Emerson**: real adapter, real HTML extraction, tested against two real fetched pages with
-  different phrasing, now wired to a real database and a real API the map actually reads from.
-- **YouGov, Fox News, SurveyUSA, Susquehanna, Data for Progress, TIPP, InsiderAdvantage,
-  St. Anselm, High Point, EPIC-MRA**: `ingestionMethod: "source_page_adapter"` -- the right
-  approach given how these sites work, not built yet. Adding one is: write `adapters/<id>.ts`
-  (Emerson's is the template), add one line to `adapters/index.ts`. Nothing else changes --
-  `run-pass.ts`, the scheduler, the API, and the map's merge logic all already iterate over
-  whichever pollsters have a registered adapter.
-- **Siena (NYT/Siena), Fabrizio Ward/Impact Research**: marked `ingestionMethod: "manual"` --
-  NYT's pages are paywalled/JS-rendered, Fabrizio/Impact don't publish standalone release
-  pages the way Emerson does. Would need a different approach (an NYT API license, etc.) or
-  to stay manual indefinitely -- a legitimate, common choice.
+The ingestion service only fetches sources for which an adapter is registered. It validates records against the pollster allowlist, official source domains and known races, then checks for duplicates before storing them. Failed and rejected records are logged for inspection.
 
-## A bug the tests caught (worth reading, not just believing)
+## Data and methodology notes
 
-My first version of `isSamePoll()` required merged records' candidate shares to match within
-3 points before treating them as duplicates. Testing it against real PollingSource data (three
-"High Point University" listings for one NC release -- a 660-respondent LV cut at 50/45, an
-800-respondent RV cut at 48/41, and an unlabeled variant matching the LV numbers) showed the
-RV cut sitting *outside* that tolerance, so my first version kept it as a separate "poll" --
-silently double-counting one survey. The fix: group by (pollster, race, field-end date) only,
-and let `pickCanonical()` choose the best cut (LV preferred), with a `discrepancies` array so
-callers can see when merged variants disagreed by more than 3 points rather than that spread
-disappearing silently.
+- Source links, pollster identity, field dates, sample size, population and margin of error should be retained when available.
+- Pollster registry entries do not imply that automated collection is implemented.
+- The frontend's compiled snapshot remains available when the live API is not configured or cannot be reached. The interface should distinguish that baseline from successfully fetched records.
+- Poll averages and race ratings are estimates, not guarantees. Review the underlying poll details and methodology before drawing conclusions.
+- Historical pollster adjustments should only be used when their source and definition are documented; missing values should not be inferred.
 
-This session's equivalent: `extractSenateRace`'s original regex only matched Iowa's exact
-phrasing; testing the *real* Texas release (not just the Iowa fixture) against it showed it
-silently returning `null` -- the adapter would have thrown "no Senate result sentence found"
-on a perfectly valid, differently-worded release. Caught by testing against a second real
-page, not by re-reading the first one more carefully.
+## Continuous integration
 
-## GET /api/ingestion-status -- from sketch to real, and verified end-to-end
+The GitHub Actions workflow runs the six existing test suites, checks the root TypeScript code and builds the frontend on pushes to `main` and `improve/**`, and on pull requests targeting `main`.
 
-`api/contract.ts` had sketched an `IngestionStatusResponse` shape but noted nothing called it.
-It's now implemented for real in `api/server.ts`, reading `ingestion_runs` and
-`ingestion_failures` -- both tables already existed and were already being written to by
-`run-pass.ts` via `store.logRun()`/`store.logFailure()`, just never read from. It backs the
-map's admin-only Data Center (`?admin=1`), which now shows real per-pollster last-run status,
-real 24h accepted/duplicate/rejected totals, and a real failure log instead of the placeholder
-"not exposed by this API" text -- and still shows that exact placeholder text if this endpoint
-isn't reachable, same honest-fallback pattern as the rest of the map.
+## Contributing
 
-What was actually run this session, in this sandbox, not just written:
-- Installed Postgres 16 fresh, ran `db/schema.sql` for real, ran `db/seed.ts` against the
-  actual current map file (seeded 13 pollsters, 35 races -- confirming the map/DB seed
-  contract still matches after the map file's grown since the last session).
-- Added `db/seed-ingestion-history.ts` (a dev-only helper, not called by the deployed system)
-  to populate realistic `ingestion_runs`/`ingestion_failures` rows through the real
-  `PostgresPollStore` methods -- not raw INSERTs bypassing the application code the real
-  routes call -- since this sandbox's egress proxy still blocks emersoncollegepolling.com
-  the same way it did last session, so a real live Emerson fetch isn't possible here either.
-- Started the real `api/server.ts` and curled `/api/ingestion-status` -- got back the real
-  seeded counts.
-- Stopped Postgres mid-session and queried again: got `200` with `db.reachable: false` and an
-  error string, not a crash or a `500` -- confirmed the process itself stayed up (the pool's
-  `error` handler absorbed it) and that a monitoring endpoint reporting its own dependency's
-  outage doesn't itself go down. Restarted Postgres, queried a third time with no server
-  restart: recovered to `db.reachable: true` automatically.
-- `npx tsc --noEmit` and all 6 test suites still pass after these changes.
-
-Not verified: this endpoint against real (non-seeded) Emerson-sourced rows, and its behavior
-under concurrent ingestion runs writing to the same tables it's reading from -- both should be
-fine given the existing connection pooling, but "should be fine" isn't "verified," so flagging
-it rather than implying otherwise.
-
-## Provider independence / live-ready architecture
-
-`RaceId` is a free-form string (`"senate_2026"`, `"house_2026"`, `"governor_2026"`,
-`"president_2028"` all work today with zero code changes) precisely so House/Governor/
-President races and future years don't require touching this layer. The map/UI never imports
-anything from `adapters/` or `ingestion/` directly -- it only ever sees poll rows over HTTP, so
-swapping how those rows got there (in-memory -> Postgres, no API -> a real one) didn't touch
-map rendering or interaction code, only the ~70 lines around where it gets its data.
+Add or update tests when changing parsing, validation, deduplication or weighting behavior. For a new automated source, implement and fixture-test its adapter, then register it in `adapters/index.ts` and `config/pollsters.ts`. Keep source attribution and failure handling explicit; do not silently substitute synthetic or stale records for a failed fetch.
