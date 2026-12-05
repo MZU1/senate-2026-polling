@@ -134,7 +134,9 @@ export function parseEmersonPost(text: string, sourceUrl: string, race: { raceId
 export const emersonAdapter: PollAdapter = {
   pollsterId: "emerson",
   async fetchLatestPolls(race) {
-    if (!race.geographicId) return [];
+    // This adapter and its source URLs are explicitly for the 2026 Senate cycle.
+    // Never relabel a historical 2026 release as a 2028 poll if the race runner expands.
+    if (race.raceId !== "senate_2026" || !race.geographicId) return [];
     const stateSlug = STATE_SLUG[race.geographicId];
     if (!stateSlug) return [];
     const url = `https://emersoncollegepolling.com/${stateSlug}-2026-poll/`;
