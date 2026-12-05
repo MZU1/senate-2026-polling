@@ -19,9 +19,9 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 - [2028 official-source inventory](docs/2028-data-sources.md) documents election-reference sources and boundary caveats.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
 
-**Automated 2028 polling is not live yet.** Emerson College is the only implemented pollster adapter, and it is deliberately restricted to the historical 2026 Senate dataset. Other pollsters are listed for future source coverage, not because they are already automated.
+**Automated 2028 polling is not live yet.** Emerson College is the only implemented pollster adapter, and it is deliberately restricted to the historical 2026 Senate dataset. ElectionsUSA publishes limited 2028 presidential matchup feeds, but the inspected raw rows are marked as Wikipedia-sourced and require primary-source and licence review; they are not currently imported. No verified all-office 2028 feed is configured. Other pollsters are listed for future source coverage, not because they are already automated.
 
-The ingestion service has a PostgreSQL store, validation, deduplication and ingestion-status reporting. However, the recurring GitHub Actions schedule is disabled until a deployed API URL and matching secrets are configured. The workflow can be started manually, but that is not a live public polling service.
+The ingestion service has a PostgreSQL store, validation, deduplication and ingestion-status reporting. Its pass runner now enumerates configured database races across election cycles; individual adapters still enforce their own supported-cycle boundaries. However, the recurring GitHub Actions schedule is disabled until a deployed API URL and matching secrets are configured. The workflow can be started manually, but that is not a live public polling service.
 
 The active frontend currently presents a 2028 setup shell and is not connected to a live 2028 poll feed. It must show the absence of verified polling rather than reuse 2026 results or present projections as polls.
 
