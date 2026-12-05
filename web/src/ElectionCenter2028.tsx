@@ -1,0 +1,89 @@
+import React, { useMemo, useState } from "react";
+import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
+
+const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
+const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
+  { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
+  { id:"senate", label:"U.S. Senate", short:"SENATE", note:"State contests with a confirmed seat up" },
+  { id:"house", label:"U.S. House", short:"HOUSE", note:"Individual congressional districts" },
+];
+const sources = [
+  { name:"Federal Election Commission", detail:"Campaign finance filings and registered committees", url:"https://www.fec.gov/data/" },
+  { name:"U.S. Census Bureau", detail:"Official state and congressional district geography", url:"https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" },
+  { name:"State election offices", detail:"Candidate filing, ballot access and certified results", url:"https://www.usa.gov/voting" },
+];
+
+export default function ElectionCenter2028() {
+  const [office,setOffice] = useState<ElectionOffice>("president");
+  const [showNotes,setShowNotes] = useState(false);
+  const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
+  const election = ELECTIONS_2028.find(x=>x.office===office)!;
+  return <div style={{minHeight:"100vh",color:C.ink,background:"radial-gradient(ellipse at 50% -18%, rgba(71,112,159,.22), transparent 50%), "+C.bg,fontFamily:"Inter,ui-sans-serif,system-ui,-apple-system,sans-serif"}}>
+    <style>{`
+      *{box-sizing:border-box}button:focus-visible,a:focus-visible{outline:2px solid ${C.gold};outline-offset:3px}
+      .ec-shell{max-width:1240px;margin:0 auto;padding:28px 26px 56px}
+      .ec-tab{border:1px solid ${C.line};background:transparent;color:${C.muted};border-radius:9px;padding:12px 17px;text-align:left;cursor:pointer;transition:.18s;min-width:150px}
+      .ec-tab[aria-pressed="true"]{color:${C.ink};border-color:rgba(227,180,91,.65);background:linear-gradient(135deg,rgba(227,180,91,.14),rgba(227,180,91,.04));box-shadow:inset 0 0 0 1px rgba(227,180,91,.12)}
+      .ec-card{background:linear-gradient(145deg,rgba(20,34,56,.96),rgba(15,26,43,.96));border:1px solid ${C.line};border-radius:15px}
+      .ec-eyebrow{color:${C.gold};font:10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.8px;text-transform:uppercase}
+      .ec-muted{color:${C.muted}}.ec-source{color:${C.blue};text-decoration:none}.ec-source:hover{text-decoration:underline}
+      @media(max-width:760px){.ec-shell{padding:20px 14px 40px}.ec-tabs{display:grid!important;grid-template-columns:1fr 1fr}.ec-tab{min-width:0}.ec-metrics{grid-template-columns:1fr 1fr!important}.ec-content{grid-template-columns:1fr!important}.ec-heading{font-size:35px!important}}
+    `}</style>
+    <div className="ec-shell">
+      <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,paddingBottom:24,borderBottom:"1px solid "+C.line}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <div style={{width:38,height:38,display:"grid",placeItems:"center",border:"1px solid rgba(227,180,91,.5)",borderRadius:11,color:C.gold,fontFamily:"Georgia,serif",fontSize:20}}>E</div>
+          <div><div style={{fontSize:13,fontWeight:700}}>U.S. Election Center</div><div style={{color:C.faint,fontSize:11,marginTop:3}}>Independent polling & election data</div></div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:8,border:"1px solid "+C.line,background:C.panel,padding:"8px 11px",borderRadius:30,color:C.muted,fontSize:11}}><span style={{width:7,height:7,borderRadius:9,background:C.gold}}/>2028 ELECTION CYCLE</div>
+      </header>
+      <section style={{padding:"43px 0 30px"}}>
+        <div className="ec-eyebrow">Tuesday · November 7, 2028</div>
+        <h1 className="ec-heading" style={{fontFamily:"Georgia,Times New Roman,serif",fontWeight:500,fontSize:48,letterSpacing:-1.6,lineHeight:1.08,margin:"13px 0 12px"}}>The road to <span style={{color:C.gold,fontStyle:"italic"}}>2028.</span></h1>
+        <p style={{maxWidth:650,color:C.muted,fontSize:15,lineHeight:1.7,margin:0}}>Explore the presidential race, control of the Senate and every contest for the House. Verified polling and official election information will be added as reliable sources publish it.</p>
+      </section>
+      <section className="ec-tabs" aria-label="Choose an election" style={{display:"flex",gap:9,flexWrap:"wrap",marginBottom:18}}>
+        {offices.map(item=><button key={item.id} className="ec-tab" aria-pressed={office===item.id} onClick={()=>setOffice(item.id)}>
+          <div style={{font:"10px ui-monospace,monospace",letterSpacing:1.3,color:office===item.id?C.gold:C.faint}}>{item.short}</div>
+          <div style={{fontSize:16,fontWeight:650,marginTop:7}}>{item.label}</div><div style={{fontSize:11,color:C.muted,marginTop:5}}>{item.note}</div>
+        </button>)}
+      </section>
+      <section className="ec-metrics" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}}>
+        <Metric label="Verified 2028 polls" value="0" detail="No poll records imported yet"/>
+        <Metric label="Election areas" value="3" detail="President · Senate · House"/>
+        <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
+      </section>
+      <section className="ec-content" style={{display:"grid",gridTemplateColumns:"minmax(0,1.55fr) minmax(280px,.85fr)",gap:14}}>
+        <div className="ec-card" style={{minHeight:365,padding:22,position:"relative",overflow:"hidden"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
+            <div><div className="ec-eyebrow">{selected.short} · 2028</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:25,margin:"7px 0 4px"}}>{selected.label} overview</h2><div className="ec-muted" style={{fontSize:12}}>{selected.note}</div></div>
+            <span style={{border:"1px solid "+C.line,borderRadius:30,padding:"6px 9px",color:C.gold,fontSize:10,whiteSpace:"nowrap"}}>SETUP PHASE</span>
+          </div>
+          <div style={{height:1,background:C.line,margin:"19px 0"}}/>
+          <div style={{minHeight:190,display:"grid",placeItems:"center",textAlign:"center",padding:20,border:"1px dashed rgba(145,160,183,.28)",borderRadius:12,background:"radial-gradient(ellipse at center,rgba(71,112,159,.10),transparent 68%)"}}>
+            <div><div style={{width:46,height:46,margin:"0 auto 13px",borderRadius:14,display:"grid",placeItems:"center",background:C.panel2,color:C.gold,fontSize:21}}>⌖</div>
+              <div style={{fontSize:14,fontWeight:650}}>Verified race map in preparation</div>
+              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"District boundaries will be added only after the official 121st Congress geography is confirmed.":office==="senate"?"State contests will appear when the 2028 seat roster, including special elections, is verified.":"National and state polling views will appear when qualifying public polls are available."}</p>
+            </div>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,marginTop:14,color:C.faint,fontSize:10}}><span>Geography: {election.geography==="congressional_district"?"Congressional district":"State + national"}</span><span>Election day: {election.electionDay}</span></div>
+        </div>
+        <aside style={{display:"flex",flexDirection:"column",gap:14}}>
+          <div className="ec-card" style={{padding:19}}><div className="ec-eyebrow">Data integrity</div><h3 style={{fontSize:16,margin:"8px 0 12px"}}>No numbers without sources.</h3>
+            {["Source-linked|Every poll must link to its original release.","Methodology visible|Field dates, sample and population shown when published.","Historical data separated|2026 results won't be mixed into 2028 polling."].map((v)=><div key={v} style={{display:"flex",gap:9,alignItems:"flex-start",padding:"10px 0",borderTop:"1px solid "+C.line}}><span style={{color:C.green}}>✓</span><div><div style={{fontSize:12,fontWeight:600}}>{v.split("|")[0]}</div><div className="ec-muted" style={{fontSize:11,marginTop:3}}>{v.split("|")[1]}</div></div></div>)}
+          </div>
+          <div className="ec-card" style={{padding:19}}><div className="ec-eyebrow">Reference data</div><h3 style={{fontSize:16,margin:"8px 0 7px"}}>Official sources</h3><p className="ec-muted" style={{fontSize:11,lineHeight:1.55,margin:"0 0 10px"}}>Primary references for committees, geography and ballot information.</p>
+            {sources.map(source=><a key={source.name} className="ec-source" href={source.url} target="_blank" rel="noreferrer" style={{display:"block",padding:"9px 0",borderTop:"1px solid "+C.line}}><div style={{fontSize:12,fontWeight:650}}>{source.name} ↗</div><div className="ec-muted" style={{fontSize:10,marginTop:3}}>{source.detail}</div></a>)}
+          </div>
+        </aside>
+      </section>
+      <footer style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10,borderTop:"1px solid "+C.line,marginTop:25,paddingTop:17,color:C.faint,fontSize:10}}>
+        <span>U.S. Election Center · 2028 cycle</span><button onClick={()=>setShowNotes(v=>!v)} style={{background:"none",border:0,color:C.blue,cursor:"pointer",padding:4}}>{showNotes?"Hide":"View"} data notes</button><span>2026 cycle retained separately as historical data</span>
+      </footer>
+      {showNotes&&<div className="ec-card" style={{padding:16,marginTop:12,color:C.muted,fontSize:11,lineHeight:1.7}}>2028 race rosters, candidate lists, district boundaries, primary calendars, polling averages and forecasts remain unpublished or unverified in this build. Missing information is intentionally not estimated. The FEC committee register is not a complete ballot list. House district geometry must be checked against the legally applicable 121st Congress boundaries before use.</div>}
+    </div>
+  </div>;
+}
+function Metric({label,value,detail}:{label:string;value:string;detail:string}) {
+  return <div className="ec-card" style={{padding:"16px 18px"}}><div style={{color:C.muted,font:"10px ui-monospace,monospace",letterSpacing:1.1,textTransform:"uppercase"}}>{label}</div><div style={{fontFamily:"Georgia,serif",fontSize:27,marginTop:8,color:C.ink}}>{value}</div><div style={{color:C.muted,fontSize:10,marginTop:4}}>{detail}</div></div>;
+}
