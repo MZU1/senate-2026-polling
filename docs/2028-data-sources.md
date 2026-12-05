@@ -2,7 +2,7 @@
 
 This note records which official sources can support the 2028 election platform and what they do **not** establish. It is a source inventory, not a candidate or race forecast.
 
-## Election coverage
+## Election coverage\n\nThe federal general election date is **November 7, 2028**. The Congressional Research Service confirms this date in its [Election Day: Frequently Asked Questions](https://www.congress.gov/crs_external_products/R/HTML/R46413.web.html). The application catalogue uses this date for all three federal offices; state primary dates and deadlines must be verified separately.
 
 The application is being prepared for three separate 2028 election areas:
 
