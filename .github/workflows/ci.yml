@@ -35,7 +35,7 @@ jobs:
         run: npm run typecheck
 
       - name: Install web dependencies
-        run: npm install
+        run: npm ci
         working-directory: web
 
       - name: Build web app
