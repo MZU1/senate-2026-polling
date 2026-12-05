@@ -28,6 +28,13 @@ export interface PassSummary {
   totalRejected: number;
 }
 
+/** Convert database rows without silently restricting ingestion to a single election cycle. */
+export function mapIngestionRaceRows(
+  rows: Array<{ race_id: RaceId; geographic_id: string | null }>
+): Array<{ raceId: RaceId; geographicId: string | null }> {
+  return rows.map(row => ({ raceId: row.race_id, geographicId: row.geographic_id }));
+}
+
 const INTER_RACE_DELAY_MS = Number(process.env.INGEST_INTER_RACE_DELAY_MS) || 400;
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -36,9 +43,9 @@ export async function runIngestionPass(): Promise<PassSummary> {
   const store = new PostgresPollStore(pool);
 
   const { rows: raceRows } = await pool.query<{ race_id: RaceId; geographic_id: string | null }>(
-    `SELECT race_id, geographic_id FROM races WHERE race_id = 'senate_2026'`
+    `SELECT race_id, geographic_id FROM races ORDER BY race_id, geographic_id NULLS FIRST`
   );
-  const races = raceRows.map(r => ({ raceId: r.race_id, geographicId: r.geographic_id }));
+  const races = mapIngestionRaceRows(raceRows);
   const raceIdSet = new Set(raceRows.map(r => `${r.race_id}::${r.geographic_id ?? ""}`));
   const raceExists = (raceId: string, geographicId: string | null) => raceIdSet.has(`${raceId}::${geographicId ?? ""}`);
 
@@ -57,7 +64,7 @@ export async function runIngestionPass(): Promise<PassSummary> {
         result = await ingestOne(adapter, race, store, raceExists);
       } catch (err) {
         // A single race's unexpected failure (e.g. a dropped DB connection mid-query) must
-        // not abort the rest of the pass — the other ~10 states deserve their own attempt.
+        // not abort the rest of the pass — other configured races deserve their own attempt.
         // ingestOne already catches fetch/adapter errors internally; this catches everything
         // else (store errors, etc.) so one bad race can't take the whole pass down with it.
         const message = err instanceof Error ? err.message : String(err);
