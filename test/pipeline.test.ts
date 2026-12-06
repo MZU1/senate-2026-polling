@@ -28,6 +28,7 @@ async function main() {
   check("run1: fetched 1", run1.fetched === 1);
   check("run1: accepted 1", run1.accepted === 1);
   check("run1: store has 1 poll", store.all().length === 1);
+  check("accepted direct poll gets explicit pending provenance", store.all()[0].provenance?.providerId === "emerson" && store.all()[0].provenance?.license === "unknown" && store.all()[0].provenance?.reviewStatus === "pending");
 
   // --- Run 2: same adapter, SAME poll returned again (simulates a re-run of the scheduler) ---
   const run2 = await ingestOne(fakeAdapter, { raceId: "senate_2026", geographicId: "IA" }, store, raceExists);
