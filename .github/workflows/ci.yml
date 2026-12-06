@@ -64,3 +64,24 @@ jobs:
       - name: Build web app
         run: npm run build
         working-directory: web
+
+      - name: Install pinned Playwright for browser acceptance
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+        working-directory: web
+
+      - name: Install Chromium for browser acceptance
+        run: npx playwright install --with-deps chromium
+        working-directory: web
+
+      - name: Run offline synthetic browser acceptance and capture evidence
+        run: node scripts/synthetic-demo-browser.mjs
+        working-directory: web
+
+      - name: Upload local synthetic demo screenshots and recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-synthetic-demo-browser-evidence
+          path: web/artifacts/
+          if-no-files-found: warn
+          retention-days: 14
