@@ -134,7 +134,8 @@ async function main(): Promise<void> {
         original_source_url TEXT, source_license TEXT, source_grade TEXT,
         source_type TEXT, retrieved_at TIMESTAMPTZ, raw_payload_sha256 TEXT,
         parser_version TEXT, review_status TEXT NOT NULL DEFAULT 'pending',
-        supersedes_poll_id TEXT
+        supersedes_poll_id TEXT,
+        rights_evidence_url TEXT, rights_scope TEXT[] NOT NULL DEFAULT '{}', permission_granted_at TIMESTAMPTZ
       );
       CREATE TABLE races (race_id TEXT NOT NULL, geographic_id TEXT NOT NULL, chamber TEXT NOT NULL,
         PRIMARY KEY (race_id, geographic_id));
@@ -146,6 +147,7 @@ async function main(): Promise<void> {
       "db/migrations/004_poll_review_audit.sql",
       "db/migrations/006_grok_claim_review.sql",
       "db/migrations/007_verified_reviewer_identity.sql",
+      "db/migrations/008_source_rights_scope.sql",
     ]) {
       await databasePool.query(readFileSync(migration, "utf8"));
     }
@@ -155,12 +157,14 @@ async function main(): Promise<void> {
       INSERT INTO polls
         (poll_id,pollster_id,source_url,race_id,geographic_id,field_start,field_end,
          published_at,sample_size,population,margin_of_error,methodology_note,
-         ingestion_method,sample_method,source_license,source_grade,source_type,review_status)
+         ingestion_method,sample_method,source_license,source_grade,source_type,review_status,
+         rights_evidence_url,rights_scope,permission_granted_at)
       VALUES
         ('poll_http_fixture','synthetic_pollster','https://source.example/poll',
          'senate_2028_AZ','AZ','2028-01-02','2028-01-04','2028-01-05T12:00:00Z',
          800,'likely_voters',3.5,'Synthetic HTTP reviewer integration fixture',
-         'manual','live_telephone','permission','A','direct_pollster_release','pending')
+         'manual','live_telephone','permission','A','direct_pollster_release','pending',
+         'https://source.example/permission-record',ARRAY['internal_storage'],now())
     `);
     await databasePool.query(`
       INSERT INTO poll_candidates (poll_id,candidate_name,party,share) VALUES
@@ -175,7 +179,7 @@ async function main(): Promise<void> {
     CF_ACCESS_TEAM_DOMAIN: teamDomain,
     CF_ACCESS_AUDIENCE: audience,
     REVIEWER_EMAILS: "reviewer@example.test",
-    REVIEWER_SCHEMA_VERSION: "007",
+    REVIEWER_SCHEMA_VERSION: "008",
     NODE_EXTRA_CA_CERTS: certPath,
     ...(scopedDatabaseUrl ? { DATABASE_URL: scopedDatabaseUrl } : {}),
   });
