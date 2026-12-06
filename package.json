@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "directories": { "test": "test" },
+  "directories": {
+    "test": "test"
+  },
   "scripts": {
-    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities && npm run test:senate-2028-regular-contests && npm run test:presidential-primary-calendar && npm run test:democratic-early-window && npm run test:republican-early-window && npm run test:democratic-state-implementation && npm run test:presidential-candidate-access",
+    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities && npm run test:senate-2028-regular-contests && npm run test:presidential-primary-calendar && npm run test:democratic-early-window && npm run test:republican-early-window && npm run test:democratic-state-implementation && npm run test:presidential-candidate-access && npm run test:senate-2028-filing-baselines",
     "typecheck": "tsc --noEmit",
     "test:dedupe": "tsx test/dedupe.test.ts",
     "test:emerson": "tsx test/emerson.test.ts",
@@ -32,11 +34,22 @@
     "test:democratic-early-window": "tsx test/democratic-early-window.test.ts",
     "test:republican-early-window": "tsx test/republican-early-window.test.ts",
     "test:democratic-state-implementation": "tsx test/democratic-state-implementation.test.ts",
-    "test:presidential-candidate-access": "tsx test/presidential-candidate-access.test.ts"
+    "test:presidential-candidate-access": "tsx test/presidential-candidate-access.test.ts",
+    "test:senate-2028-filing-baselines": "tsx test/senate-2028-filing-baselines.test.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "devDependencies": { "@types/node": "^26.3.0", "tsx": "^4.23.12", "typescript": "^7.0.2" },
-  "dependencies": { "@mozilla/readability": "^0.6.0", "@types/jsdom": "^30.0.0", "@types/pg": "^8.23.1", "jsdom": "^30.0.1", "pg": "^8.23.0" }
+  "devDependencies": {
+    "@types/node": "^26.3.0",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/pg": "^8.23.1",
+    "jsdom": "^30.0.1",
+    "pg": "^8.23.0"
+  }
 }
