@@ -114,6 +114,8 @@ Several pollsters and state ballot-access processes remain manual/discovery-only
 
 Grok claim extraction is heuristic. Citation-ID validation proves that a cited ID belongs to the supplied evidence set; it does not prove that the sentence is semantically supported by that poll. Human reviewers must inspect the evidence snapshot and source.
 
+The [synthetic Grok evaluation scorecard](grok-evaluation-human-review-scorecard-template.md) defines how any future live synthetic responses will be scored by a human; it is a blank rubric, not completed evaluation evidence.
+
 ## 9. Local-first demo flow
 
 The actual browser demonstration uses the election interface's offline synthetic mode. It shows the map/race navigation, fictional poll cards, source/evidence concepts and the persistent synthetic-data warning. In this mode the frontend loads bundled fixtures, makes no polling API request and disables the live Grok action. It must not be narrated as a live end-to-end Grok workflow.
