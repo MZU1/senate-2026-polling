@@ -17,6 +17,8 @@
 | 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source-rights summary, local demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script, model-selection note, permission drafts and readiness gate prepared. Not ready to submit: owner-approved live Grok proof, human-scored evaluation, local screenshots/recording and final claim/form review remain open |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
+The local browser rehearsal and evidence capture are governed by the [local synthetic demo recording checklist](local-synthetic-demo-recording-checklist.md).
+
 ## Remaining work estimate
 
 See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the revised local-first critical path and approval boundaries. The target is approximately 2–3.5 focused engineering/review days, depending on local demo rehearsal, live API access and final evidence preparation. External rights-holder response time is not on the critical path when the demo and evaluation remain synthetic-only.
