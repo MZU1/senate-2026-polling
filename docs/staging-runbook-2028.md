@@ -44,7 +44,7 @@ Before enabling access:
 4. Require the intended identity provider and MFA where available.
 5. Ensure the application issues the expected audience tag and team issuer.
 6. Protect the reviewer UI and every private reviewer API route; UI hiding is not authorization.
-7. Protect `POST /api/analysis/election-brief` at the Cloudflare Access edge in staging as well. This endpoint can trigger billable xAI requests and currently does not perform application-level Access JWT validation; do not assume its CORS allowlist authenticates callers.
+7. Protect `POST /api/analysis/election-brief` at the Cloudflare Access edge in staging and retain the independent application-level JWT check. The API now validates the signed Access assertion, issuer, audience, expiry and reviewer email allowlist before reading the request body, opening PostgreSQL, or invoking xAI. CORS is not authentication.
 8. Verify the reviewer API itself validates JWT signature, issuer, audience, expiry/not-before, and email allowlist server-side. For the Grok analysis route, the staging Access policy must be applied at the edge and direct-origin bypass must be blocked independently.
 9. Keep the staging audience and allowlist separate from any future production application.
 10. Do not configure public bypass rules, service-token bypasses, or broad email-domain rules.
@@ -58,9 +58,9 @@ Run from an external test client after staging is explicitly activated:
 - Missing or unapproved Origin on mutation: 403.
 - HTTP origin, wildcard origin, or origin containing a path: configuration rejected / mutation denied.
 - Non-JSON mutation: 403.
-- Direct request to the API host bypassing the frontend: still requires valid Access identity for reviewer routes and the Grok analysis route.
-- `POST /api/analysis/election-brief` without a valid staging Access session must be denied at the Cloudflare edge before reaching the application or incurring an xAI request.
-- Direct origin IP/host bypassing Cloudflare: network-level restriction must block it. The reviewer routes additionally validate JWTs in the application; the Grok analysis route currently relies on the staging edge policy, so origin lockdown is mandatory.
+- Direct request to the API host bypassing the frontend: reviewer routes and Grok analysis must still require a valid Access identity at the application layer.
+- `POST /api/analysis/election-brief` without a valid Access assertion must be denied by the application before request-body parsing, PostgreSQL access or an xAI request; the edge policy must also deny unauthenticated sessions.
+- Direct origin IP/host bypassing Cloudflare: network-level restriction must block it as defence in depth. Application JWT validation remains mandatory even if the edge policy is misconfigured.
 - Unauthenticated reviewer queue and decision requests must not initialize a database pool.
 - Rate-limit responses must be observed and logged without leaking tokens or claims. Add a shared edge/API-gateway limit for Grok requests; the current process-local limiter is not sufficient across multiple instances.
 
@@ -120,8 +120,8 @@ Staging can be activated only when:
 
 ## 9. Current known limitations
 
-- The HTTP integration suite starts the actual API server in two modes: unconfigured reviewer authentication fails closed before database initialization; configured authentication is exercised with a test-signed RS256 token and an isolated local HTTPS JWKS server. In CI, it creates a random disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a clearly synthetic pending poll, reads it through the authenticated private queue, approves it through the HTTP route, and verifies the poll status plus verified reviewer subject/email/reason in the audit row. It also checks missing-token rejection (401), payload validation (400) and mutation Origin rejection (403). This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
+- The HTTP integration suite starts the actual API server in unconfigured and configured modes. It now also checks that the Grok endpoint fails closed when Access configuration is absent (503), rejects a missing token (401), rejects an unapproved Origin even with a valid token (403), and reaches the safe `XAI_API_KEY`-missing response (503) only after valid authentication. The configured path uses a test-signed RS256 token and isolated local HTTPS JWKS server. In CI, a disposable PostgreSQL schema is created for reviewer queue/decision tests. This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
 - Reviewer auth adapter tests cover injected valid/invalid identity, origin, content type and verifier failure.
-- The Grok analysis endpoint has no application-level Access authentication; CORS is not authentication. In staging it must be covered by the Cloudflare Access edge policy, and direct-origin bypass must be blocked. Production exposure requires a separately reviewed authentication/abuse-control design.
+- The Grok analysis endpoint now independently validates the Cloudflare Access JWT using the configured team issuer, audience, expiry/signature checks and reviewer email allowlist. Authentication occurs before body parsing, database access and xAI. The same exact HTTPS Origin and JSON mutation checks are enforced. The Cloudflare edge policy and origin lockdown remain required defence in depth. Production exposure still requires a separately reviewed public-user authentication and abuse-control design.
 - Rate limits are process-local and are not distributed-safe; enforce edge/shared-store limits before public exposure.
 - No staging deployment, Access application, DNS change, live migration or secret configuration has been performed by this document.
