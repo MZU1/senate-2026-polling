@@ -32,7 +32,7 @@
 // change — they're already separated from the http-plumbing. See DEPLOYMENT.md.
 // ============================================================================
 import http from "http";
-import { timingSafeEqual } from "crypto";
+import { randomUUID, timingSafeEqual } from "crypto";
 import { URL } from "url";
 import { getPool } from "../db/connection";
 import { PostgresPollStore, rowToPoll } from "../db/postgres-store";
@@ -48,6 +48,8 @@ import { generateElectionBrief } from "../integrations/grok/election-analyst";
 import { createInMemoryRateLimiter } from "./rate-limit";
 import { corsHeadersForOrigin } from "./grok-request";
 import { handleGrokBriefRoute } from "./grok-route";
+import { extractGrokClaimReviewItems, grokClaimReviewDecisionError } from "./grok-claim-review";
+import { getPollster } from "../config/pollsters";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -232,6 +234,98 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // Private Grok claim queue. Claim approval is separate from poll approval and never
+    // changes poll publication status. A reviewer must inspect the original source snapshot.
+    if (url.pathname === "/api/admin/grok-claim-reviews" && method === "GET") {
+      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
+      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
+      const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
+      const { rows } = await pool.query(
+        `SELECT id, analysis_id AS "analysisId", race_id AS "raceId", claim_index AS "claimIndex",
+                claim_text AS "claimText", cited_poll_ids AS "citedPollIds",
+                eligible_cited_poll_ids AS "eligibleCitedPollIds", evidence_snapshot AS "evidenceSnapshot",
+                created_at AS "createdAt"
+         FROM grok_claim_reviews WHERE status = 'pending' ORDER BY created_at ASC LIMIT $1`,
+        [limit]
+      );
+      return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows });
+    }
+
+    const claimReviewPrefix = "/api/admin/grok-claim-reviews/";
+    const claimReviewSuffix = "/review";
+    const claimReviewIdPath = method === "POST" && url.pathname.startsWith(claimReviewPrefix) && url.pathname.endsWith(claimReviewSuffix)
+      ? url.pathname.slice(claimReviewPrefix.length, -claimReviewSuffix.length)
+      : null;
+    if (claimReviewIdPath !== null) {
+      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
+      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      if (!/^\\d{1,12}$/.test(claimReviewIdPath)) return sendJson(req, res, 400, { error: "invalid claim review id" });
+      let body: any;
+      try { body = await readJsonBody(req); }
+      catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
+      }
+      if (!body || !["approved", "rejected"].includes(body.status) || typeof body.reason !== "string") {
+        return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const selected = await client.query(
+          "SELECT * FROM grok_claim_reviews WHERE id = $1 FOR UPDATE",
+          [Number(claimReviewIdPath)]
+        );
+        if (selected.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return sendJson(req, res, 404, { error: "claim review not found" });
+        }
+        const claim = selected.rows[0];
+        const decision = { status: body.status as "approved" | "rejected", reason: body.reason };
+        const policyError = grokClaimReviewDecisionError({
+          status: claim.status,
+          citedPollIds: claim.cited_poll_ids ?? [],
+          eligibleCitedPollIds: claim.eligible_cited_poll_ids ?? [],
+        }, decision);
+        if (policyError) {
+          await client.query("ROLLBACK");
+          return sendJson(req, res, 422, { error: policyError });
+        }
+        if (decision.status === "approved") {
+          const ids: string[] = claim.cited_poll_ids ?? [];
+          const current = await client.query(
+            `SELECT p.poll_id FROM polls p
+             WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2 AND ${publishedPollSql("p")}`,
+            [ids, claim.race_id]
+          );
+          if (current.rows.length !== ids.length) {
+            await client.query("ROLLBACK");
+            return sendJson(req, res, 422, { error: "one or more cited polls are no longer approved and licence-cleared" });
+          }
+        }
+        await client.query(
+          `UPDATE grok_claim_reviews
+           SET status = $2, reviewer_id = $3, review_reason = $4, reviewed_at = now()
+           WHERE id = $1`,
+          [claim.id, decision.status, REVIEWER_ID, decision.reason.trim()]
+        );
+        await client.query(
+          `INSERT INTO grok_claim_review_events
+           (claim_review_id, previous_status, new_status, reviewer_id, reason)
+           VALUES ($1,'pending',$2,$3,$4)`,
+          [claim.id, decision.status, REVIEWER_ID, decision.reason.trim()]
+        );
+        await client.query("COMMIT");
+        return sendJson(req, res, 200, { claimReviewId: claim.id, status: decision.status, reviewedBy: REVIEWER_ID });
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
     // Grok analysis route delegates policy to a dependency-injected, fixture-tested handler.
     if (method === "POST" && url.pathname === "/api/analysis/election-brief") {
       let body: unknown;
@@ -247,6 +341,57 @@ const server = http.createServer(async (req, res) => {
         getPublishedPolls: (raceId, geographicId, allGeographies) =>
           new PostgresPollStore(pool).getPublishedPollsForRace(raceId, geographicId, allGeographies),
         generate: ({ question, raceId, polls }) => generateElectionBrief({ question, raceId, polls }),
+        persistClaims: async ({ raceId, polls, result }) => {
+          if (!result || typeof result !== "object" || typeof (result as any).answer !== "string" || !Array.isArray((result as any).evidence)) {
+            throw new Error("claim_review_persistence_failed");
+          }
+          const evidenceIds = (result as any).evidence
+            .filter((item: any) => item && typeof item.pollId === "string")
+            .map((item: any) => item.pollId as string);
+          const claims = extractGrokClaimReviewItems((result as any).answer, evidenceIds);
+          const analysisId = randomUUID();
+          const byId = new Map(polls.map(poll => [poll.pollId, poll]));
+          const client = await pool.connect();
+          try {
+            await client.query("BEGIN");
+            for (const claim of claims) {
+              const evidenceSnapshot = claim.eligibleCitedPollIds.map(id => {
+                const poll = byId.get(id);
+                if (!poll) return null;
+                return {
+                  pollId: id,
+                  pollsterId: poll.pollsterId,
+                  pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
+                  sourceUrl: poll.provenance?.originalSourceUrl ?? poll.sourceUrl,
+                  fieldStart: poll.fieldStart,
+                  fieldEnd: poll.fieldEnd,
+                  publishedAt: poll.publishedAt,
+                  sampleSize: poll.sampleSize,
+                  population: poll.population,
+                  marginOfError: poll.marginOfError,
+                  candidates: poll.candidates,
+                  methodologyNote: poll.methodologyNote ?? null,
+                  methodologyDisclosure: poll.methodologyDisclosure ?? null,
+                };
+              }).filter(Boolean);
+              await client.query(
+                `INSERT INTO grok_claim_reviews
+                 (analysis_id, race_id, claim_index, claim_text, cited_poll_ids,
+                  eligible_cited_poll_ids, evidence_snapshot)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)`,
+                [analysisId, raceId, claim.claimIndex, claim.claimText, claim.citedPollIds,
+                 claim.eligibleCitedPollIds, JSON.stringify(evidenceSnapshot)]
+              );
+            }
+            await client.query("COMMIT");
+            return { analysisId, queuedClaimCount: claims.length };
+          } catch {
+            await client.query("ROLLBACK");
+            throw new Error("claim_review_persistence_failed");
+          } finally {
+            client.release();
+          }
+        },
       });
       res.writeHead(result.status, result.headers); res.end(JSON.stringify(result.body)); return;
     }
