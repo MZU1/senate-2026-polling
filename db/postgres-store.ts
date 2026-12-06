@@ -29,7 +29,7 @@ export class PostgresPollStore implements PollStore {
   }
 
   /** Public-facing query: pending, rejected, legacy, unknown-rights and share-alike rows are excluded. */
-  async getPublishedPollsForRace(raceId: RaceId, geographicId: string | null): Promise<Poll[]> {
+  async getPublishedPollsForRace(raceId: RaceId, geographicId: string | null, allGeographies = false): Promise<Poll[]> {
     const { rows } = await this.pool.query(
       `SELECT p.*,
               COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
@@ -37,10 +37,12 @@ export class PostgresPollStore implements PollStore {
        FROM polls p
        LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
        LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
-       WHERE p.race_id = $1 AND p.geographic_id IS NOT DISTINCT FROM $2
+       WHERE p.race_id = $1
+         AND ($3::boolean OR p.geographic_id IS NOT DISTINCT FROM $2)
          AND ${publishedPollSql("p")}
-       GROUP BY p.poll_id, r.chamber`,
-      [raceId, geographicId]
+       GROUP BY p.poll_id, r.chamber
+       ORDER BY p.field_end DESC NULLS LAST, p.published_at DESC NULLS LAST, p.poll_id`,
+      [raceId, geographicId, allGeographies]
     );
     return rows.map(rowToPoll);
   }
