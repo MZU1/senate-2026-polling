@@ -125,7 +125,8 @@ The recurring GitHub Actions ingestion schedule is currently disabled because th
 
 The initial provenance model stored a licence label, but that alone was not enough to prove the exact permission relied on by the application. Migration db/migrations/008_source_rights_scope.sql adds:
 
-- rights_evidence_url: HTTPS link to the applicable licence terms or written permission record.
+- rights_evidence_url: private/internal HTTPS link to the applicable licence terms or written permission record.
+- rights_evidence_public_url: optional public HTTPS link, used only when the evidence itself is intended for public access.
 - rights_scope: explicit allowed uses, including internal_storage, public_display, model_input, automated_retrieval, commercial_use, crosstab_use and questionnaire_use.
 - permission_granted_at: required timestamp for records relying on an individual permission grant.
 
@@ -138,6 +139,6 @@ The gates are intentionally separate:
 5. Permission-based records also require a recorded grant date. A bare permission string is not sufficient.
 6. Scheduled ingestion remains separately blocked unless the pollster registry's automatedIngestionAllowed flag is true. Record-level rights scope does not automatically grant a source-wide automation permission.
 
-Existing records with no rights evidence or scope are not silently upgraded. They remain excluded from public display and Grok input until the evidence is reviewed and backfilled. Migration 008 is additive and has been included in isolated PostgreSQL integration tests; it has not been applied to any live database.
+Private permission documents are not exposed through the public poll API or sent to Grok. Only the optional rights_evidence_public_url may be shown publicly or included as model context. Existing records with no rights evidence or scope are not silently upgraded. They remain excluded from public display and Grok input until the evidence is reviewed and backfilled. Migration 008 is additive and has been included in isolated PostgreSQL integration tests; it has not been applied to any live database.
 
 This is an operational rights-control mechanism, not a legal determination that any particular licence covers a specific use. The evidence URL and scope must be reviewed against the actual source terms and, where needed, written permission.
