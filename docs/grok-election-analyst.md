@@ -62,7 +62,7 @@ npm run test:grok-analyst
 npm run typecheck
 ```
 
-The tests cover request validation, CORS allowlisting, route-handler status mapping, rate-limit short-circuiting, approved-poll lookup scope, no-evidence responses, HTTP responses over a local fixture server, exact poll-ID matching, and heuristic sentence-level citation coverage. Provider tests mock xAI and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. These tests do not call xAI or exercise a production database/proxy deployment.
+The tests cover request validation, CORS allowlisting, route-handler status mapping, rate-limit short-circuiting, approved-poll lookup scope, no-evidence responses, HTTP responses over a local fixture server, exact poll-ID matching, heuristic sentence-level citation coverage, rights-evidence scope, and an adversarial source-metadata prompt-injection fixture. Provider tests mock xAI and verify the Responses API request contract, `store: false`, absence of tools, the secret header, approved-record gate, rights-evidence/model-input gate, source-domain gate, question validation, provider rate-limit handling and citation matching. The injection fixture confirms hostile source text remains in the user evidence payload, never enters the system prompt, and is explicitly treated as untrusted data. These tests do not call xAI or exercise a production database/proxy deployment.
 
 ## Official provider references
 
