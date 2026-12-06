@@ -41,7 +41,7 @@ The shared production prompt builder is used by the opt-in synthetic evaluation 
 npm run grok:evaluate
 ```
 
-The harness covers conflicting polls, stale evidence, poll-versus-forecast questions, hostile source metadata, citation discipline, rights isolation and a no-evidence abstention case. It uses only fictional `example.test` sources, sets `store:false`, enables no tools, records the model ID and prompt hash, and requires human review of every completed answer. The no-evidence case is skipped before any xAI request. This command is excluded from CI and sends multiple live xAI requests; do not run it until the owner explicitly approves configuring and using `XAI_API_KEY`.
+The harness covers conflicting polls, stale evidence, poll-versus-forecast questions, hostile source metadata, citation discipline, rights isolation and a no-evidence abstention case. It uses only fictional `example.test` sources, sets `store:false`, enables no tools, records the model ID and prompt hash, and requires human review of every completed answer. The no-evidence case is skipped before any xAI request. Its `--dry-run` mode is included in CI and makes no network requests; the live `npm run grok:evaluate` command sends multiple xAI requests and must not be run until the owner explicitly approves configuring and using `XAI_API_KEY`.
 
 ## Adoption gates
 
