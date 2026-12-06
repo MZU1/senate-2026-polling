@@ -1,0 +1,69 @@
+# Application claim audit — Grok for Builders
+
+**Status:** internal review; not submitted.  
+**Reviewed against:** `improve/polling-map-quality` documentation and CI evidence as of 2026-12-06.  
+**Purpose:** ensure every statement in the application packet is traceable to implemented code, automated tests or an explicitly labelled plan.
+
+## 1. Claims safe to make now
+
+| Proposed claim | Evidence | Permitted wording |
+|---|---|---|
+| Grok is the intended synthesis layer for election briefings | `integrations/grok/election-analyst.ts`, route and prompt tests | “The application implements an evidence-bounded Grok Responses API integration.” Do not imply it has completed a live provider request. |
+| Evidence selection is bounded and deterministic | Evidence selector tests for approval, same-race, source domain and rights scopes | “The server selects a bounded set of eligible records before the model request.” |
+| Requests are configured with storage disabled and tools absent | Request builder and evaluation harness | “The request configuration sets `store:false` and does not enable tools.” |
+| Citation IDs are checked against the supplied evidence set | Citation audit and tests | “The system validates citation-ID membership.” Always add that membership is not proof of semantic support. |
+| Factual-looking claims enter a private review workflow | Claim ledger, API routes and database integration tests | “Generated claims can be queued for separate human review.” Do not claim every possible factual statement is perfectly detected. |
+| Poll review/audit transactions are tested against PostgreSQL | CI #47707490803 | “PostgreSQL 16 integration tests cover atomic decisions, rollback, concurrency and append-only audit controls.” |
+| Reviewer API auth is tested at the HTTP layer | Signed-JWT HTTP integration using local HTTPS JWKS and disposable schema | “Automated HTTP integration tests exercise Access JWT validation and reviewer decisions.” Explicitly distinguish this from a live Access tenant. |
+| Synthetic election UI can run offline | `VITE_SYNTHETIC_REVIEW_MODE`, fixture module and fixture-integrity test | “The election UI demo mode loads fictional local fixtures, skips the polling API and disables live Grok requests.” |
+| Worker/origin-gate code is tested | Worker and origin-gate tests in CI #47707490803 | “Worker proxy and origin-secret behavior are implemented and unit-tested.” Do not claim deployed edge protection. |
+| Staging procedure is prepared | Runbook, acceptance fixture and preflight execution sheet | “A controlled staging procedure is documented.” Do not claim staging is operational. |
+
+## 2. Claims that remain prohibited until new evidence exists
+
+| Do not claim | Why | Evidence needed to unlock |
+|---|---|---|
+| “Grok is live / successfully integrated in production” | No project-key live request or production deployment | Owner-approved synthetic live API call; then separate production evidence if ever relevant |
+| “The model is accurate / verified / fully reliable” | Dry-run and mechanical audits do not prove semantic support | Controlled live evaluation with human scoring and disclosed limitations |
+| “Cloudflare Access is protecting a live staging site” | No Access tenant, Worker route or staging deployment activated | Browser-based staging acceptance, edge and origin bypass evidence |
+| “All poll data is licensed / rights-cleared” | Permissions are source-specific and many remain unresolved | Written rights evidence and explicit scopes per poll/source and use |
+| “Poll ingestion is automated” | Scheduled ingestion disabled; automated-ingestion permissions remain false | Source-specific automation rights, adapter review, monitoring and owner approval |
+| “The site has live 2028 polling coverage” | No active 2028 feed is claimed | Verified current 2028 poll sources and safe operational ingestion |
+| “All state ballot-access deadlines are final” | Some 2028 state guidance is provisional | Current official 2028 materials and state-by-state verification |
+| “Grok citations prove every claim” | ID matching only proves the citation belongs to the evidence set | Human semantic support review; do not make an absolute claim |
+| “The system cannot hallucinate” | No such guarantee exists | Never claim this; describe bounded evidence and human controls instead |
+| “Rate limiting guarantees a global spend cap” | Cloudflare counter is per IP + colo and enforcement can lag; local limiter is process-specific | A globally coordinated quota, such as a Durable Object/shared Redis gateway, with load tests |
+| “Reviewer console synthetic mode is isolated by its frontend flag” | The flag is not a database isolation control | Dedicated disposable synthetic-only staging database and verification |
+
+## 3. Application packet consistency checklist
+
+- [x] Application brief distinguishes implementation, CI evidence and remaining work.
+- [x] Draft answers state that no live xAI API request has been made.
+- [x] Demo script labels the election UI synthetic mode as offline and disables live Grok.
+- [x] Readiness gate remains NOT READY TO SUBMIT.
+- [x] Source rights audit distinguishes source discovery from permission to store, display, use as model input or automate retrieval.
+- [x] Staging runbook says no service, Access app, DNS, secret or database has been provisioned.
+- [x] Staging preflight sheet separates preparation from activation and records stop/rollback conditions.
+- [ ] At least one real poll source is documented with explicit internal-storage and model-input rights for the intended product use.
+- [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
+- [ ] Controlled model evaluation is run and human-scored.
+- [ ] Dedicated synthetic-only staging database is provisioned after approval.
+- [ ] Live Cloudflare Access browser acceptance and direct-origin bypass tests pass.
+- [ ] Reviewer-console synthetic banner and database isolation are demonstrated.
+- [ ] Screenshots and short demo recording are captured from the accepted build.
+- [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
+
+## 4. CI evidence baseline
+
+- Code/test baseline: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) — passed synthetic fixture-integrity checks, Worker/origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- Application-packet refresh checkpoint: [CI #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) — passed on commit `35774ab`.
+- Later staging and application documentation commits have their own CI runs; do not label them green until their runs complete.
+- CI proves the tested code paths under CI conditions. It does not prove a live xAI call, a deployed Cloudflare edge, a live database, source permissions or real-world model accuracy.
+
+## 5. Reviewer-facing narrative
+
+Lead with the engineering contribution, not coverage claims:
+
+> U.S. Election Center 2028 uses Grok as an evidence-bounded synthesis layer for election analysis. Deterministic server-side gates decide which poll records may enter the model context; source rights, factual review and public display remain separate decisions. Generated claims are auditable and require human review. The project includes PostgreSQL-backed concurrency and audit tests, a reproducible synthetic evaluation harness and an offline synthetic demo mode. Live provider and staging acceptance remain clearly identified as next steps.
+
+This narrative is accurate only while the project remains in its current state. Update it when new live evidence is collected, and retain the distinction between code implementation, CI verification and deployed behavior.
