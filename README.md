@@ -39,6 +39,8 @@ Key controls:
 - The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
 
 ## Application demo plan
+- [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
+
 
 The application strategy is local-first: no public launch, production deployment or cloud staging is required to demonstrate the project. See the [local synthetic demo recording checklist](docs/local-synthetic-demo-recording-checklist.md), [Grok for Builders demo script](docs/grok-for-builders-demo-script.md) and [application evidence index](docs/grok-for-builders-application-index.md). Live xAI API testing remains a separate owner-approved action and must use synthetic evidence only unless exact source rights are documented.
 
