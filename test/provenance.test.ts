@@ -47,7 +47,18 @@ const modern = rowToPoll({
   supersedes_poll_id: null,
 });
 
-const legacy = rowToPoll(baseRow);
+const legacy = rowToPoll({
+  ...baseRow,
+  sample_method: null,
+  sample_frame: null,
+  human_response_count: null,
+  ai_used: null,
+  ai_tasks: null,
+  ai_oversight: null,
+  weighting_note: null,
+  data_quality_note: null,
+  limitations_note: null,
+});
 const checks: Array<[string, boolean]> = [
   ["provider and original source are mapped separately", modern.provenance?.providerId === "polling_forecast" && modern.provenance?.originalSourceUrl === baseRow.source_url],
   ["licence and source grade survive the database mapping", modern.provenance?.license === "CC-BY-4.0" && modern.provenance?.sourceGrade === "A"],
