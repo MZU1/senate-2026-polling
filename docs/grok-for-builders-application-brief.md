@@ -130,7 +130,7 @@ Use only fictional fixtures in the browser demo. Never imply that a pending or r
 ## 10. Remaining work before an external application demo
 
 - Rehearse the local offline synthetic UI and verify desktop/mobile presentation, warning visibility and network isolation.
-- Capture actual screenshots and a short recording from the running local build.
+- Automated desktop/mobile screenshots and a browser video are captured in [CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214). Record the short narrated architecture/evidence walkthrough from the actual local build.
 - Present reviewer/database safeguards through the passing PostgreSQL and signed-JWT reviewer HTTP CI evidence unless a synthetic-only reviewer workflow is separately run locally. The current reviewer console banner is not a data-isolation mechanism.
 - Recheck xAI model/API compatibility and application requirements immediately before submission.
 - Run the opt-in synthetic API smoke test and controlled evaluation only after the owner has approved configuring and using `XAI_API_KEY`.
