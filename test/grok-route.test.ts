@@ -33,6 +33,27 @@ assert.equal(noEvidence.status, 422); assert.match((noEvidence.body as { error: 
 const ok = await handleGrokBriefRoute(deps);
 assert.equal(ok.status, 200); assert.deepEqual(ok.body, { answer: "A fixture-backed answer." }); assert.equal(reads, 2); assert.equal(generated, 1);
 assert.equal(ok.headers["Access-Control-Allow-Origin"], "https://election.example");
+let persisted = 0;
+const persistedResult = await handleGrokBriefRoute({
+  ...deps,
+  persistClaims: async ({ raceId, polls, result }) => {
+    persisted++;
+    assert.equal(raceId, "senate_2028");
+    assert.equal(polls, fixturePolls);
+    assert.deepEqual(result, { answer: "A fixture-backed answer." });
+    return { analysisId: "fixture-analysis-id", queuedClaimCount: 1 };
+  },
+});
+assert.equal(persisted, 1);
+assert.deepEqual((persistedResult.body as any).humanReview, {
+  analysisId: "fixture-analysis-id", queuedClaimCount: 1,
+});
+const ledgerUnavailable = await handleGrokBriefRoute({
+  ...deps,
+  persistClaims: async () => { throw new Error("claim_review_persistence_failed"); },
+});
+assert.equal(ledgerUnavailable.status, 503);
+assert.match((ledgerUnavailable.body as any).error, /review ledger is unavailable/);
 const deniedOrigin = await handleGrokBriefRoute({ ...deps, origin: "https://attacker.example" });
 assert.equal(deniedOrigin.status, 200); assert.equal(deniedOrigin.headers["Access-Control-Allow-Origin"], undefined);
 const server = createServer(async (req, res) => {
