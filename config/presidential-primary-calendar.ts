@@ -29,7 +29,7 @@ export const PRESIDENTIAL_PRIMARY_CALENDAR: PresidentialPrimaryDate[] = [
     verification: "official_date_published_subject_to_change",
     lastReviewed: "2026-12-06",
     publishable: false,
-    notes: "The official page explicitly says dates are subject to changes from the 2027 legislative session.",
+    notes: "The official page explicitly says dates are subject to changes from the 2027 legislative session. The Texas Secretary of State candidate guide says both the Democratic and Republican parties will hold presidential primaries on this date.",
   },
   {
     abbreviation: "FL",
@@ -41,7 +41,7 @@ export const PRESIDENTIAL_PRIMARY_CALENDAR: PresidentialPrimaryDate[] = [
     verification: "official_date_published",
     lastReviewed: "2026-12-06",
     publishable: false,
-    notes: "Official page states March 21, 2028; Florida describes this as a closed primary.",
+    notes: "Official page states March 21, 2028. Florida describes this as a closed primary: only voters registered with the relevant party may vote in that party's PPP; if a party submits only one nominee, no PPP ballot or election is conducted for that party.",
   },
   {
     abbreviation: "VT",
@@ -53,7 +53,7 @@ export const PRESIDENTIAL_PRIMARY_CALENDAR: PresidentialPrimaryDate[] = [
     verification: "official_date_published",
     lastReviewed: "2026-12-06",
     publishable: false,
-    notes: "Official 2028 presidential candidate information page lists the major-party primary for March 7, 2028.",
+    notes: "Official 2028 page lists the major-party primary for March 7, 2028. Major-party presidential candidate petitions, consent forms and fee are due December 15, 2027 by 5 p.m.; independent candidate deadline is August 1, 2028 and minor-party deadline is August 3, 2028.",
   },
   {
     abbreviation: "MN",
@@ -65,7 +65,7 @@ export const PRESIDENTIAL_PRIMARY_CALENDAR: PresidentialPrimaryDate[] = [
     verification: "official_date_published",
     lastReviewed: "2026-12-06",
     publishable: false,
-    notes: "Official page states March 7, 2028; Minnesota's separate regular state primary is August 8, 2028.",
+    notes: "Official page states March 7, 2028; only major parties participate and each has a separate ballot. Party chairs must submit candidate lists by January 4, 2028 (63 days before the primary). Minnesota's separate regular state primary is August 8, 2028.",
   },
 ];
 export function getPresidentialPrimaryDate(abbreviation: string): PresidentialPrimaryDate | undefined {
