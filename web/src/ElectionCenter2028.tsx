@@ -22,6 +22,24 @@ const sources = [
   { name:"AAPOR standards", detail:"Poll methodology, sample disclosure and AI transparency", url:"https://aapor.org/standards-and-ethics/" },
 ];
 
+function renderAnalystAnswer(
+  answer: string,
+  evidence: Array<{ pollId: string; sourceUrl: string; pollsterName: string }>
+) {
+  const byPollId = new Map(evidence.map(item => [item.pollId, item]));
+  return answer.split(/(\\[poll_[A-Fa-f0-9]{8}\\])/g).map((part, index) => {
+    const match = part.match(/^\\[(poll_[A-Fa-f0-9]{8})\\]$/);
+    const source = match ? byPollId.get(match[1]) : undefined;
+    if (!source) return part;
+    return <a key={index} href={source.sourceUrl} target="_blank" rel="noreferrer"
+      className="ec-source" title={source.pollsterName + " · " + source.pollId}
+      aria-label={"Open source for " + source.pollsterName + " poll " + source.pollId}
+      style={{fontWeight:700,textDecoration:"underline",textUnderlineOffset:3}}>
+      {part}
+    </a>;
+  });
+}
+
 export default function ElectionCenter2028() {
   const [office,setOffice] = useState<ElectionOffice>("president");
   const [showNotes,setShowNotes] = useState(false);
@@ -124,7 +142,7 @@ export default function ElectionCenter2028() {
         {analystError&&<div role="alert" style={{marginTop:12,padding:11,borderRadius:9,border:"1px solid rgba(227,130,110,.3)",color:"#E9A394",fontSize:11}}>{analystError}</div>}
         {analystResult&&<div style={{marginTop:16,padding:15,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:10}}><span className="ec-eyebrow">Grok analysis · {analystResult.model}</span><span className="ec-muted" style={{fontSize:9}}>Evidence set: {analystResult.pollCount} polls</span></div>
-          <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{analystResult.answer}</div>
+          <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{renderAnalystAnswer(analystResult.answer, analystResult.evidence)}</div>
           {analystResult.citationAudit?.hasUnverifiedCitations&&<div role="alert" style={{marginTop:10,padding:10,border:"1px solid rgba(227,130,110,.35)",borderRadius:8,color:"#E9A394",fontSize:10,lineHeight:1.5}}>Citation check: Grok referenced poll ID(s) not present in the supplied evidence: {analystResult.citationAudit.invalidPollIds.join(", ")}. Treat those references as unverified.</div>}
           {analystResult.citationAudit&&!analystResult.citationAudit.hasUnverifiedCitations&&<div style={{marginTop:10,color:C.green,fontSize:10}}>Citation check passed · {analystResult.citationAudit.validPollIds.length} verified poll ID reference(s) matched the supplied evidence.</div>}
           <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
