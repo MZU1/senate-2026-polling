@@ -20,6 +20,8 @@ Create a short, reproducible product demonstration for the Grok for Builders app
 
 ## 2. Browser acceptance — desktop and mobile
 
+The CI workflow now runs a pinned headless Chromium acceptance script against the actual Vite dev server in offline synthetic mode. It checks the warning, synthetic poll labels, disabled Grok action, race-tab interaction, absence of `/api/` requests, uncaught browser errors and horizontal overflow at desktop/mobile widths. It saves desktop/mobile screenshots and a short browser video as the `local-synthetic-demo-browser-evidence` workflow artifact. This is automated CI browser evidence, not a manual desktop recording.
+
 For both desktop and a mobile viewport:
 
 - [ ] Landing view renders without console errors.
@@ -72,7 +74,7 @@ Store only non-secret evidence in the application packet:
 - [ ] Desktop screenshot of a synthetic poll card/detail view.
 - [ ] Mobile screenshot with banner visible and no layout defects.
 - [ ] Screenshot of Grok panel clearly showing offline/disabled status, unless showing a separately verified live test.
-- [ ] Short screen recording (target 4–5 minutes).
+- [ ] Short screen recording (target 4–5 minutes) with the full narrated product/architecture/evidence walkthrough. The CI browser video is supplementary and does not replace the narrated recording.
 - [ ] Commit SHA, date, browser/version and viewport dimensions.
 - [ ] Links to the exact CI runs being shown.
 - [ ] A short limitations note distinguishing implemented code, automated tests, live API proof and browser-demo proof.
