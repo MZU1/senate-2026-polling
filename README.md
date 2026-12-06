@@ -22,7 +22,7 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 - [2028 presidential primary calendar](docs/presidential-primary-calendar.md) records a verified subset of official state dates; unverified states remain unknown and all entries remain non-publishable.
 - [2028 Democratic early window](docs/democratic-early-window-2028.md) records the six DNC-approved party dates separately from state-run election dates.
 - [2028 Democratic delegate-selection rules](docs/democratic-delegate-selection-rules-2028.md) records state-plan submission and approval milestones and the national calendar window.
-- [DNC state implementation checks](docs/democratic-state-implementation-2028.md) compares the six early party dates with current state law and identifies conflicts or unresolved implementation choices.
+- [DNC state implementation checks](docs/democratic-state-implementation-2028.md) compares the six early party dates with current state law and identifies conflicts or unresolved implementation choices.\n- [2028 presidential candidate access](docs/presidential-candidate-access-2028.md) records official filing, petition and fee requirements for the six DNC early states, with unknown 2028 details explicitly flagged.
 - [2028 Republican early-state framework](docs/republican-early-window-2028.md) records the RNC-approved four-state order and current Rule 16 timing without inventing exact dates.
 - [Source acceptance matrix](docs/source-acceptance-matrix.md) is the current compact decision register for official references and polling providers.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
@@ -44,7 +44,7 @@ The readiness source-link checker (`scripts/check-readiness-sources.ts`) dedupli
 | `config/elections.ts` | Election-year and office catalogue |
 | `config/election-readiness.ts` | Per-office official-source gates and publication readiness checks |
 | `config/state-election-authorities.ts` | Official election authority directory for 50 states plus DC; seeded entries remain unverified |
-| `config/senate-2028-regular-contests.ts` | Provisional 34-seat Class III roster; all seats remain non-publishable pending state confirmation |
+| `config/senate-2028-regular-contests.ts` | Provisional 34-seat Class III roster; all seats remain non-publishable pending state confirmation |\n| `config/presidential-candidate-access-2028.ts` | Official-source presidential candidate filing and ballot-access facts for six DNC early states; all non-publishable pending 2028 notices |
 | `config/pollsters.ts` | Pollster allowlist, source domains and ingestion metadata |
 | `ingestion/` | Ingestion pipeline, pass runner and scheduler |
 | `validation/` | Poll validation and duplicate detection |
