@@ -32,7 +32,7 @@
 ## 4. What is implemented
 
 - Evidence-bounded Grok Responses API integration, with `grok-4.7` as the current default and `store:false` in the request.
-- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.\n- Migration 008 stores rights-evidence URLs, explicit permitted-use scopes and permission grant dates; public display and Grok model input have separate gates.
+- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.\n- Migration 008 stores private rights-evidence URLs, optional public evidence URLs, explicit permitted-use scopes and permission grant dates; public display and Grok model input have separate gates. Private permission documents are not exposed publicly or sent to Grok.
 - Exact citation-ID audit plus sentence-level citation coverage screening.
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
 - Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
