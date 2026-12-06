@@ -35,7 +35,7 @@
 **Show:** the Grok integration architecture and evaluation evidence alongside the offline election UI. The current synthetic browser mode intentionally disables live Grok requests.
 
 **Say:**  
-“Grok is the synthesis layer. It receives a bounded set of eligible evidence records and produces a concise briefing with exact poll references. It is not allowed to browse freely, write to the database, approve its own claims or publish the answer.”
+“Grok is the intended synthesis layer. The implemented server-side request path is designed to send a bounded set of eligible evidence records and request a concise briefing with exact poll references. It is not allowed to browse freely, write to the database, approve its own claims or publish the answer. The provider call is not live-verified in this demo unless we show a separately approved synthetic API result.”
 
 **Demonstrate:** show the Grok request path in the repository and the network-free evaluation dry-run. If a separate live synthetic API test has been approved and completed, show its real output and model ID as a distinct, clearly labelled segment. Otherwise say plainly that the provider call has not yet been live-verified; do not insert a mock answer as though it came from Grok.
 
@@ -44,7 +44,7 @@
 **Show:** the reviewer workflow's passing DB-backed HTTP/PostgreSQL CI evidence. The offline election UI does not connect to the private reviewer console. Do not show actual reviewer records or simulate a decision in the browser demo.
 
 **Say:**  
-“Generated factual claims enter a separate private queue. A reviewer sees the exact claim, the evidence snapshot and the poll IDs. The claim is not approved just because Grok supplied a citation.”
+“The implemented workflow is designed to place generated factual claims into a separate private queue. A reviewer sees the exact claim, the evidence snapshot and the poll IDs. The claim is not approved just because Grok supplied a citation.”
 
 **Demonstrate:** show the actual passing integration-test result proving authenticated queue access, approval persistence and audit reason. Explain that this is automated integration evidence, not a live browser reviewer walkthrough.
 
@@ -53,7 +53,7 @@
 **Show:** a prepared test scenario or CI evidence page.
 
 **Say:**  
-“The review decision and audit event are committed together. Concurrent reviewers cannot overwrite a stale decision. If a cited poll is revoked, loses its licence clearance or belongs to another race, claim approval is blocked. The application runtime role cannot rewrite audit history or disable the audit trigger.”
+“The tested review path commits the review decision and audit event together. Concurrent reviewers cannot overwrite a stale decision. If a cited poll is revoked, loses its licence clearance or belongs to another race, claim approval is blocked. The application runtime role cannot rewrite audit history or disable the audit trigger.”
 
 **Demonstrate:** show the passing PostgreSQL CI evidence, not a destructive live database operation.
 
@@ -78,7 +78,8 @@
 ## Evidence links to show
 
 - [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415)
-- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
+- [Latest full code/test, deterministic Grok dry-run and browser acceptance — CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415)
+- [Earlier full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
 - [Prompt-injection and rights-scope CI #669](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015)
 - [Synthetic evaluation dry-run and full verification CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47699533693)
