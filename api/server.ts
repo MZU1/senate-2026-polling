@@ -54,6 +54,9 @@ import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
+  .split(",").map(s => s.trim()).filter(Boolean);
+
 const REVIEWER_AUTH = createConfiguredReviewerAuthenticator({
   teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN ?? "",
   audience: process.env.CF_ACCESS_AUDIENCE ?? "",
@@ -61,8 +64,6 @@ const REVIEWER_AUTH = createConfiguredReviewerAuthenticator({
   allowedOrigins: ALLOWED_ORIGINS,
   schemaReady: process.env.REVIEWER_SCHEMA_VERSION === "007",
 });
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
-  .split(",").map(s => s.trim()).filter(Boolean);
 
 if (!INGEST_SECRET) {
   console.warn("[api] WARNING: INGEST_SECRET is not set — POST /api/ingest will reject all requests until it is. Generate one with `openssl rand -hex 32` and set it as an env var on both this service and the scheduler that calls it.");
