@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ELECTION_2028_READINESS } from "../config/election-readiness";
+import { POLLING_SOURCES_2028 } from "../config/polling-sources";
 
 export type SourceHealthStatus =
   | "reachable"
@@ -16,6 +17,7 @@ export interface ReadinessSourceTarget {
   authorities: string[];
   gateIds: string[];
   electionIds: string[];
+  sourceIds: string[];
 }
 
 export interface ReadinessSourceResult extends ReadinessSourceTarget {
@@ -36,12 +38,25 @@ export function buildSourceTargets(): ReadinessSourceTarget[] {
         authorities: [],
         gateIds: [],
         electionIds: [],
+        sourceIds: [],
       };
       if (!current.authorities.includes(authority.name)) current.authorities.push(authority.name);
       if (!current.gateIds.includes(gate.id)) current.gateIds.push(gate.id);
       if (!current.electionIds.includes(gate.electionId)) current.electionIds.push(gate.electionId);
       targets.set(authority.url, current);
     }
+  }
+  for (const source of POLLING_SOURCES_2028) {
+    const current = targets.get(source.url) ?? {
+      url: source.url,
+      authorities: [],
+      gateIds: [],
+      electionIds: [],
+      sourceIds: [],
+    };
+    if (!current.authorities.includes(source.name)) current.authorities.push(source.name);
+    if (!current.sourceIds.includes(source.id)) current.sourceIds.push(source.id);
+    targets.set(source.url, current);
   }
   return [...targets.values()].sort((a, b) => a.url.localeCompare(b.url));
 }
@@ -121,7 +136,7 @@ export async function buildReadinessSourceReport(
   ])) as Record<SourceHealthStatus, number>;
   return {
     checkedAt,
-    scope: "HTTP link reachability only. This report does not verify page contents, 2028 data publication, source freshness, licensing, or poll accuracy.",
+    scope: "HTTP link reachability only for official election-readiness and polling-source register URLs. This report does not verify page contents, 2028 data publication, source freshness, licensing, or poll accuracy.",
     totalSources: sources.length,
     summary,
     sources,
@@ -133,7 +148,7 @@ async function main(): Promise<void> {
   const report = await buildReadinessSourceReport();
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-  console.log(`Checked ${report.totalSources} unique official/reference URLs.`);
+  console.log(`Checked ${report.totalSources} unique election-readiness and polling-source URLs.`);
   console.log(JSON.stringify(report.summary));
   console.log(`Wrote ${outputPath}`);
 }
