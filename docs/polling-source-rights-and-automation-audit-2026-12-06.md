@@ -24,7 +24,7 @@ A pollster marked `approved: true` in the source-quality registry is not thereby
 | Emerson College Polling | Official archive, RSS and WordPress REST discovery endpoints; dated releases and methodology disclosures | ©2026 notices; no general open-data or redistribution licence found | Manual discovery only; written permission required before automated retrieval, storage, display or Grok input |
 | Fox News Poll | Official poll releases and methodology | Terms restrict scraping, copying, archiving and republication absent permission | Blocked; registry entry remains `approved: false`; do not automate |
 | Quinnipiac University Poll | Official archive, toplines, methodology and sample disclosures | No public API/RSS or general reuse licence found in this review | Manual discovery only; written permission required |
-| YouGov | Public polling archive, methodology and Public Data License | Public data is CC BY-NC 4.0, but automated scraping/crawling requires express written permission; AI/ML training and commercial AI dataset uses are separately restricted without consent | Blocked for automated ingestion; request a direct licence for the intended retrieval, storage, display and inference use |
+| YouGov | Public polling archive, methodology and Public Data License | Public data is CC BY-NC 4.0, but automated scraping/crawling requires express written permission; AI/ML training and commercial AI dataset uses are separately restricted without consent; third-party inference-time use in Grok is not assumed permitted and needs written clarification | Blocked for automated ingestion; request a direct licence for the intended retrieval, storage, display and inference use |
 | SurveyUSA | Official public archive and poll history dating from 2002; individual releases include methodology and commissioner context | Terms expressly deem opinion-poll results appearing on its websites public domain for republication with attribution to SurveyUSA and the commissioning organization. Other website content remains protected; general terms otherwise limit use to personal/non-commercial activity | Narrow manual republication of actual poll results may be eligible with dual attribution. Scheduled extraction/storage is not approved pending written clarification |
 | Data for Progress | Official polling archive and detailed methodology page; dated releases and sample/mode/weighting disclosures | No general open-data or redistribution licence identified in this review | Manual discovery only; written permission required |
 | High Point University Poll | Official Survey Research Center archive, release memos and methodology | No general open-data or redistribution licence identified. Some recent releases use YouGov panels, so HPU and YouGov rights must be assessed separately | Manual discovery only; permission and rights-holder lineage required |
@@ -63,7 +63,7 @@ Official sources:
 
 YouGov's Public Data License (last updated 7 March 2025) applies CC BY-NC 4.0 to public website data, with attribution and source-link requirements. The same licence separately prohibits automated scraping/crawling without express written permission and restricts AI/ML training, commercial dataset integration and commercial AI uses without consent.
 
-The restriction on automated extraction applies even where a particular downstream editorial use might otherwise be non-commercial. The project must not train or fine-tune models on YouGov public data.
+The restriction on automated extraction applies even where a particular downstream editorial use might otherwise be non-commercial. The project must not train, fine-tune or develop models on YouGov public data. The reviewed Public Data License does not provide a clear affirmative grant for sending YouGov poll fields to a separate third-party model as inference-time context; that use must be expressly clarified and authorized rather than inferred from the CC BY-NC 4.0 label.
 
 **Operational rule:** no YouGov adapter, crawler or scheduled import without express written permission. Ask YouGov to define permitted endpoints, fields, retention, display, inference, attribution and commercial scope.
 
@@ -135,7 +135,7 @@ Before changing any source's automation or publication gate, record:
 - correction, embargo, withdrawal and takedown rules;
 - evidence URL, effective date, expiry/termination, reviewer and approval date.
 
-Use the [pollster permission outreach template](pollster-permission-outreach.md) for the request and contact routes.
+Use the [pollster permission outreach template](pollster-permission-outreach.md) and [source-specific email drafts](pollster-permission-email-drafts.md) for the request and contact routes. The [rights acceptance checklist](polling-rights-permission-acceptance-checklist.md) defines the evidence and scope required before any source is enabled.
 
 ## 7. Current operational decision
 
