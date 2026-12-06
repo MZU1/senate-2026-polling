@@ -41,6 +41,16 @@ export default function ReviewerConsole() {
   const [lastLoaded, setLastLoaded] = useState<string | null>(null);
 
   const refresh = useCallback(async (preserveNotice = false) => {
+    if (SYNTHETIC_MODE) {
+      // The offline demo flag must never expose live reviewer records or permit decisions.
+      setQueues({ polls: [], claims: [] });
+      setReviewer("");
+      setLastLoaded(null);
+      setError("");
+      setNotice("");
+      setLoading(false);
+      return;
+    }
     if (!API_BASE) { setError("Review API is not configured. Set VITE_REVIEW_API_BASE at build time."); return; }
     setLoading(true); setError(""); if (!preserveNotice) setNotice("");
     try {
@@ -81,6 +91,10 @@ export default function ReviewerConsole() {
   const title = kind === "polls" ? "Poll intake" : "Grok claim review";
 
   async function decide(item: QueueItem, status: "approved" | "rejected") {
+    if (SYNTHETIC_MODE) {
+      setError("Reviewer decisions are disabled in offline synthetic demo mode.");
+      return;
+    }
     const id = kind === "polls" ? getPollId(item) : getClaimId(item);
     const reason = (reasons[id] ?? "").trim();
     if (!id || reason.length < 12 || reason.length > 1000) { setError("Geef per beslissing een controleerbare toelichting van 12 tot 1000 tekens."); return; }
@@ -120,7 +134,7 @@ export default function ReviewerConsole() {
       a{color:${palette.blue}}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid ${palette.gold};outline-offset:3px}
       @media(max-width:680px){.rc-shell{padding:18px 12px 40px}.rc-actions{flex-direction:column}.rc-actions button{width:100%}}
     `}</style>
-    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC TEST DATA — NOT REAL POLLING · STAGING / DEMO ONLY</div>}
+    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC DEMO MODE — REVIEW API DISABLED · NO REVIEW DATA LOADED</div>}
     <div className="rc-shell">
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,borderBottom:"1px solid "+palette.line,paddingBottom:20,flexWrap:"wrap"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -138,12 +152,13 @@ export default function ReviewerConsole() {
 
       <section className="rc-card" style={{padding:16,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:15}}>
         <div><div className="rc-eyebrow">Authenticated reviewer</div><div style={{fontSize:13,fontWeight:650,marginTop:6}}>{reviewer || "Identity not yet verified"}</div><div className="rc-muted" style={{fontSize:10,marginTop:4}}>Identity is displayed only after the protected API confirms it.</div></div>
-        <div style={{display:"flex",alignItems:"center",gap:12}}><div style={{textAlign:"right"}}><div style={{fontFamily:"Georgia,serif",fontSize:25}}>{pendingTotal}</div><div className="rc-muted" style={{fontSize:9}}>LOADED PENDING ITEMS</div></div><button className="rc-button" onClick={()=>void refresh()} disabled={loading}>{loading?"Refreshing…":"Refresh queues"}</button></div>
+        <div style={{display:"flex",alignItems:"center",gap:12}}><div style={{textAlign:"right"}}><div style={{fontFamily:"Georgia,serif",fontSize:25}}>{pendingTotal}</div><div className="rc-muted" style={{fontSize:9}}>LOADED PENDING ITEMS</div></div><button className="rc-button" onClick={()=>void refresh()} disabled={loading||SYNTHETIC_MODE}>{SYNTHETIC_MODE?"Offline demo · refresh disabled":loading?"Refreshing…":"Refresh queues"}</button></div>
       </section>
 
       {error && <div role="alert" style={{padding:13,border:"1px solid rgba(217,139,139,.4)",background:"rgba(217,139,139,.08)",borderRadius:10,color:"#F0B4B4",fontSize:12,marginBottom:13}}>{error}</div>}
       {notice && <div role="status" style={{padding:13,border:"1px solid rgba(121,185,155,.4)",background:"rgba(121,185,155,.08)",borderRadius:10,color:palette.green,fontSize:12,marginBottom:13}}>{notice}</div>}
-      {!API_BASE && <div className="rc-card" style={{padding:16,color:palette.gold,fontSize:12}}>Review API not configured. This console cannot connect until VITE_REVIEW_API_BASE is set.</div>}
+      {SYNTHETIC_MODE && <div className="rc-card" style={{padding:16,color:palette.gold,fontSize:12,lineHeight:1.6}}>Offline synthetic mode is active. The reviewer API is disabled; no reviewer records are loaded and no decisions can be submitted. Use the passing database and authenticated HTTP integration tests as evidence for reviewer workflow behavior.</div>}
+      {!API_BASE && !SYNTHETIC_MODE && <div className="rc-card" style={{padding:16,color:palette.gold,fontSize:12}}>Review API not configured. This console cannot connect until VITE_REVIEW_API_BASE is set.</div>}
 
       <nav aria-label="Review queues" style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
         <button className="rc-tab" aria-pressed={kind==="polls"} onClick={()=>setKind("polls")}>Poll intake <b style={{color:palette.ink,marginLeft:7}}>{queues.polls.length}</b></button>
@@ -156,7 +171,7 @@ export default function ReviewerConsole() {
       </div>
 
       {loading && items.length===0 ? <div className="rc-card" style={{padding:22,color:palette.muted,fontSize:12}}>Loading protected review queues…</div> : null}
-      {!loading && items.length===0 && !error ? <div className="rc-card" style={{padding:24,textAlign:"center"}}><div style={{fontFamily:"Georgia,serif",fontSize:20}}>Queue is clear.</div><p className="rc-muted" style={{fontSize:12,margin:"7px 0 0"}}>No pending {kind==="polls"?"poll submissions":"Grok claims"} were returned by the protected API.</p></div> : null}
+      {!SYNTHETIC_MODE && !loading && items.length===0 && !error ? <div className="rc-card" style={{padding:24,textAlign:"center"}}><div style={{fontFamily:"Georgia,serif",fontSize:20}}>Queue is clear.</div><p className="rc-muted" style={{fontSize:12,margin:"7px 0 0"}}>No pending {kind==="polls"?"poll submissions":"Grok claims"} were returned by the protected API.</p></div> : null}
 
       <div style={{display:"grid",gap:12}}>
         {items.map((item,index)=>{
