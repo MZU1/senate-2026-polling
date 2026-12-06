@@ -25,6 +25,35 @@ export function validatePoll(raw: RawPollRecord, raceExists: RaceExistsFn): Vali
     return fail("source_not_official_domain", raw.sourceUrl);
   }
 
+  // Third-party rows must carry both provider lineage and the underlying pollster's
+  // primary-source URL. Unknown/restricted reuse rights are a hard stop, not a warning.
+  if (raw.provenance) {
+    const p = raw.provenance;
+    if (!p.providerId || !p.providerSourceUrl || !p.originalSourceUrl || !p.retrievedAt) {
+      return fail("incomplete_provenance", "providerId, providerSourceUrl, originalSourceUrl and retrievedAt are required");
+    }
+    let providerUrl: URL;
+    try { providerUrl = new URL(p.providerSourceUrl); } catch { return fail("invalid_provider_source_url", p.providerSourceUrl); }
+    if (providerUrl.protocol !== "https:" && providerUrl.protocol !== "http:") {
+      return fail("invalid_provider_source_url", p.providerSourceUrl);
+    }
+    if (!isOfficialDomain(raw.pollsterId, p.originalSourceUrl)) {
+      return fail("original_source_not_official_domain", p.originalSourceUrl);
+    }
+    if (p.license === "unknown" || p.license === "restricted") {
+      return fail("source_license_not_cleared", p.license);
+    }
+    if (p.sourceGrade === "unknown") {
+      return fail("source_grade_missing");
+    }
+    if (p.sourceType === "aggregator_record" && (!p.providerRecordId || p.providerId === raw.pollsterId)) {
+      return fail("aggregator_provenance_incomplete", "aggregator rows need a distinct providerId and providerRecordId");
+    }
+    if (p.sourceType === "wikipedia_derived" && p.license !== "CC-BY-SA-4.0") {
+      return fail("wikipedia_license_mismatch", "Wikipedia-derived rows must retain CC-BY-SA-4.0 lineage");
+    }
+  }
+
   if (!raw.race?.raceId) return fail("missing_race_id");
   if (!raceExists(raw.race.raceId, raw.race.geographicId)) {
     return fail("unknown_race", `${raw.race.raceId} / ${raw.race.geographicId ?? "national"}`);
