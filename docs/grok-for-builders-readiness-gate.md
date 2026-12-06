@@ -11,7 +11,7 @@ This is an internal quality gate, not a claim about unpublished xAI acceptance c
 
 | Gate | Required evidence | Current status |
 |---|---|---|
-| 1. Code quality | Latest relevant code commit passes the full CI suite: unit tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build | **Pass** — the current demo/code baseline passed [CI #47706790640](https://github.com/MZU1/senate-2026-polling/actions/runs/47706790640) on commit `b95fe55`: all test suites, API TypeScript check, frontend and root dependency audits, and frontend build succeeded. The subsequent changes are documentation-only and will receive their own CI confirmation |
+| 1. Code quality | Latest relevant code commit passes the full CI suite: unit tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build | **Pass** — the synthetic-demo code and fixture-safety tests passed [full CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) on commit `0ce8b67`: all test suites (including synthetic fixture integrity, origin-gate and Worker header tests), PostgreSQL 16 integration, API TypeScript check, both dependency audits and frontend build succeeded. The later README-only follow-up is separately checked by CI #47707527149 |
 | 2. Live Grok proof | One owner-approved xAI Responses API request using synthetic evidence, `store:false`, no tools; record model ID and result without exposing secrets | **Open** — connectivity smoke-test and synthetic evaluation scripts exist, but no API key or live request |
 | 3. Working demo environment | Controlled staging frontend/API with Cloudflare Access covering reviewer routes and the billable Grok analysis endpoint, direct-origin bypass blocked, shared edge rate limiting, private evidence link, public/private rights isolation and successful end-to-end walkthrough | **Open** — app-level JWT enforcement and HTTP integration coverage are implemented; live staging, edge/origin controls and browser walkthrough remain unverified |
 | 4. Evidence rights | At least one real poll source with documented rights for internal storage and model input; public display scope also required for any poll shown publicly. Written permission or explicit licence evidence must be retained | **Open** — SurveyUSA terms provide a narrow public-domain result carve-out with dual attribution, but no specific 2028 poll fixture has been rights-reviewed for this product; other sources remain manual or blocked |
@@ -51,11 +51,20 @@ When all hard gates pass, recommend submission before production launch. Product
 - [x] Unit tests cover correct, missing, incorrect and missing-configuration secrets.
 - [x] Real API HTTP integration test proves direct/forged origin requests return 403, correct Worker secret passes the origin gate, and `/health` remains available.
 - [x] Worker tests prove the client cannot forge the origin header, the configured HTTPS origin is used, unsafe/malformed origins fail closed, and upstream server headers are not exposed.
-- [x] Cloudflare WAF Terraform prepared for the Grok endpoint (3 requests / 600 seconds / IP + colo).
+- [x] Cloudflare WAF Terraform prepared for the Grok endpoint (3 requests / 600 seconds / IP + colo); the 600-second period requires Business or Enterprise, counters are data-centre scoped, and enforcement can lag by a few seconds.
 - [ ] Terraform plan reviewed against the actual zone ruleset; import existing `http_ratelimit` ruleset first.
 - [ ] Worker deployed and route attached to a dedicated staging hostname.
 - [ ] Matching origin secret configured in Worker and API service; origin gate enabled only after proxy verification.
 - [ ] Direct Render-origin requests verified as 403; health probe verified.
 - [ ] Real Cloudflare Access tenant and end-to-end rate-limit behavior tested.
 
-The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scoped, not one globally atomic counter across all Cloudflare PoPs. A strict global budget would require a Durable Object or shared Redis-backed gateway. The process-local API limiter remains defence in depth.
+The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scoped, not one globally atomic counter across all Cloudflare PoPs. Cloudflare also documents a few seconds of counter/mitigation delay, so this is not a hard spend ceiling. The 600-second period requires Business or Enterprise. A strict global budget would require a Durable Object or shared Redis-backed gateway. The process-local API limiter remains defence in depth.
+
+## Synthetic demo data isolation
+
+- [x] Election UI synthetic mode loads bundled fictional poll fixtures locally, skips the polling API and disables live Grok requests.
+- [x] Fixtures use fictional pollster/candidate names, reserved `.example` links, `SYNTHETIC_TEST_ONLY` status and no real rights scopes.
+- [x] Dedicated fixture-integrity test is part of `npm test` and passed in CI #47707490803.
+- [x] Reviewer console displays the synthetic warning banner.
+- [ ] Reviewer console is connected to a separate disposable staging database containing only synthetic records; not yet deployed or tested.
+- [ ] Screenshot/recording demonstrates the warning on every relevant screen and mobile width.
