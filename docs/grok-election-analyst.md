@@ -13,7 +13,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 
 1. The Election Center panel submits a question and selected 2028 race to `POST /api/analysis/election-brief`.
 2. The API checks that the xAI key is configured, parses and validates the bounded request body (question length, race ID and geography), applies a best-effort per-IP in-memory limit (3 requests per 10 minutes), and queries the published-poll store for that race.
-3. The data layer selects only approved records with HTTPS rights-evidence URLs and explicit `internal_storage` + `public_display` scopes.
+3. Public poll endpoints require approved records with HTTPS rights evidence and explicit `internal_storage` + `public_display` scopes. The Grok route uses a separate model-eligible query and does not require public-display rights.
 4. The analyst service applies a second allowlist check: race must match, pollster must be approved, review status must be approved, licence must be CC-BY-4.0, public domain or permission, rights evidence must be present, `internal_storage` + `model_input` scopes must be explicit, and the original source URL must use HTTPS and match the pollster's official domain. Permission-based records also require a recorded grant date.
 5. Only bounded evidence fields are sent to xAI. Rights evidence URL and scope are included for auditability; raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
 6. The request uses the xAI Responses API with `store: false`; no conversation ID is persisted by this service.
