@@ -73,5 +73,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - [Demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md)
 - [Internal readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md)
 - [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md)
+- [Polling rights acceptance checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-rights-permission-acceptance-checklist.md)
+- [Source-specific permission email drafts](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-email-drafts.md)
 
 **Submission rule:** do not submit until the internal readiness gate passes and the project owner approves the final application answers.
