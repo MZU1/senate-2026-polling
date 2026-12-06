@@ -18,7 +18,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 5. Only bounded public evidence fields are sent to xAI. Raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
 6. The request uses the xAI Responses API with `store: false`; no conversation ID is persisted by this service.
 7. Grok is instructed to cite exact poll IDs, include source URLs, distinguish reported data from interpretation, disclose evidence gaps, and avoid unsupported averages or forecasts.
-8. The API returns the model name, answer, timestamp and the exact poll evidence set supplied. The UI displays the analysis as AI-generated and lists the source links supplied to Grok.
+8. The API returns the model name, answer, timestamp and the exact poll evidence set supplied. The UI displays the analysis as AI-generated, turns exact poll-ID citations into links to the matching original source, and lists the source links supplied to Grok.
 
 ## Safety and reliability
 
@@ -65,7 +65,7 @@ The tests cover request validation, CORS allowlisting, route-handler status mapp
 
 ## Next steps
 
-1. Add clickable source citations and a substantive support-review step; ID matching alone does not verify that a source supports a claim.
+1. Add a substantive claim-to-source support-review step; clickable links and ID matching do not prove that a source supports a claim.
 2. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
 3. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
 4. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
