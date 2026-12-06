@@ -79,3 +79,8 @@
 - [Grok 4.7 model documentation](https://docs.x.ai/developers/models/grok-4.7) — current model identifier and capabilities.
 
 The public Builders page describes early access to new models/features, an Ultra subscription and a direct line to the Grok team. It lists Grok Build, Grok API, Grok, Grok Bot and X benefits under one shared usage pool. The page does not publish detailed acceptance criteria, application deadlines or a guaranteed outcome. Confirm all details at the point of submission.
+
+
+## Staging gateway evidence
+
+The feature branch now includes a Cloudflare Worker proxy, an application-side origin secret gate, unit tests and a Terraform WAF rate-limit rule. This is implementation and test preparation only; no Worker, WAF rule, DNS route, secret, Cloudflare Access application or staging service has been deployed. Do not present this as live staging evidence.
