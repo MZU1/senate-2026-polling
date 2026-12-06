@@ -81,6 +81,16 @@ export async function ingestOne(
       pollId: computePollId(rec),
       ingestedAt: new Date().toISOString(),
       ingestionMethod: POLLSTERS.find(p => p.id === rec.pollsterId)?.ingestionMethod ?? "manual",
+      provenance: rec.provenance ?? {
+        providerId: rec.pollsterId,
+        providerSourceUrl: rec.sourceUrl,
+        originalSourceUrl: rec.sourceUrl,
+        license: "unknown",
+        sourceGrade: "unknown",
+        sourceType: "direct_pollster_release",
+        retrievedAt: runAt,
+        reviewStatus: "pending",
+      },
     };
     await store.savePoll(poll);
     existing.push(poll); // so later records in the same batch also dedupe against it
