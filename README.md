@@ -38,6 +38,7 @@ Key controls:
 - No live Cloudflare Access tenant or staging browser walkthrough has been completed.
 - The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
 
+- [Manual synthetic Grok API proof workflow](.github/workflows/grok-synthetic-proof.yml) — manual-only; requires the owner to add the XAI_API_KEY Actions secret and explicitly confirm billable requests before any live xAI call.
 ## Application demo plan
 - [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
 
