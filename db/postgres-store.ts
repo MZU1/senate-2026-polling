@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import type { PollStore } from "../ingestion/pipeline";
 import type { Poll, RaceId, IngestionRunResult } from "../types/poll";
-import { publishedPollSql } from "../api/publication";
+import { modelEligiblePollSql, publishedPollSql } from "../api/publication";
 
 // ============================================================================
 // The persistent replacement for ingestion/pipeline.ts's InMemoryPollStore. Implements the
@@ -40,6 +40,25 @@ export class PostgresPollStore implements PollStore {
        WHERE p.race_id = $1
          AND ($3::boolean OR p.geographic_id IS NOT DISTINCT FROM $2)
          AND ${publishedPollSql("p")}
+       GROUP BY p.poll_id, r.chamber
+       ORDER BY p.field_end DESC NULLS LAST, p.published_at DESC NULLS LAST, p.poll_id`,
+      [raceId, geographicId, allGeographies]
+    );
+    return rows.map(rowToPoll);
+  }
+
+  /** Model-facing query: approved records need explicit model_input rights, not public_display rights. */
+  async getModelEligiblePollsForRace(raceId: RaceId, geographicId: string | null, allGeographies = false): Promise<Poll[]> {
+    const { rows } = await this.pool.query(
+      `SELECT p.*,
+              COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
+                       FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
+       FROM polls p
+       LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
+       LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
+       WHERE p.race_id = $1
+         AND ($3::boolean OR p.geographic_id IS NOT DISTINCT FROM $2)
+         AND ${modelEligiblePollSql("p")}
        GROUP BY p.poll_id, r.chamber
        ORDER BY p.field_end DESC NULLS LAST, p.published_at DESC NULLS LAST, p.poll_id`,
       [raceId, geographicId, allGeographies]
