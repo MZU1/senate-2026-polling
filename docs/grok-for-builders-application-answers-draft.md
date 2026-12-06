@@ -58,7 +58,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 ## Current implementation status
 
 - Feature branch: `improve/polling-map-quality`.
-- Latest full CI passes for PostgreSQL 16 integration, scoped rights migration, authenticated reviewer HTTP flow, prompt-injection and wrong-race handling, transaction lifecycle tests, synthetic evaluation dry-run, TypeScript, dependency audits and frontend build ([run #47700033462](https://github.com/MZU1/senate-2026-polling/actions/runs/47700033462)).
+- Latest full code/test CI passes for synthetic fixture integrity, Worker/origin-gate tests, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits and frontend build ([run #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803)); the later branch-head documentation checkpoint also passed ([run #47707626579](https://github.com/MZU1/senate-2026-polling/actions/runs/47707626579)).
 - The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
 - Staging and live Cloudflare Access browser acceptance have not been activated.
 - Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
