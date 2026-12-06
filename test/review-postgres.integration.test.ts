@@ -38,7 +38,7 @@ if (!connectionString) {
             poll_id TEXT PRIMARY KEY,
             race_id TEXT NOT NULL DEFAULT 'senate_2028_AZ',
             review_status TEXT NOT NULL DEFAULT 'pending',
-            source_license TEXT NOT NULL DEFAULT 'CC-BY-4.0'
+            source_license TEXT NOT NULL DEFAULT 'unknown'
           )
         `);
         await applyMigration(client, "db/migrations/004_poll_review_audit.sql");
