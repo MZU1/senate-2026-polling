@@ -17,9 +17,10 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 ## Data sources and automation status
 
 - [2028 official-source inventory](docs/2028-data-sources.md) documents election-reference sources and boundary caveats.
+- [Source acceptance matrix](docs/source-acceptance-matrix.md) is the current compact decision register for official references and polling providers.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
 
-**Automated 2028 polling is not live yet.** Emerson College is the only implemented pollster adapter, and it is deliberately restricted to the historical 2026 Senate dataset. ElectionsUSA publishes limited 2028 presidential matchup feeds, but the inspected raw rows are marked as Wikipedia-sourced and require primary-source and licence review; they are not currently imported. No verified all-office 2028 feed is configured. Other pollsters are listed for future source coverage, not because they are already automated.
+**Automated 2028 polling is not live yet.** Emerson College is the only implemented pollster adapter, and it is deliberately restricted to the historical 2026 Senate dataset. ElectionsUSA publishes limited 2028 presidential matchup/primary data and its dataset includes mixed row-level source types and licence obligations; each row needs primary-source and licence review before import. Polling Forecast's documented poll API is labelled for the 2026 cycle, while its 2028 Electoral College item is an early projection, not a poll feed. FiveThirtyEight documents current-cycle and historical poll CSVs and its repository identifies CC BY 4.0, but a complete 2028 feed has not been verified. No third-party 2028 provider is approved for unattended production ingestion.
 
 The ingestion service has a PostgreSQL store, validation, deduplication and ingestion-status reporting. Its pass runner now enumerates configured database races across election cycles; individual adapters still enforce their own supported-cycle boundaries. However, the recurring GitHub Actions schedule is disabled until a deployed API URL and matching secrets are configured. The workflow can be started manually, but that is not a live public polling service.
 
