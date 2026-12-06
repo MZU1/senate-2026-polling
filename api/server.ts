@@ -46,7 +46,8 @@ import { reviewDecisionError } from "./review-policy";
 import { toPublicPollRecord } from "./public-poll";
 import { generateElectionBrief } from "../integrations/grok/election-analyst";
 import { createInMemoryRateLimiter } from "./rate-limit";
-import { corsHeadersForOrigin, validateGrokBriefRequest } from "./grok-request";
+import { corsHeadersForOrigin } from "./grok-request";
+import { handleGrokBriefRoute } from "./grok-route";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -231,47 +232,23 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // Grok analysis is server-side only and receives approved/licence-cleared poll records.
-    // The in-memory IP limit is a best-effort guard; production deployments should add an
-    // edge/API gateway rate limit as well. No xAI key is ever sent to the browser.
+    // Grok analysis route delegates policy to a dependency-injected, fixture-tested handler.
     if (method === "POST" && url.pathname === "/api/analysis/election-brief") {
-      if (!process.env.XAI_API_KEY) return sendJson(req, res, 503, { error: "Grok analysis is not configured" });
-
-      let body: any;
+      let body: unknown;
       try { body = await readJsonBody(req); }
       catch (err) {
         const message = err instanceof Error ? err.message : "";
         return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
       }
-
-      const validation = validateGrokBriefRequest(body);
-      if (!validation.ok) return sendJson(req, res, 400, { error: validation.error });
-      const { question, raceId, geographicId } = validation.value;
-
-      const retryAfterMs = checkGrokRateLimit(req.socket.remoteAddress ?? "unknown");
-      if (retryAfterMs !== null) {
-        return sendJson(req, res, 429, { error: "Grok analysis rate limit reached", retryAfterMs });
-      }
-
-      try {
-        const store = new PostgresPollStore(pool);
-        const polls = await store.getPublishedPollsForRace(raceId, geographicId, geographicId === null);
-        const result = await generateElectionBrief({ question, raceId, polls });
-        return sendJson(req, res, 200, result);
-      } catch (err) {
-        const code = err instanceof Error ? err.message : "";
-        if (code === "question_must_be_8_to_600_characters" || code === "invalid_race_id") {
-          return sendJson(req, res, 400, { error: code });
-        }
-        if (code === "no_approved_publishable_polls_for_race") {
-          return sendJson(req, res, 422, { error: "No approved, licence-cleared polls are available for this race yet." });
-        }
-        if (code === "grok_api_not_configured") return sendJson(req, res, 503, { error: "Grok analysis is not configured" });
-        if (code === "grok_rate_limited") return sendJson(req, res, 429, { error: "Grok provider rate limit reached" });
-        if (code === "grok_request_timeout") return sendJson(req, res, 504, { error: "Grok analysis timed out" });
-        console.error("[api] Grok Election Analyst request failed:", code || "unknown");
-        return sendJson(req, res, 502, { error: "Grok analysis provider error" });
-      }
+      const result = await handleGrokBriefRoute({
+        body, apiKeyConfigured: !!process.env.XAI_API_KEY,
+        clientKey: req.socket.remoteAddress ?? "unknown", origin: req.headers.origin,
+        allowedOrigins: ALLOWED_ORIGINS, checkRateLimit: checkGrokRateLimit,
+        getPublishedPolls: (raceId, geographicId, allGeographies) =>
+          new PostgresPollStore(pool).getPublishedPollsForRace(raceId, geographicId, allGeographies),
+        generate: ({ question, raceId, polls }) => generateElectionBrief({ question, raceId, polls }),
+      });
+      res.writeHead(result.status, result.headers); res.end(JSON.stringify(result.body)); return;
     }
 
     // Public, approved-only source and methodology detail. This is separate from the
