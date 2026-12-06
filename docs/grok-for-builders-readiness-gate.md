@@ -1,0 +1,45 @@
+# Grok for Builders — internal readiness gate
+
+**Project:** U.S. Election Center 2028  
+**Status:** NOT READY TO SUBMIT  
+**Decision owner:** project owner  
+**Last reviewed:** 2026-12-06
+
+This is an internal quality gate, not a claim about unpublished xAI acceptance criteria. The public Grok for Builders page does not publish a detailed scoring rubric. The project will be submitted only after the following evidence is real, reproducible and reviewed.
+
+## Hard gates before recommending submission
+
+| Gate | Required evidence | Current status |
+|---|---|---|
+| 1. Code quality | Latest relevant code commit passes the full CI suite: unit tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build | **Pass** — rights-scope CI #e917 and prompt-injection CI #669 passed; later commits are documentation-only at this review |
+| 2. Live Grok proof | One owner-approved xAI Responses API request using synthetic evidence, `store:false`, no tools; record model ID and result without exposing secrets | **Open** — smoke-test script exists, but no API key or live request |
+| 3. Working demo environment | Controlled staging frontend/API with Cloudflare Access reviewer gate, private evidence link, public/private rights isolation and successful end-to-end walkthrough | **Open** — local HTTP integration is automated; no live staging deployment or Access tenant walkthrough |
+| 4. Evidence rights | At least one real poll source with documented rights for internal storage and model input; public display scope also required for any poll shown publicly. Written permission or explicit licence evidence must be retained | **Open** — SurveyUSA terms provide a narrow public-domain result carve-out with dual attribution, but no specific 2028 poll fixture has been rights-reviewed for this product; other sources remain manual or blocked |
+| 5. Evaluation proof | Run a controlled synthetic model-evaluation set covering abstention, conflicting polls, stale evidence, wrong-race citations, prompt injection and rights isolation; record model/version and human scoring | **Open** — cases and automated eligibility tests are prepared; no live model evaluation has been run |
+| 6. Demo evidence | Capture clear screenshots or a short recording from the accepted staging build; synthetic-data warning must be visible where applicable | **Open** — demo script exists, but screenshots/recording do not |
+| 7. Application review | Recheck signed-in form, current programme details, links, claims and limitations; final owner review of the submitted answers | **Open** — packet is internal and not submitted |
+
+## Non-gates: do not wait for production
+
+The following are deliberately not prerequisites for a Builders application if the hard gates above pass:
+
+- Full 2028 poll coverage across all states.
+- Every pollster being approved for automated ingestion.
+- Production DNS, public launch or commercial release.
+- A merge to `main`.
+
+A controlled staging demo with a small, clearly rights-cleared evidence set is preferable to broad but poorly sourced coverage.
+
+## Safety and release boundaries
+
+- No live xAI API key may be configured or used without explicit owner approval.
+- No live staging deployment, Cloudflare Access setup, database migration or production secret may be applied without explicit owner approval.
+- No source may be scheduled for automated ingestion until the specific automated retrieval/storage/display permission is documented and the pollster registry gate is changed after review.
+- No PR, squash merge, deployment, public preview or application submission occurs automatically.
+- The active branch remains `improve/polling-map-quality`; a later integration should use a reviewed squash merge after owner approval.
+
+## Current decision
+
+**Do not submit yet.** The engineering foundation is materially stronger, but the project still lacks a live Grok proof, accepted staging walkthrough, a rights-cleared real poll example for the Grok evidence path, model-evaluation results and visual demo evidence.
+
+When all hard gates pass, recommend submission before production launch. Production readiness is a later phase and is not required merely to apply.
