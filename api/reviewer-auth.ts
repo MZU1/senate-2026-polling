@@ -17,8 +17,14 @@ export function createConfiguredReviewerAuthenticator(
   config: ReviewerAuthConfig,
   dependencies: ReviewerAuthDependencies = {},
 ) {
+  const secureOrigins = config.allowedOrigins.length > 0 && config.allowedOrigins.every(origin => {
+    try {
+      const parsed = new URL(origin);
+      return parsed.protocol === "https:" && parsed.origin === origin;
+    } catch { return false; }
+  });
   const configured = Boolean(config.teamDomain.trim() && config.audience.trim() &&
-    config.allowedEmails.length && config.allowedOrigins.length && config.schemaReady);
+    config.allowedEmails.length && secureOrigins && config.schemaReady);
   const verify = dependencies.verifyAccessToken ?? createCloudflareAccessVerifier({
     teamDomain: config.teamDomain, audience: config.audience, allowedEmails: config.allowedEmails,
   });
