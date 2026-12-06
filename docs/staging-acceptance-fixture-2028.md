@@ -1,0 +1,101 @@
+# Controlled staging acceptance fixture — U.S. Election Center 2028
+
+**Status:** test design only; no staging service, secrets, database, external access or live records are created by this document.
+**Working branch:** improve/polling-map-quality
+**Data rule:** every fixture below is fictional and must be visibly labelled SYNTHETIC in the UI and screenshots. Do not mix it with the public-poll dataset.
+
+## 1. Purpose and boundary
+
+Prepare a repeatable acceptance walkthrough for the reviewer workflow before staging is activated. The fixture tests provenance, licence gates, reviewer identity, transaction integrity and Grok claim handling without relying on real 2028 polling.
+
+This is not a poll, a forecast, a candidate filing record or a statement about an actual race. Do not present synthetic percentages, sample sizes, pollster names or claims as real-world information.
+
+## 2. Synthetic fixture set
+
+Create these records only in an isolated staging schema after the owner has explicitly approved staging activation. Until then, keep them as a test specification and test-code fixtures.
+
+| Fixture ID | Type | Deliberate condition | Expected outcome |
+|---|---|---|---|
+| SYN-POLL-001 | Fictional Senate poll | Complete provenance; test-only permission; pending review | Visible in private review queue; not public |
+| SYN-POLL-002 | Fictional Senate poll | Missing field dates and sample description | Reviewer can inspect; approval blocked by provenance validation |
+| SYN-POLL-003 | Fictional Senate poll | Licence status unknown | Excluded from Grok evidence and public output |
+| SYN-POLL-004 | Fictional Senate poll | Restricted / no redistribution permission | Excluded from Grok evidence and public output |
+| SYN-POLL-005 | Fictional Senate poll | Approved but belongs to a different fictional race | Must not satisfy same-race citation eligibility |
+| SYN-POLL-006 | Fictional Senate poll | Initially approved and permission-cleared, then revoked during claim-review race | Concurrent claim approval must serialize and reject stale eligibility where applicable |
+| SYN-CLAIM-001 | Fictional Grok claim | Cites SYN-POLL-001 and matches the same synthetic race | Remains pending until a reviewer records a reasoned decision |
+| SYN-CLAIM-002 | Fictional Grok claim | No cited poll IDs | Approval must be blocked |
+| SYN-CLAIM-003 | Fictional Grok claim | Cites SYN-POLL-003 (unknown licence) | Approval must be blocked |
+| SYN-CLAIM-004 | Fictional Grok claim | Cites SYN-POLL-005 (wrong race) | Approval must be blocked |
+
+All synthetic records must use clearly fictitious names and reserved .example source domains. Never use a real pollster's logo, branding, source page, candidate name or public poll ID in a fixture.
+
+## 3. Acceptance scenarios
+
+### A. Authentication and access boundary
+- No Access assertion: reviewer queue and mutation fail closed.
+- Invalid signature, issuer, audience, expiry or non-allowlisted identity: denied.
+- Valid staging Access identity: allowed only after the staging Access application and reviewer allowlist are configured.
+- Mutation from an unapproved Origin or with non-JSON content: denied.
+- Direct API-origin access still requires the same server-side identity validation.
+- Direct origin bypass must be blocked at the network/hosting layer; JWT validation alone is not a substitute for origin protection.
+
+### B. Poll review and publication
+- SYN-POLL-001 appears only in the private pending queue.
+- Reviewer rejection requires a reason and creates one append-only audit event.
+- A valid approval requires complete provenance, a cleared test-only permission state and a reason.
+- SYN-POLL-002 cannot be approved while required provenance is incomplete.
+- SYN-POLL-003 and SYN-POLL-004 remain ineligible for public publication and Grok evidence.
+- A second reviewer cannot silently replace a completed decision; stale decisions produce no second audit event.
+- Public endpoints never expose pending, rejected, unknown-rights or restricted synthetic records.
+
+### C. Grok claim review
+- Grok evidence selection includes only approved, same-race, permission-cleared fixture polls.
+- SYN-CLAIM-001 is queued as pending and cannot be treated as approved merely because a citation ID is present.
+- SYN-CLAIM-002, SYN-CLAIM-003 and SYN-CLAIM-004 cannot be approved.
+- A reviewer decision requires a reason and records verified reviewer identity.
+- If a cited poll is revoked or loses licence eligibility, claim approval rechecks current state and fails closed.
+- No claim approval automatically publishes the underlying Grok answer.
+
+### D. Database integrity
+- Poll status update and its audit event commit atomically.
+- An audit insert failure rolls back the status update.
+- Concurrent reviewers serialize; stale reviewer decisions do not create duplicate events.
+- Existing audit events cannot be updated or deleted by the runtime role.
+- The runtime role cannot disable append-only triggers or perform schema DDL.
+- Migration/owner credentials are separate from runtime credentials.
+
+### E. Demo and evidence integrity
+- Every screen containing fixture data shows a persistent SYNTHETIC TEST DATA — NOT REAL POLLING label.
+- Demo script distinguishes a live xAI response from a recorded/mock fixture.
+- No screenshot contains credentials, cookies, JWTs, database URLs, private reviewer email addresses or internal payloads.
+- CI links are presented as automated test evidence, not proof of a live provider call, live data feed or deployed staging environment.
+
+## 4. Required test evidence
+
+Before staging approval, assemble one evidence bundle containing:
+1. CI run URL and exact commit SHA.
+2. PostgreSQL integration test result from the same commit.
+3. HTTP unauthenticated fail-closed test result.
+4. JWT verifier unit-test result, with its boundary clearly stated.
+5. A completed acceptance matrix with pass/fail and links to logs.
+6. A screenshot checklist confirming synthetic labels and secret redaction.
+7. A staging rollback/restore rehearsal record.
+
+The current HTTP integration test starts the actual API server with reviewer auth unconfigured and verifies that the reviewer queue and mutation fail closed before database initialization. It does not perform a successful signed-JWT request through the HTTP server. JWT signature and claims are covered by separate verifier tests. A full authenticated HTTP/browser acceptance test remains a staging gate.
+
+## 5. Go/no-go criteria
+
+Staging may be activated only after the owner explicitly approves it and all of the following are true:
+- A disposable staging database and separate frontend/API origins are prepared.
+- Migrations are reviewed and applied only to that disposable database.
+- A separate Cloudflare Access application, issuer, audience and minimal reviewer allowlist are verified.
+- Direct-origin bypass is blocked or independently authenticated.
+- Runtime database privileges are verified as least-privilege.
+- The acceptance matrix passes, including two-reviewer concurrency and stale citation revocation.
+- Backup and rollback are rehearsed.
+- Synthetic labels are visible in every demo surface.
+- No real poll data is used without documented reuse permission.
+
+## 6. Explicitly out of scope
+
+This fixture does not authorize or perform deployment, DNS changes, Cloudflare configuration or external access; entering or using secrets including XAI_API_KEY; applying migrations to production or any non-disposable database; live xAI calls, automated polling ingestion or public publication; or use of real pollster content without explicit reuse permission.
