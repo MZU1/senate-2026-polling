@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { POLLSTERS, getPollster, isOfficialDomain } from "../config/pollsters";
+import { POLLSTERS, getPollster, isOfficialDomain, isAutomatedIngestionAllowed } from "../config/pollsters";
 import { ADAPTERS } from "../adapters";
 
 const ids = POLLSTERS.map(p => p.id);
@@ -26,6 +26,8 @@ for (const [adapterId] of Object.entries(ADAPTERS)) {
 }
 
 assert.equal(getPollster("emerson")?.adapterId, "emerson");
+assert.equal(isAutomatedIngestionAllowed("emerson"), false, "Emerson remains blocked from automated extraction without written permission");
+assert.equal(isAutomatedIngestionAllowed("unknown-pollster"), false, "unknown pollsters fail closed");
 assert.equal(getPollster("fox_news")?.approved, false, "Fox News ingestion stays blocked until written reuse permission is obtained");
 assert.equal(isOfficialDomain("emerson", "https://emersoncollegepolling.com/iowa-2026-poll/"), true);
 assert.equal(isOfficialDomain("emerson", "https://www.emersoncollegepolling.com/poll/"), true);
