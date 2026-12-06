@@ -1,5 +1,6 @@
 import type { Poll } from "../../types/poll";
 import { getPollster, isOfficialDomain } from "../../config/pollsters";
+import { hasRightsEvidence } from "../../api/publication";
 
 const XAI_RESPONSES_URL = "https://api.x.ai/v1/responses";
 const DEFAULT_MODEL = "grok-4.7";
@@ -85,6 +86,8 @@ function isPublishable(poll: Poll, raceId: string): boolean {
     && pollster?.approved === true
     && provenance?.reviewStatus === "approved"
     && ALLOWED_LICENSES.has(provenance.license)
+    && hasRightsEvidence(provenance.license, provenance.rightsEvidenceUrl, provenance.rightsScope, provenance.permissionGrantedAt)
+    && provenance.rightsScope?.includes("model_input") === true
     && /^https:\/\//i.test(provenance.originalSourceUrl)
     && isOfficialDomain(poll.pollsterId, provenance.originalSourceUrl);
 }
@@ -114,6 +117,8 @@ function toEvidenceRecord(poll: Poll) {
       limitationsNote: cleanText(poll.methodologyDisclosure.limitationsNote, 300),
     } : null,
     license: poll.provenance?.license,
+    rightsEvidenceUrl: poll.provenance?.rightsEvidenceUrl,
+    rightsScope: poll.provenance?.rightsScope,
     sourceGrade: poll.provenance?.sourceGrade,
     retrievedAt: poll.provenance?.retrievedAt,
   };
