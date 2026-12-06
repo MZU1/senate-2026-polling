@@ -82,6 +82,7 @@ The live commands require a server-side `XAI_API_KEY`. Do not configure or use t
 | [Model selection and evaluation](docs/grok-model-selection-and-evaluation.md) | Baseline model decision and controlled evaluation gates |
 | [Source rights audit](docs/polling-source-rights-and-automation-audit-2026-12-06.md) | Source-by-source rights and automation status |
 | [Permission outreach template](docs/pollster-permission-outreach.md) | Permission request wording and official contact routes |
+| [Polling rights acceptance checklist](docs/polling-rights-permission-acceptance-checklist.md) | Exact evidence, field-level permission scopes and source enablement gate |
 | [Automated polling ingestion](docs/automated-polling-ingestion.md) | Ingestion workflow and safety gates |
 | [Staging runbook](docs/staging-runbook-2028.md) | Staging setup, authentication and acceptance checks |
 | [Project roadmap](docs/project-roadmap-2028.md) | Phases, completed work and next steps |
