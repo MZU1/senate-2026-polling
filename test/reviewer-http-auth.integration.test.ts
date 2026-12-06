@@ -27,7 +27,7 @@ function makeToken(issuer: string): string {
 
 function startServer(env: NodeJS.ProcessEnv): ChildProcess {
   return spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "api/server.ts"], {
-    env: { ...process.env, ...env, PORT: String(port), DATABASE_URL: env.DATABASE_URL ?? "", INGEST_SECRET: "" },
+    env: { ...process.env, ...env, PORT: String(port), DATABASE_URL: env.DATABASE_URL ?? "", INGEST_SECRET: "", XAI_API_KEY: env.XAI_API_KEY ?? "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
