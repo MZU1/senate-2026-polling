@@ -30,6 +30,8 @@ export interface PublicPollRecord {
   };
   provenance: {
     license: NonNullable<Poll["provenance"]>["license"];
+    rightsEvidenceUrl: string | null;
+    rightsScope: NonNullable<Poll["provenance"]>["rightsScope"];
     sourceGrade: NonNullable<Poll["provenance"]>["sourceGrade"];
     sourceType: NonNullable<Poll["provenance"]>["sourceType"];
     retrievedAt: string;
@@ -69,6 +71,8 @@ export function toPublicPollRecord(poll: Poll): PublicPollRecord {
     },
     provenance: {
       license: provenance?.license ?? "unknown",
+      rightsEvidenceUrl: provenance?.rightsEvidenceUrl ?? null,
+      rightsScope: provenance?.rightsScope ?? [],
       sourceGrade: provenance?.sourceGrade ?? "unknown",
       sourceType: provenance?.sourceType ?? "direct_pollster_release",
       retrievedAt: provenance?.retrievedAt ?? poll.ingestedAt,
