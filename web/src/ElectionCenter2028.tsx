@@ -124,7 +124,7 @@ export default function ElectionCenter2028() {
           {PRESIDENTIAL_PRIMARY_CALENDAR.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.jurisdiction.localeCompare(b.jurisdiction)).map(primary=><article key={primary.abbreviation} style={{padding:13,border:"1px solid "+C.line,borderRadius:10,background:C.panel,minWidth:0}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
               <span style={{fontSize:12,fontWeight:650}}>{primary.jurisdiction}</span>
-              <span style={{fontSize:9,color:primary.verification==="official_date_published_subject_to_change"?C.gold:C.green,whiteSpace:"nowrap"}}>{primary.verification==="official_date_published_subject_to_change"?"SUBJECT TO CHANGE":"OFFICIAL DATE"}</span>
+              <span style={{fontSize:9,color:primary.verification!=="official_date_published"?C.gold:C.green,whiteSpace:"nowrap"}}>{primary.verification==="official_date_published_subject_to_change"?"SUBJECT TO CHANGE":primary.verification==="official_statutory_date_conditional"?"PARTY CONTEST CONDITIONAL":"OFFICIAL DATE"}</span>
             </div>
             <div style={{fontFamily:"Georgia,serif",fontSize:23,marginTop:8,color:C.ink}}>{new Date(primary.date+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})}</div>
             <div className="ec-muted" style={{fontSize:10,lineHeight:1.45,marginTop:3}}>{primary.primaryType}</div>
