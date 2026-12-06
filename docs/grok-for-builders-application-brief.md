@@ -19,7 +19,7 @@ The project is designed around those distinctions rather than treating all avail
 
 - Maintains structured election/race, Senate contest, candidate-access, FEC candidate and presidential-primary calendar data.
 - Tracks source provenance, retrieval dates, methodology and rights status separately from factual review.
-- Uses Grok to draft election briefings from a bounded set of eligible public polling evidence.
+- Implements a server-side Grok Responses API request path designed to draft election briefings from a bounded set of eligible polling evidence. The provider request has not yet been live-verified with a project API key.
 - Adds exact poll-record references to the generated analysis and validates citation IDs against the evidence set supplied to the model.
 - Extracts factual-looking claims into a private review ledger.
 - Requires a reviewer to approve or reject claims with a reason; approval rechecks that cited polls are still approved, licence-cleared and from the same race.
@@ -27,7 +27,7 @@ The project is designed around those distinctions rather than treating all avail
 
 ## 4. Why Grok is a meaningful part of the product
 
-Grok is used as the analysis layer, not as the source of truth or a publishing authority. It can synthesize a bounded election evidence set into a readable briefing, while the application preserves the exact source records and a separate human decision trail.
+Grok is implemented as the intended analysis layer, not as the source of truth or a publishing authority. The server-side request path is designed to synthesize a bounded election evidence set into a readable briefing, while the application preserves the exact source records and a separate human decision trail. Live provider behavior remains unverified until an approved synthetic API test succeeds.
 
 The design deliberately separates:
 1. model-generated interpretation;
