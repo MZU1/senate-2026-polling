@@ -77,3 +77,23 @@ The console should show only the minimum evidence required for review. It should
 - Production review credentials: **not configured or verified**.
 
 No production secrets, database migrations, deployment settings or public routes are changed by this design document.
+
+
+## Implementation update — 2026-12-06
+
+A server-side Cloudflare Access JWT verifier has now been added at `api/cloudflare-access.ts`. It validates RS256 signatures against the Cloudflare Access JWKS endpoint, issuer, application audience, expiry, issued-at time, subject, and an explicit reviewer-email allowlist. It rejects missing configuration and invalid tokens by default, limits token size, and caches signing keys briefly.
+
+Unit tests are in `test/cloudflare-access.test.ts` and are part of the full `npm test` suite. The CI run for commit `f6b658b1859a41edd0964edc7613c21c3da75778` passed the test suite, API typecheck and frontend build.
+
+**Important boundary:** this verifier is a tested building block, not yet connected to `api/server.ts`. The current review endpoints still use the existing shared `REVIEW_SECRET` and configured `REVIEWER_ID`. The reviewer UI does not exist. Do not configure or advertise the Cloudflare Access path as active until the verifier is wired into every read/write review endpoint, the migration is applied, the deployment origin is protected against bypass, and end-to-end tests pass.
+
+The additive migration `db/migrations/007_verified_reviewer_identity.sql` adds nullable subject/email audit columns to poll and Grok claim review records/events. It has not been applied to any live database.
+
+### Required environment configuration for the future integration
+
+- `CF_ACCESS_TEAM_DOMAIN`: Cloudflare Access team domain (host only or HTTPS URL)
+- `CF_ACCESS_AUDIENCE`: Access application's audience tag
+- `REVIEWER_EMAILS`: comma-separated allowlist of individual reviewer email addresses
+- `ALLOWED_ORIGINS`: exact browser origin allowlist; state-changing browser requests must be same-origin and JSON
+
+No access tokens, private keys or shared secrets belong in frontend environment variables or browser storage.
