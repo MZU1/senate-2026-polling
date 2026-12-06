@@ -77,7 +77,7 @@ async function main(): Promise<void> {
     const validIdentity = await fetch(`${baseUrl}/api/admin/review-queue`, {
       headers: { "cf-access-jwt-assertion": validToken },
     });
-    assert.equal(validIdentity.status, 500, "valid signed identity must pass auth and reach the intentionally unconfigured database boundary");
+    assert.equal(validIdentity.status, 500, `valid signed identity must pass auth and reach the intentionally unconfigured database boundary; server output: ${output}`);
     assert.deepEqual(await validIdentity.json(), { error: "internal error" });
 
     const hostileOrigin = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
