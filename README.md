@@ -70,6 +70,14 @@ Create a PostgreSQL database and apply the schema:
 psql "$DATABASE_URL" -f db/schema.sql
 ```
 
+For an existing database created before the provenance update, apply the additive migration instead of recreating tables:
+
+```bash
+psql "$DATABASE_URL" -f db/migrations/002_poll_provenance.sql
+```
+
+The migration preserves existing records and marks their source rights as `unknown` and review state as `legacy_unreviewed`; it does not retroactively grant reuse permission.
+
 Seed the legacy Senate registry and races from its historical map definitions:
 
 ```bash
@@ -118,6 +126,8 @@ Only sources with a registered adapter are fetched. Records are checked against 
 ## Data and methodology principles
 
 - Retain source links, pollster identity, field dates, sample size, population, margin of error and attribution when supplied.
+- Keep provider identity separate from the original pollster, with row-level licence, source grade, retrieval timestamp, parser version, payload hash and correction lineage where available.
+- Aggregator rows require an approved licence, Grade A/B provenance, a primary-source URL and explicit human approval. CC BY-SA rows are quarantined until a separately licensed storage/publication layer exists.
 - Missing source data stays null; it is never silently inferred.
 - Pollster registry entries do not imply that automated collection is implemented.
 - Keep polls, model projections, forecasts and certified election results as distinct data types.
