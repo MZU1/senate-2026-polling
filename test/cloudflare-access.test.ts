@@ -30,6 +30,7 @@ const base = {
   email: "reviewer@example.com",
   iat: Math.floor(now / 1000) - 30,
   exp: Math.floor(now / 1000) + 300,
+  nbf: Math.floor(now / 1000) - 30,
 };
 
 async function main() {
@@ -42,6 +43,9 @@ async function main() {
   assert.equal(await verifier(token({ ...base, email: "other@example.com" })), null, "non-allowlisted reviewer rejected");
   assert.equal(await verifier(token({ ...base, exp: Math.floor(now / 1000) - 1 })), null, "expired token rejected");
   assert.equal(await verifier(token({ ...base, iat: Math.floor(now / 1000) + 61 })), null, "future-issued token rejected");
+  assert.equal(await verifier(token({ ...base, nbf: Math.floor(now / 1000) + 1 })), null, "not-yet-valid token rejected");
+  assert.equal(await verifier(token({ ...base, nbf: "tomorrow" })), null, "malformed not-before claim rejected");
+  assert.equal((await verifier(token({ ...base, email: " REVIEWER@example.com " })))?.email, "REVIEWER@example.com", "allowlist matching trims and normalizes email");
   assert.equal(await verifier(token(base, "HS256")), null, "non-RS256 algorithm rejected");
   assert.equal(await verifier("not-a-jwt"), null, "malformed token rejected");
 
