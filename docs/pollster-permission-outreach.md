@@ -78,3 +78,8 @@ Do not change a source's ingestion or publication gates until the permission rec
 Permission is not a single boolean. Store its scope and evidence separately from pollster quality approval and factual review. If a permission covers metadata only, do not infer that it covers toplines, crosstabs or model input. If permission is withdrawn or expires, the source must be excluded from future retrieval and any affected public records reviewed under the agreed takedown/retention terms.
 
 Until the above record is complete, keep `automatedIngestionAllowed=false` and keep records with unresolved rights non-publishable.
+
+
+## 5. Confidentiality of permission evidence
+
+A written permission letter, email thread or signed agreement may be confidential. Store its private HTTPS evidence URL in `rights_evidence_url` behind reviewer access. Populate `rights_evidence_public_url` only when the rights holder has expressly made the terms public or authorized a public link. Never expose a private contract URL in public poll records or send it to Grok. The public interface may state that the rights basis was reviewed without publishing the confidential document.
