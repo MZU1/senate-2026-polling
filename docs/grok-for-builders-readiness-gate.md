@@ -40,7 +40,7 @@ A controlled staging demo with a small, clearly rights-cleared evidence set is p
 
 ## Current decision
 
-**Do not submit yet.** The engineering foundation is materially stronger, but the project still lacks a live Grok proof, accepted staging walkthrough, a rights-cleared real poll example for the Grok evidence path, model-evaluation results and visual demo evidence.
+**Do not submit yet.** The [remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) groups the outstanding work into rights clearance, live Grok proof/evaluation, isolated staging, browser/demo evidence, final application review and explicit submission decision. The engineering foundation is materially stronger, but the project still lacks a live Grok proof, accepted staging walkthrough, a rights-cleared real poll example for the Grok evidence path, model-evaluation results and visual demo evidence.
 
 When all hard gates pass, recommend submission before production launch. Production readiness is a later phase and is not required merely to apply.
 
