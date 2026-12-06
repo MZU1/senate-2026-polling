@@ -19,7 +19,7 @@
 
 ## Remaining work estimate
 
-See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the critical path and approval boundaries. The estimate is 2–4 focused engineering/review days once access and approvals are available, plus an unknown external wait for written source rights.
+See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the critical path and approval boundaries. The estimate is 2.5–4.5 focused engineering/review days once access and approvals are available, plus an unknown external wait for written source rights.
 
 ## Current work completed in phases 4–5
 
