@@ -38,6 +38,14 @@ Key controls:
 - No live Cloudflare Access tenant or staging browser walkthrough has been completed.
 - The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
 
+## Safe synthetic demo mode
+
+Build the election UI with `VITE_SYNTHETIC_REVIEW_MODE=true` to load bundled fictional poll fixtures locally. In this mode the election UI does not call the polling API and the live Grok analysis action is disabled. Every fixture uses invented names and percentages, reserved `.example` source links, an explicit synthetic status and no claimed reuse-rights scopes. The persistent banner reads `SYNTHETIC TEST DATA — NOT REAL POLLING`.
+
+The reviewer console also displays the banner, but it still reads its queue from the configured API. It must connect only to a separate disposable staging database containing synthetic records. The frontend flag is not a database isolation or access-control mechanism.
+
+The fixture integrity checks run as part of `npm test` through `npm run test:synthetic-poll-fixtures`.
+
 ## Getting started
 
 Requirements: a current Node.js LTS release and npm. PostgreSQL 16 is used by the integration-test workflow.
