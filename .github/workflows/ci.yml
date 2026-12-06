@@ -90,4 +90,4 @@ jobs:
           name: local-synthetic-demo-browser-evidence
           path: web/artifacts/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
