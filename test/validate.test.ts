@@ -15,6 +15,48 @@ const goodPoll: RawPollRecord = {
 
 const cases: Array<[string, RawPollRecord, boolean]> = [
   ["valid poll passes", goodPoll, true],
+  ["aggregator record with cleared licence and full lineage passes", {
+    ...goodPoll,
+    provenance: {
+      providerId: "polling_forecast",
+      providerRecordId: "pf-123",
+      providerSourceUrl: "https://pollingforecast.com/us/data/records/123",
+      originalSourceUrl: goodPoll.sourceUrl,
+      license: "CC-BY-4.0",
+      sourceGrade: "A",
+      sourceType: "aggregator_record",
+      retrievedAt: "2026-12-06T08:00:00Z",
+      reviewStatus: "pending",
+    },
+  }, true],
+  ["aggregator record with unknown licence rejected", {
+    ...goodPoll,
+    provenance: {
+      providerId: "polling_forecast",
+      providerRecordId: "pf-124",
+      providerSourceUrl: "https://pollingforecast.com/us/data/records/124",
+      originalSourceUrl: goodPoll.sourceUrl,
+      license: "unknown",
+      sourceGrade: "A",
+      sourceType: "aggregator_record",
+      retrievedAt: "2026-12-06T08:00:00Z",
+      reviewStatus: "pending",
+    },
+  }, false],
+  ["Wikipedia-derived row cannot be mislabeled CC BY", {
+    ...goodPoll,
+    provenance: {
+      providerId: "example_aggregator",
+      providerRecordId: "wiki-1",
+      providerSourceUrl: "https://data.example.com/wiki-1",
+      originalSourceUrl: goodPoll.sourceUrl,
+      license: "CC-BY-4.0",
+      sourceGrade: "C",
+      sourceType: "wikipedia_derived",
+      retrievedAt: "2026-12-06T08:00:00Z",
+      reviewStatus: "pending",
+    },
+  }, false],
   ["unapproved pollster rejected", { ...goodPoll, pollsterId: "some_random_blog" }, false],
   ["wrong domain rejected (spoofed source)", { ...goodPoll, sourceUrl: "https://totally-not-emerson.example.com/poll" }, false],
   ["unknown race rejected", { ...goodPoll, race: { raceId: "senate_2026", geographicId: "ZZ", chamber: "senate" } }, false],
