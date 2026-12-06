@@ -46,6 +46,19 @@ CREATE TABLE polls (
   raw_excerpt         TEXT,                          -- audit trail: what the adapter actually parsed
   ingestion_method    TEXT NOT NULL,
   ingested_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Provider lineage is separate from pollster identity. Unknown legacy values stay explicit.
+  provider_id         TEXT NOT NULL DEFAULT 'legacy_unknown',
+  provider_record_id  TEXT,
+  provider_source_url TEXT,
+  original_source_url TEXT,
+  source_license      TEXT NOT NULL DEFAULT 'unknown' CHECK (source_license IN ('CC-BY-4.0','CC-BY-SA-4.0','public-domain','permission','unknown','restricted')),
+  source_grade        TEXT NOT NULL DEFAULT 'unknown' CHECK (source_grade IN ('A','B','C','unknown')),
+  source_type         TEXT NOT NULL DEFAULT 'direct_pollster_release' CHECK (source_type IN ('direct_pollster_release','aggregator_record','wikipedia_derived','manual_entry')),
+  retrieved_at        TIMESTAMPTZ,
+  raw_payload_sha256  TEXT,
+  parser_version      TEXT,
+  review_status       TEXT NOT NULL DEFAULT 'legacy_unreviewed' CHECK (review_status IN ('pending','approved','rejected','legacy_unreviewed')),
+  supersedes_poll_id  TEXT REFERENCES polls(poll_id),
   FOREIGN KEY (race_id, geographic_id) REFERENCES races(race_id, geographic_id)
 );
 CREATE INDEX idx_polls_race ON polls (race_id, geographic_id);
