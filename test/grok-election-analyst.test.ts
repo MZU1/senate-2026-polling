@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { generateElectionBrief } from "../integrations/grok/election-analyst";
+import type { Poll } from "../types/poll";
+
+function poll(overrides: Partial<Poll> = {}): Poll {
+  return {
+    pollId: "poll-az-001",
+    pollsterId: "example-pollster",
+    sourceUrl: "https://pollster.example/polls/az",
+    race: { raceId: "senate_2026", geographicId: "AZ", chamber: "senate" },
+    fieldStart: "2026-10-01",
+    fieldEnd: "2026-10-03",
+    publishedAt: "2026-10-04T12:00:00Z",
+    sampleSize: 800,
+    population: "LV",
+    marginOfError: 3.5,
+    candidates: [
+      { name: "Candidate Democrat", party: "D", share: 48 },
+      { name: "Candidate Republican", party: "R", share: 47 },
+    ],
+    ingestedAt: "2026-10-04T13:00:00Z",
+    ingestionMethod: "official_api",
+    provenance: {
+      providerId: "example-pollster",
+      providerSourceUrl: "https://pollster.example/polls/az",
+      originalSourceUrl: "https://pollster.example/polls/az",
+      license: "CC-BY-4.0",
+      sourceGrade: "A",
+      sourceType: "direct_pollster_release",
+      retrievedAt: "2026-10-04T13:00:00Z",
+      reviewStatus: "approved",
+    },
+    ...overrides,
+  };
+}
+
+async function main() {
+  let capturedBody: any;
+  let capturedHeaders: HeadersInit | undefined;
+
+  const result = await generateElectionBrief(
+    { raceId: "senate_2026", question: "What do these Arizona polls suggest?", polls: [poll()] },
+    {
+      apiKey: "test-key",
+      fetchImpl: async (_url, init) => {
+        capturedBody = JSON.parse(String(init?.body));
+        capturedHeaders = init?.headers;
+        return new Response(JSON.stringify({
+          id: "resp_test",
+          output: [{
+            type: "message",
+            content: [{ type: "output_text", text: "The poll shows a narrow Democratic lead [poll-az-001]." }],
+          }],
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    },
+  );
+
+  assert.equal(result.model, "grok-4.7");
+  assert.equal(result.pollCount, 1);
+  assert.match(result.answer, /narrow Democratic lead/);
+  assert.equal(capturedBody.store, false);
+  assert.equal(capturedBody.model, "grok-4.7");
+  assert.equal(capturedBody.input[0].role, "system");
+  assert.match(JSON.stringify(capturedHeaders), /Bearer test-key/);
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
+        provenance: { ...poll().provenance!, reviewStatus: "pending" },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
+        provenance: { ...poll().provenance!, license: "CC-BY-SA-4.0" },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "short", polls: [poll()] },
+      { apiKey: "test-key" },
+    ),
+    /question_must_be_8_to_600_characters/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll()] },
+      { fetchImpl: async () => new Response("{}", { status: 429 }) },
+    ),
+    /grok_rate_limited/,
+  );
+
+  console.log("Grok Election Analyst tests passed");
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
