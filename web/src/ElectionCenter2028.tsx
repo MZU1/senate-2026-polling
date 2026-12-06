@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
+import { ELECTION_2028_READINESS, type ElectionReadinessItem } from "../../config/election-readiness";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
@@ -75,6 +76,7 @@ export default function ElectionCenter2028() {
         <Metric label="Election areas" value="3" detail="President · Senate · House"/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
       </section>
+      <DataReadiness />
       <section className="ec-card" style={{padding:20,marginBottom:14}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
           <div><div className="ec-eyebrow">The verification desk</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 4px"}}>From source to published poll.</h2><p className="ec-muted" style={{fontSize:12,lineHeight:1.6,margin:0,maxWidth:650}}>A poll is published only after its original release, election cycle, race, field dates and reported figures can be checked. Aggregator feeds help us discover records; they do not automatically make a record publishable.</p></div>
@@ -158,4 +160,73 @@ export default function ElectionCenter2028() {
 }
 function Metric({label,value,detail}:{label:string;value:string;detail:string}) {
   return <div className="ec-card" style={{padding:"16px 18px"}}><div style={{color:C.muted,font:"10px ui-monospace,monospace",letterSpacing:1.1,textTransform:"uppercase"}}>{label}</div><div style={{fontFamily:"Georgia,serif",fontSize:27,marginTop:8,color:C.ink}}>{value}</div><div style={{color:C.muted,fontSize:10,marginTop:4}}>{detail}</div></div>;
+}
+
+
+const READINESS_OFFICES: Array<{ id: string; label: string; description: string }> = [
+  { id: "president_2028", label: "President", description: "National and state-level election evidence" },
+  { id: "senate_2028", label: "U.S. Senate", description: "Regular and special state contests" },
+  { id: "house_2028", label: "U.S. House", description: "121st Congress district geography and contests" },
+];
+
+const READINESS_STATUS: Record<string, { label: string; color: string; background: string }> = {
+  authority_identified: { label: "Authority identified", color: C.blue, background: "rgba(117,169,216,.10)" },
+  cycle_data_pending: { label: "2028 data pending", color: C.gold, background: "rgba(227,180,91,.10)" },
+  awaiting_official_release: { label: "Awaiting official release", color: C.gold, background: "rgba(227,180,91,.10)" },
+};
+
+function DataReadiness() {
+  return <section className="ec-card" aria-labelledby="data-readiness-heading" style={{padding:20,marginBottom:14}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:14,flexWrap:"wrap"}}>
+      <div>
+        <div className="ec-eyebrow">Data readiness · 2028 cycle</div>
+        <h2 id="data-readiness-heading" style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:25,margin:"7px 0 5px"}}>What is verified — and what is still missing.</h2>
+        <p className="ec-muted" style={{fontSize:12,lineHeight:1.65,margin:0,maxWidth:720}}>This register tracks the official authorities identified and the cycle-specific evidence still required before anything can be published. An authority link is not proof that its 2028 data has already been released or verified.</p>
+      </div>
+      <span style={{border:"1px solid rgba(227,180,91,.35)",borderRadius:30,padding:"7px 10px",color:C.gold,fontSize:10,whiteSpace:"nowrap"}}>PUBLICATION GATES CLOSED</span>
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:11,marginTop:17}} className="ec-readiness-grid">
+      {READINESS_OFFICES.map(office => {
+        const items = ELECTION_2028_READINESS.filter(item => item.electionId === office.id);
+        const authorityNames = Array.from(new Set(items.flatMap(item => item.authorities.map(authority => authority.name))));
+        const reviewedDates = items.map(item => item.reviewedAt).sort();
+        const latestReview = reviewedDates[reviewedDates.length - 1];
+        const pendingCount = items.filter(item => item.status !== "authority_identified").length;
+        return <article key={office.id} style={{border:"1px solid "+C.line,borderRadius:12,background:C.panel,padding:14,minWidth:0}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+            <div><div className="ec-eyebrow">{office.id.replace("_2028","").toUpperCase()} · 2028</div><h3 style={{fontSize:15,margin:"7px 0 3px"}}>{office.label}</h3><div className="ec-muted" style={{fontSize:10,lineHeight:1.45}}>{office.description}</div></div>
+            <span style={{fontSize:9,color:C.gold,border:"1px solid rgba(227,180,91,.28)",borderRadius:20,padding:"5px 7px",whiteSpace:"nowrap"}}>BLOCKED</span>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginTop:13}}>
+            <div style={{background:C.panel2,borderRadius:8,padding:9}}><div className="ec-muted" style={{fontSize:9}}>Evidence gates</div><div style={{fontFamily:"Georgia,serif",fontSize:21,marginTop:3}}>{items.length}</div></div>
+            <div style={{background:C.panel2,borderRadius:8,padding:9}}><div className="ec-muted" style={{fontSize:9}}>Pending gates</div><div style={{fontFamily:"Georgia,serif",fontSize:21,marginTop:3,color:C.gold}}>{pendingCount}</div></div>
+          </div>
+          <div style={{fontSize:10,color:C.muted,lineHeight:1.5,marginTop:10}}>Authorities identified: <b style={{color:C.ink}}>{authorityNames.length}</b> · Registry reviewed: <b style={{color:C.ink}}>{latestReview ? new Date(latestReview+"T12:00:00Z").toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}) : "Not reviewed"}</b></div>
+          <div style={{borderTop:"1px solid "+C.line,marginTop:11,paddingTop:9}}>
+            {items.map(item => <ReadinessGate key={item.id} item={item} />)}
+          </div>
+        </article>;
+      })}
+    </div>
+    <div style={{display:"flex",gap:9,alignItems:"flex-start",marginTop:13,padding:"11px 12px",borderRadius:9,border:"1px solid "+C.line,background:"rgba(145,160,183,.045)"}}>
+      <span style={{color:C.blue,fontSize:14}}>i</span>
+      <p className="ec-muted" style={{fontSize:10,lineHeight:1.6,margin:0}}>“Registry reviewed” is the date this checklist was last reviewed, not a live check of every linked website. Source release dates and retrieval timestamps will be recorded separately when real source adapters are connected. None of these gates can approve publication by itself.</p>
+    </div>
+    <style>{`@media(max-width:900px){.ec-readiness-grid{grid-template-columns:1fr!important}}`}</style>
+  </section>;
+}
+
+function ReadinessGate({item}:{item:ElectionReadinessItem}) {
+  const status = READINESS_STATUS[item.status] ?? READINESS_STATUS.cycle_data_pending;
+  return <details style={{borderBottom:"1px solid "+C.line,padding:"9px 0"}}>
+    <summary style={{cursor:"pointer",listStyle:"none",display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+      <span style={{fontSize:11,fontWeight:650,color:C.ink,lineHeight:1.4}}>{item.area.replaceAll("_"," ")}</span>
+      <span style={{fontSize:9,color:status.color,background:status.background,borderRadius:20,padding:"5px 7px",whiteSpace:"nowrap"}}>{status.label}</span>
+    </summary>
+    <p className="ec-muted" style={{fontSize:10,lineHeight:1.55,margin:"8px 0"}}>{item.note}</p>
+    <div style={{fontSize:9,color:C.faint,textTransform:"uppercase",letterSpacing:1,marginBottom:5}}>Required evidence</div>
+    <ul style={{paddingLeft:16,margin:"0 0 9px",color:C.muted,fontSize:10,lineHeight:1.55}}>{item.requiredEvidence.map(evidence=><li key={evidence} style={{marginBottom:3}}>{evidence}</li>)}</ul>
+    <div style={{fontSize:9,color:C.faint,textTransform:"uppercase",letterSpacing:1,marginBottom:5}}>Official authorities / references</div>
+    <div style={{display:"grid",gap:6}}>{item.authorities.map(authority=><a key={authority.name+authority.url} href={authority.url} target="_blank" rel="noreferrer" className="ec-source" style={{fontSize:10,lineHeight:1.45}}>{authority.name} ↗<span className="ec-muted" style={{display:"block",fontSize:9}}>{authority.role}</span></a>)}</div>
+  </details>;
 }
