@@ -20,8 +20,9 @@ validates Cloudflare Access JWTs for reviewer and Grok endpoints.
 4. Configure the Worker route for the dedicated API hostname.
 5. Test normal browser/API traffic through Cloudflare.
 6. Test the Render origin directly without the header: it must return 403. Test with
-   an incorrect header: it must also return 403. Confirm `/health` remains available
-   only for the hosting health probe.
+   an incorrect header: it must also return 403. Confirm `/health` remains available to the hosting probe. Because this path is
+   exempt from the origin gate, assume it is publicly reachable and keep its response
+   minimal; do not expose diagnostics or environment details.
 7. Only then keep the origin gate enabled. Rotate the secret by updating Worker and
    origin in a coordinated maintenance window.
 
