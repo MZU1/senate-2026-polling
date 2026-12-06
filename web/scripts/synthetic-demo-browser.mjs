@@ -79,7 +79,17 @@ try {
   assert.ok(mobileDimensions.documentWidth <= mobileDimensions.viewportWidth, "Mobile page has horizontal overflow");
   await page.screenshot({ path: new URL("../artifacts/synthetic-demo-mobile.png", import.meta.url).pathname, fullPage: true });
 
-  assert.deepEqual(apiRequests, [], "Offline synthetic demo must not make polling or analyst API requests");
+  // The reviewer route shares the demo build flag but must never treat its banner as isolation.
+  // In synthetic mode it must disable every reviewer API read/write and explain why.
+  await page.goto(baseUrl + "/review", { waitUntil: "networkidle" });
+  await page.getByRole("alert").filter({ hasText: "SYNTHETIC DEMO MODE — REVIEW API DISABLED" }).waitFor();
+  await page.getByText("The reviewer API is disabled; no reviewer records are loaded and no decisions can be submitted.").waitFor();
+  const refreshButton = page.getByRole("button", { name: "Offline demo · refresh disabled" });
+  assert.equal(await refreshButton.isDisabled(), true, "Reviewer refresh must be disabled in offline synthetic mode");
+  assert.equal(await page.getByText("Queue is clear.").count(), 0, "Offline mode must not imply that the live reviewer queue was checked");
+  await page.screenshot({ path: new URL("../artifacts/synthetic-reviewer-offline-guard.png", import.meta.url).pathname, fullPage: true });
+
+  assert.deepEqual(apiRequests, [], "Offline synthetic demo must not make polling, analyst or reviewer API requests");
   assert.deepEqual(pageErrors, [], "Browser page should not emit uncaught errors");
 
   await context.close();
