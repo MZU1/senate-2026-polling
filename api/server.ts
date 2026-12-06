@@ -155,7 +155,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, rows);
     }
 
-    // Private review queue; currently protected by Cloudflare Access. Cloudflare Access integration is not yet wired.
+    // Private review queue; all four review endpoints require verified Cloudflare Access identity.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
