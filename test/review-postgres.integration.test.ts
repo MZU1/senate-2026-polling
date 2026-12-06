@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Pool, type PoolClient } from "pg";
 import { runReviewTransaction } from "../api/review-transaction";
+import { modelEligiblePollSql } from "../api/publication";
 
 const connectionString = process.env.TEST_DATABASE_URL;
 if (!connectionString) {
@@ -37,15 +38,26 @@ if (!connectionString) {
             poll_id TEXT PRIMARY KEY,
             race_id TEXT NOT NULL DEFAULT 'senate_2028_AZ',
             review_status TEXT NOT NULL DEFAULT 'pending',
-            source_license TEXT NOT NULL DEFAULT 'permission'
+            source_license TEXT NOT NULL DEFAULT 'CC-BY-4.0'
           )
         `);
         await applyMigration(client, "db/migrations/004_poll_review_audit.sql");
         await applyMigration(client, "db/migrations/006_grok_claim_review.sql");
         await applyMigration(client, "db/migrations/007_verified_reviewer_identity.sql");
+        await applyMigration(client, "db/migrations/008_source_rights_scope.sql");
       } finally {
         client.release();
       }
+
+      // Permission-labelled records must carry evidence, a grant date and storage scope.
+      await assert.rejects(
+        pool.query("INSERT INTO polls (poll_id, source_license) VALUES ('poll_permission_invalid', 'permission')"),
+        /polls_permission_evidence_check/
+      );
+      await pool.query(
+        "INSERT INTO polls (poll_id, source_license, rights_evidence_url, rights_scope, permission_granted_at) VALUES ('poll_permission_valid', 'permission', 'https://rights.example/permission.pdf', ARRAY['internal_storage'], now())"
+      );
+      console.log("PASS - permission licence rows require documented HTTPS evidence, grant date and storage scope");
 
       // Model least-privilege runtime access: the application role is not the schema/table
       // owner and receives no DDL or audit-event UPDATE/DELETE privileges.
@@ -172,14 +184,14 @@ if (!connectionString) {
         [schema]
       );
       const columns = new Set(schemaCheck.rows.map(row => row.column_name));
-      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids"]) {
+      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids", "rights_evidence_url", "rights_scope", "permission_granted_at"]) {
         assert.ok(columns.has(column), `missing grok_claim_reviews.${column}`);
       }
       console.log("PASS - migrations 006/007 create the Grok claim ledger and verified reviewer identity fields");
 
       // A claim approval takes a share lock on every cited, same-race, currently
       // publishable poll. A concurrent revocation must wait until the claim decision commits.
-      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license) VALUES ('poll_claim_lock', 'senate_2028_AZ', 'approved', 'permission')");
+      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license, rights_evidence_url, rights_scope) VALUES ('poll_claim_lock', 'senate_2028_AZ', 'approved', 'CC-BY-4.0', 'https://rights.example/cc-by', ARRAY['internal_storage','model_input'])");
       const claimInsert = await pool.query(
         `INSERT INTO grok_claim_reviews
          (analysis_id, race_id, claim_index, claim_text, cited_poll_ids, eligible_cited_poll_ids, evidence_snapshot)
@@ -196,7 +208,7 @@ if (!connectionString) {
         const current = await tx.query(
           `SELECT p.poll_id FROM polls p
            WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2
-             AND p.review_status = 'approved' AND p.source_license IN ('CC-BY-4.0','public-domain','permission')
+             AND ${modelEligiblePollSql("p")}
            FOR SHARE OF p`,
           [claim.rows[0].cited_poll_ids, claim.rows[0].race_id]
         );
@@ -240,7 +252,7 @@ if (!connectionString) {
       console.log("PASS - claim approval holds cited-poll eligibility locks through atomic claim audit commit");
 
       // A claim with a revoked or wrong-race citation cannot be approved.
-      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license) VALUES ('poll_claim_ineligible', 'senate_2028_NV', 'rejected', 'permission')");
+      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license, rights_evidence_url, rights_scope) VALUES ('poll_claim_ineligible', 'senate_2028_NV', 'rejected', 'CC-BY-4.0', 'https://rights.example/cc-by', ARRAY['internal_storage','model_input'])");
       const invalidClaim = await pool.query(
         `INSERT INTO grok_claim_reviews
          (analysis_id, race_id, claim_index, claim_text, cited_poll_ids, eligible_cited_poll_ids)
@@ -251,7 +263,7 @@ if (!connectionString) {
         const selected = await tx.query("SELECT * FROM grok_claim_reviews WHERE id=$1 FOR UPDATE", [invalidClaim.rows[0].id]);
         const current = await tx.query(
           `SELECT p.poll_id FROM polls p WHERE p.poll_id=ANY($1::text[]) AND p.race_id=$2
-           AND p.review_status='approved' AND p.source_license IN ('CC-BY-4.0','public-domain','permission') FOR SHARE OF p`,
+           AND ${modelEligiblePollSql("p")} FOR SHARE OF p`,
           [selected.rows[0].cited_poll_ids, selected.rows[0].race_id]
         );
         assert.equal(current.rows.length, 0);
