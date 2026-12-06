@@ -117,7 +117,7 @@ function corsHeaders(req: http.IncomingMessage): Record<string, string> {
 
 function sendJson(req: http.IncomingMessage, res: http.ServerResponse, status: number, body: unknown) {
   const json = JSON.stringify(body);
-  res.writeHead(status, { "Content-Type": "application/json", ...corsHeaders(req) });
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...corsHeaders(req) });
   res.end(json);
 }
 
