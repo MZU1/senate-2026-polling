@@ -60,7 +60,7 @@ if (ALLOWED_ORIGINS.length === 0) {
 
 function isReviewAuthorized(req: http.IncomingMessage): boolean {
   if (!REVIEW_SECRET) return false;
-  const supplied = (req.headers.authorization ?? "").replace(/^Bearer\\s+/i, "");
+  const supplied = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
   const a = Buffer.from(supplied);
   const b = Buffer.from(REVIEW_SECRET);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -159,18 +159,18 @@ const server = http.createServer(async (req, res) => {
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
-        \`SELECT p.*,
+        `SELECT p.*,
                 COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
          FROM polls p LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
          WHERE p.review_status = 'pending'
-         GROUP BY p.poll_id ORDER BY p.ingested_at ASC LIMIT $1\`,
+         GROUP BY p.poll_id ORDER BY p.ingested_at ASC LIMIT $1`,
         [limit]
       );
       return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows.map(rowToPoll) });
     }
 
-    const reviewMatch = method === "POST" ? url.pathname.match(/^\\/api\\/admin\\/polls\\/([^/]+)\\/review$/) : null;
+    const reviewMatch = method === "POST" ? url.pathname.match(/^\/api\\/admin\\/polls\\/([^/]+)\\/review$/) : null;
     if (reviewMatch) {
       if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
       if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
@@ -209,8 +209,8 @@ const server = http.createServer(async (req, res) => {
         const previousStatus = poll.provenance?.reviewStatus ?? "legacy_unreviewed";
         await client.query("UPDATE polls SET review_status = $2 WHERE poll_id = $1", [pollId, decision.status]);
         await client.query(
-          \`INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason)
-           VALUES ($1,$2,$3,$4,$5)\`,
+          `INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason)
+           VALUES ($1,$2,$3,$4,$5)`,
           [pollId, previousStatus, decision.status, REVIEWER_ID, decision.reason.trim()]
         );
         await client.query("COMMIT");
