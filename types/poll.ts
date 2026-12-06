@@ -49,6 +49,28 @@ export interface PollsterConfig {
 
 /** What an adapter hands back before validation. Deliberately permissive — validation is a
  *  separate, explicit step (see validation/validatePoll.ts), never skipped. */
+export type SourceLicense = "CC-BY-4.0" | "CC-BY-SA-4.0" | "public-domain" | "permission" | "unknown" | "restricted";
+export type SourceGrade = "A" | "B" | "C" | "unknown";
+export type SourceType = "direct_pollster_release" | "aggregator_record" | "wikipedia_derived" | "manual_entry";
+export type ReviewStatus = "pending" | "approved" | "rejected" | "legacy_unreviewed";
+
+/** Immutable lineage for a poll record. Provider = where we retrieved the row;
+ *  original pollster/source = who conducted/published the underlying survey. */
+export interface PollProvenance {
+  providerId: string;
+  providerRecordId?: string | null;
+  providerSourceUrl: string;
+  originalSourceUrl: string;
+  license: SourceLicense;
+  sourceGrade: SourceGrade;
+  sourceType: SourceType;
+  retrievedAt: string;
+  rawPayloadSha256?: string | null;
+  parserVersion?: string | null;
+  reviewStatus: ReviewStatus;
+  supersedesPollId?: string | null;
+}
+
 export interface RawPollRecord {
   pollsterId: string;         // must match a PollsterConfig.id
   sponsor?: string;           // e.g. "Nexstar Media" — who commissioned it, if not the pollster itself
@@ -71,6 +93,8 @@ export interface RawPollRecord {
   otherShare?: number | null;
   /** Free-text — the parser's raw evidence, kept for audit/debugging even after normalization. */
   rawExcerpt?: string;
+  /** Required for third-party aggregator imports; omitted legacy/direct adapters are marked explicitly. */
+  provenance?: PollProvenance;
 }
 
 /** A validated, stored poll. Adds identity + provenance the raw record didn't have. */
