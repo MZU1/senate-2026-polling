@@ -50,6 +50,7 @@
 - The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
 - Staging has not been activated and no live migrations or production secrets have been applied.
 - Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication. Existing records without documented rights evidence remain private until backfilled.
+- Scheduled poll ingestion is intentionally disabled: the GitHub Actions workflow is manual-only, every pollster's automated-ingestion permission gate remains false, and no live 2028 poll feed is claimed as active.
 - Some 2028 state ballot-access rules remain provisional pending final official guidance.
 - Claim extraction is heuristic; citation-ID membership is not proof of semantic support.
 - No Grok-generated claim is automatically approved or published.
