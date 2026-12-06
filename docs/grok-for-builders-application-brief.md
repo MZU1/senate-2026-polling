@@ -52,7 +52,7 @@ Official compatibility references checked 2026-12-06: [Responses API](https://do
 ## 6. Implemented safeguards
 
 - Only evidence records passing the current approval and licence gate are eligible for public poll serialization.
-- The Grok evidence selector limits the number of records and checks pollster approval, HTTPS original-source domain, rights-evidence URL and explicit `internal_storage` + `model_input` scope.\n- Migration 008 persists rights-evidence URLs, permitted-use scopes and permission grant dates. Public poll output separately requires `public_display`; model input separately requires `model_input`. A generic `permission` label alone is insufficient.
+- The Grok evidence selector limits the number of records and checks pollster approval, HTTPS original-source domain, rights-evidence URL and explicit `internal_storage` + `model_input` scope.\n- Migration 008 persists private rights-evidence URLs, optional public evidence URLs, permitted-use scopes and permission grant dates. Public poll output separately requires `public_display`; model input separately requires `model_input`. A generic `permission` label alone is insufficient. Private permission documents are neither exposed through public poll records nor sent to Grok.
 - Unknown, restricted or unresolved rights statuses are excluded from the analysis evidence set. Legacy records without rights evidence remain ineligible until reviewed and backfilled.
 - Grok claim approval requires citations in the supplied evidence set and rechecks current same-race poll eligibility in PostgreSQL.
 - Poll decisions and audit events are written in a single transaction.
