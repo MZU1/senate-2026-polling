@@ -33,7 +33,7 @@
 | “Grok citations prove every claim” | ID matching only proves the citation belongs to the evidence set | Human semantic support review; do not make an absolute claim |
 | “The system cannot hallucinate” | No such guarantee exists | Never claim this; describe bounded evidence and human controls instead |
 | “Rate limiting guarantees a global spend cap” | Cloudflare counter is per IP + colo and enforcement can lag; local limiter is process-specific | A globally coordinated quota, such as a Durable Object/shared Redis gateway, with load tests |
-| “Reviewer console synthetic mode is isolated by its frontend flag” | The flag is not a database isolation control | Dedicated disposable synthetic-only staging database and verification |
+| “The reviewer console uses a synthetic-only database” | No separate synthetic database exists; the client-side flag only disables API reads/writes in offline demo mode | Do not claim database isolation. In offline mode, state only that the UI guard skips reviewer API reads/writes; live reviewer security still depends on server-side auth and a separately isolated database |
 
 ## 3. Application packet consistency checklist
 
@@ -48,7 +48,7 @@
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
 - [ ] Controlled model evaluation is run and human-scored.
 - [ ] Local browser rehearsal confirms offline synthetic UI and desktop/mobile warning.
-- [ ] Reviewer-console/database safeguards are shown only through actual local synthetic execution or passing PostgreSQL/reviewer HTTP CI evidence; do not imply the offline UI flag isolates reviewer data.
+- [ ] Reviewer offline guard is verified in browser acceptance; actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
 - [ ] Screenshots and short demo recording are captured from the actual local build.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
