@@ -101,6 +101,7 @@ The following CI runs have completed successfully on the feature branch:
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 | Synthetic offline election UI fixtures, fixture-integrity tests, Worker header hardening, origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build | [Run #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) |
+| Headless Chromium offline synthetic browser acceptance, desktop/mobile screenshots, reviewer offline guard and browser video artifact | [Run #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214) |
 | Later branch-head documentation verification after synthetic-demo isolation updates | [Run #47707626579](https://github.com/MZU1/senate-2026-polling/actions/runs/47707626579) |
 | Application packet refresh and latest pre-staging documentation checkpoint | [Run #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) |
 
