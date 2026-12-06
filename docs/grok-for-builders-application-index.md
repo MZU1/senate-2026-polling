@@ -86,6 +86,15 @@ The project will be presented through a local browser demo using bundled fiction
 - Claim extraction is heuristic; citation-ID membership is not proof of semantic support.
 - No Grok-generated claim is automatically approved or published.
 
+## Manual live Grok proof (prepared, not run)
+
+A manual-only GitHub Actions workflow is now prepared: [Grok synthetic API proof](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml). It has two modes:
+
+- **Smoke:** one synthetic connectivity request with storage disabled, no tools and a 32-token output limit.
+- **Evaluate:** seven synthetic provider requests; the no-evidence case is skipped before any provider request. Results include model ID, prompt hash, latency and citation audits, and the report artifact is retained for 90 days.
+
+The workflow does not run on push or pull request. Its billable-request confirmation defaults to unchecked; without checking it, the workflow is a no-op and sends no xAI request. To enable it, the project owner must add an xAI key as the repository Actions secret `XAI_API_KEY`, optionally set the repository variable `XAI_MODEL`, then manually dispatch the workflow and explicitly confirm expected API usage/cost. Never paste the key into source, chat or workflow inputs. No secret has been added and no live request has been made.
+
 ## 6. Before submitting
 
 - [ ] Review the signed-in application form at the official [Grok for Builders page](https://grok.com/builders); do not assume unpublished eligibility criteria or form fields.
