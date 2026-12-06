@@ -32,7 +32,8 @@ export type IngestionMethod =
 export interface PollsterConfig {
   id: string;                    // stable slug, e.g. "emerson"
   name: string;                  // display name
-  approved: boolean;             // whitelist gate — unapproved pollsters are never ingested
+  approved: boolean;             // source-quality whitelist; not a data-reuse licence
+  automatedIngestionAllowed: boolean; // separate rights/permission gate; must be true before scheduled fetches
   officialDomains: string[];     // only polls whose source URL matches one of these are trusted
   ingestionMethod: IngestionMethod;
   /** Which adapters/index.ts key implements this pollster. Null if ingestionMethod is "manual". */
