@@ -578,3 +578,10 @@ Official sources:
 - Susquehanna remains manual because no suitable public archive/API and no reuse permission were verified.
 - Data for Progress remains manual because methodology transparency is strong but a general reuse licence was not found.
 - Continue to record sponsor/commissioner and pollster separately; organizational alignment must be transparent and must not be used as a substitute for methodological evaluation.
+
+
+## Rights-evidence implementation update — 6 December 2026
+
+The application now requires more than a licence label. Migration `db/migrations/008_source_rights_scope.sql` stores a private HTTPS rights-evidence URL, an optional public evidence URL, explicit permitted-use scopes and a permission-grant timestamp. Public poll output requires `public_display`; Grok evidence requires `model_input`; both require `internal_storage` and an approved record. A generic `permission` value without a recorded grant date is insufficient.
+
+Private permission documents are retained behind the reviewer workflow. Only an explicitly public evidence URL may be exposed to visitors or included in Grok context. Existing rows without rights evidence remain ineligible until manually reviewed and backfilled. The migration is covered by isolated PostgreSQL integration tests and has not been applied to any live database.
