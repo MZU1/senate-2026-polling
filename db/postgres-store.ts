@@ -19,9 +19,10 @@ export class PostgresPollStore implements PollStore {
               COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                        FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
        FROM polls p
+       LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
        LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
        WHERE p.race_id = $1 AND p.geographic_id IS NOT DISTINCT FROM $2
-       GROUP BY p.poll_id`,
+       GROUP BY p.poll_id, r.chamber`,
       [raceId, geographicId]
     );
     return rows.map(rowToPoll);
@@ -34,10 +35,11 @@ export class PostgresPollStore implements PollStore {
               COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                        FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
        FROM polls p
+       LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
        LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
        WHERE p.race_id = $1 AND p.geographic_id IS NOT DISTINCT FROM $2
          AND ${publishedPollSql("p")}
-       GROUP BY p.poll_id`,
+       GROUP BY p.poll_id, r.chamber`,
       [raceId, geographicId]
     );
     return rows.map(rowToPoll);
@@ -133,7 +135,7 @@ export function rowToPoll(row: any): Poll {
     pollsterId: row.pollster_id,
     sponsor: row.sponsor ?? undefined,
     sourceUrl: row.source_url,
-    race: { raceId: row.race_id, geographicId: row.geographic_id, chamber: "senate" },
+    race: { raceId: row.race_id, geographicId: row.geographic_id, chamber: row.chamber ?? "senate" },
     fieldStart: row.field_start ? isoDate(row.field_start) : null,
     fieldEnd: row.field_end ? isoDate(row.field_end) : null,
     publishedAt: row.published_at ? new Date(row.published_at).toISOString() : null,
