@@ -52,6 +52,7 @@ import { extractGrokClaimReviewItems, grokClaimReviewDecisionError } from "./gro
 import { getPollster } from "../config/pollsters";
 import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from "./reviewer-auth";
 import { isValidGrokClaimReviewId, isValidPollReviewId } from "./review-route-validation";
+import { parseReviewDecisionInput } from "./review-decision-input";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -206,9 +207,9 @@ const server = http.createServer(async (req, res) => {
         const message = err instanceof Error ? err.message : "";
         return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
       }
-      if (!body || !["approved", "rejected"].includes(body.status) || typeof body.reason !== "string") {
-        return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
-      }
+      const parsedDecision = parseReviewDecisionInput(body);
+      if (!parsedDecision.ok) return sendJson(req, res, 400, { error: parsedDecision.error });
+      const decision = parsedDecision.decision;
       let pollId: string;
       try { pollId = decodeURIComponent(reviewPollIdPath); }
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
@@ -227,7 +228,6 @@ const server = http.createServer(async (req, res) => {
           [pollId]
         );
         const poll = rowToPoll({ ...selected.rows[0], candidates: candidateRows.rows });
-        const decision = { status: body.status as "approved" | "rejected", reason: body.reason };
         const policyError = reviewDecisionError(poll, decision);
         if (policyError) {
           await client.query("ROLLBACK");
@@ -289,9 +289,9 @@ const server = http.createServer(async (req, res) => {
         const message = err instanceof Error ? err.message : "";
         return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
       }
-      if (!body || !["approved", "rejected"].includes(body.status) || typeof body.reason !== "string") {
-        return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
-      }
+      const parsedDecision = parseReviewDecisionInput(body);
+      if (!parsedDecision.ok) return sendJson(req, res, 400, { error: parsedDecision.error });
+      const decision = parsedDecision.decision;
       const client = await db().connect();
       try {
         await client.query("BEGIN");
