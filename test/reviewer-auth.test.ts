@@ -37,6 +37,16 @@ async function main() {
   });
   assert.equal(disabled.configured, false, "missing config and migration gate fail closed");
   assert.equal(await disabled.authenticate(req({}), false), null);
+  const insecureOrigin = createConfiguredReviewerAuthenticator({
+    teamDomain: "team.cloudflareaccess.com", audience: "aud", allowedEmails: ["reviewer@example.com"],
+    allowedOrigins: ["http://review.example.com"], schemaReady: true,
+  });
+  assert.equal(insecureOrigin.configured, false, "insecure HTTP reviewer origins fail closed");
+  const pathOrigin = createConfiguredReviewerAuthenticator({
+    teamDomain: "team.cloudflareaccess.com", audience: "aud", allowedEmails: ["reviewer@example.com"],
+    allowedOrigins: ["https://review.example.com/path"], schemaReady: true,
+  });
+  assert.equal(pathOrigin.configured, false, "origin allowlist entries cannot contain paths");
   console.log("Reviewer auth adapter tests passed");
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
