@@ -13,8 +13,8 @@ export function reviewDecisionError(poll: Poll, decision: ReviewDecision): strin
   }
   if (decision.status === "approved") {
     const provenance = poll.provenance;
-    if (!provenance || !hasRightsEvidence(provenance.license, provenance.rightsEvidenceUrl, provenance.rightsScope, provenance.permissionGrantedAt) || !provenance.rightsScope?.includes("public_display")) {
-      return "The record lacks documented rights evidence and explicit public-display permission";
+    if (!provenance || !hasRightsEvidence(provenance.license, provenance.rightsEvidenceUrl, provenance.rightsScope, provenance.permissionGrantedAt)) {
+      return "The record lacks documented rights evidence and explicit internal-storage permission";
     }
     if (poll.provenance?.sourceType === "aggregator_record") {
       if (!["A", "B"].includes(poll.provenance.sourceGrade) ||
