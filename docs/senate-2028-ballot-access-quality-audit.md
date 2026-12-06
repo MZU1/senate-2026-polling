@@ -130,3 +130,16 @@ Important corrections and clarifications:
 - Idaho remains on the third Tuesday in May: May 16, 2028. Senate Bill 1366's proposed first-Monday-after-first-Monday May date did not advance beyond introduction/committee referral and is not law. The statutory party/independent filing window calculates to February 21–25, 2028; independent Senate candidates need 1,000 statewide signatures.
 
 Both records remain non-publishable pending 2028 cycle-specific instructions, fee confirmation and write-in review.
+
+
+## Legal recheck — Dec 6, 2026: North Dakota, Oregon, Utah and Pennsylvania
+
+A further official-source pass is recorded in [the four-state legal clarification memo](senate-2028-ballot-access-legal-clarifications-nd-or-ut-pa-2026-12-06.md).
+
+Corrections and refinements:
+- **North Dakota:** The 64th-day calculation for the November 7, 2028 general election is September 4, 2028, which OPM lists as Labor Day. NDCC §1-02-15 excludes a holiday last day, but the reviewed official sources do not settle whether this fixed 4 p.m. statutory filing deadline rolls to September 5. September 5 is not confirmed; SOS written confirmation is required. A previously referenced administrative-rule excerpt was not a reliable election-deadline authority and should not be used.
+- **Oregon:** The relevant nonaffiliated individual-elector rule is ORS §249.720(1)(e), not ORS §249.046 (which concerns party nomination eligibility). SEL 114 rev. 11/26 provides the 2028 filing dates but still prints a 2026 party-membership date. The 180-day calculations are March 2, 2028 for the August 29 non-incumbent deadline and February 24, 2028 for the August 22 elected-incumbent deadline. Obtain a corrected form or written SOS confirmation.
+- **Utah:** Current UCA §20A-9-502(5)(a) supports 1,000 statewide registered-voter signatures and a June 15 deadline for an unaffiliated statewide candidate. This is the unaffiliated route, not the distinct 28,000-signature qualified-party primary route. The 2026 Candidate Manual is not a Senate-specific manual; use the statute and obtain the 2028 federal packet and fee confirmation.
+- **Pennsylvania:** The 2026 DOS guide expressly applies 5,000 U.S. Senate signatures under the cited court order to the Constitution, Green and Libertarian parties. Do not generalize this threshold to unaffiliated candidates or other political bodies without current DOS authority.
+
+All four records remain non-publishable pending the review actions in the clarification memo.
