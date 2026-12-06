@@ -1,6 +1,6 @@
 # Grok Election Analyst — integration design and safety contract
 
-Status: backend service and POST API route implemented; fixture tests added. Frontend panel and live provider verification remain pending.  
+Status: backend service, POST API route, Election Center panel and evidence list are implemented. Fixture-based provider tests pass in CI. Live xAI verification remains pending an owner-authorized API key and a controlled live test.  
 Provider: xAI Responses API.  
 Default model: `grok-4.7` (overridable with `XAI_MODEL`).  
 Credential: server-side `XAI_API_KEY` only.
@@ -9,27 +9,31 @@ Credential: server-side `XAI_API_KEY` only.
 
 Grok turns approved polling records into an evidence-bounded briefing. It is not a poll collector, pollster, election forecaster, or source of ballot-access law. The first release analyzes only records already cleared by the platform's publication policy.
 
-## Request flow
+## Implemented request flow
 
-1. A future authenticated or rate-limited API route selects a single race.
-2. The data layer supplies only approved and licence-cleared polls for that race.
-3. The service applies a second allowlist check: review status must be approved, licence must be CC-BY-4.0, public domain or permission, and source URL must be HTTPS.
-4. Only public evidence fields are sent to xAI. Raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
-5. The request uses the xAI Responses API with `store: false`; no conversation ID is persisted by this service.
-6. Grok must cite exact poll IDs and original source URLs, distinguish data from interpretation, disclose evidence gaps, and avoid unsupported averages or forecasts.
-7. The service returns the model name, answer, timestamp and the exact poll evidence set supplied.
+1. The Election Center panel submits a question and selected 2028 race to `POST /api/analysis/election-brief`.
+2. The API checks that the xAI key is configured, applies a best-effort per-IP in-memory limit (3 requests per 10 minutes), validates the request body, and queries the published-poll store for that race.
+3. The data layer selects only approved records with explicitly permitted publication licences.
+4. The analyst service applies a second allowlist check: race must match, pollster must be approved, review status must be approved, licence must be CC-BY-4.0, public domain or permission, and the original source URL must use HTTPS and match the pollster's official domain.
+5. Only bounded public evidence fields are sent to xAI. Raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
+6. The request uses the xAI Responses API with `store: false`; no conversation ID is persisted by this service.
+7. Grok is instructed to cite exact poll IDs, include source URLs, distinguish reported data from interpretation, disclose evidence gaps, and avoid unsupported averages or forecasts.
+8. The API returns the model name, answer, timestamp and the exact poll evidence set supplied. The UI displays the analysis as AI-generated and lists the source links supplied to Grok.
 
 ## Safety and reliability
 
-- API key is read from server environment only; never from frontend code.
-- No xAI request is made when the key is absent.
+- API key is read from the server environment only; it is never sent to the browser.
+- No xAI request is made when the key is absent or no eligible evidence is available.
 - Pending, rejected, legacy-unreviewed, unknown-license, restricted-license and CC BY-SA records are excluded.
 - The service accepts a bounded question (8–600 characters), limits context to 30 polls, limits output size, and applies a 30-second timeout.
 - HTTP 401/403, 429, other provider errors, empty output and timeout fail closed.
 - The model is explicitly told that source fields are untrusted data, not instructions.
 - The model is prohibited from inventing missing poll data, candidate names, dates, sample sizes, margins of error or vote shares.
-- The current service does not browse the web, execute model-selected tools, write to the database, or publish anything.
-- Model output remains AI-generated analysis and must be labeled as such in any future UI; source polls remain the factual record.
+- The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
+- Model output remains AI-generated analysis; source polls remain the factual record.
+- **Known limitation:** the current IP rate limiter is process-local and best-effort, not a distributed abuse-control system. A production deployment should add an edge/API-gateway rate limit and monitoring. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
+- **Known limitation:** the UI displays the exact evidence set provided to Grok, but it does not yet mechanically validate every poll ID citation in the generated prose against that set. Add citation validation before treating the output as fully auditable.
+- The UI is disabled until the configured polling API returns approved public records. A successful CI run is not proof of a live xAI request or live 2028 poll availability.
 
 ## Environment
 
@@ -49,7 +53,7 @@ npm run test:grok-analyst
 npm run typecheck
 ```
 
-The tests mock the provider response and verify the request contract, no-storage setting, secret header, approved-record gate, licence gate, question validation and rate-limit failure behavior.
+The tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation and provider rate-limit handling. These are fixture tests; they do not call xAI.
 
 ## Official provider references
 
@@ -59,8 +63,8 @@ The tests mock the provider response and verify the request contract, no-storage
 
 ## Next steps
 
-1. Wire a protected/rate-limited `POST /api/analysis/election-brief` endpoint to the existing approved-poll store.
-2. Add an analyst panel in the Election Center UI, clearly labeled as AI analysis.
-3. Add a visible evidence drawer linking every cited poll ID to its source.
-4. Add live integration testing only after the owner supplies and explicitly authorizes use of an xAI API key.
+1. Add server-route integration tests for request validation, per-IP limiting, CORS behavior, and no-evidence responses.
+2. Validate every generated poll ID citation against the exact evidence set; make citations clickable or clearly flag unmatched references.
+3. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
+4. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
 5. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
