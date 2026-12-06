@@ -30,12 +30,25 @@ export class PostgresPollStore implements PollStore {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
+      const provenance = poll.provenance ?? {
+        providerId: poll.pollsterId,
+        providerSourceUrl: poll.sourceUrl,
+        originalSourceUrl: poll.sourceUrl,
+        license: "unknown" as const,
+        sourceGrade: "unknown" as const,
+        sourceType: "direct_pollster_release" as const,
+        retrievedAt: poll.ingestedAt,
+        reviewStatus: "pending" as const,
+      };
       await client.query(
         `INSERT INTO polls (poll_id, pollster_id, sponsor, source_url, race_id, geographic_id,
                              field_start, field_end, published_at, sample_size, population,
                              margin_of_error, methodology_note, undecided_share, other_share,
-                             raw_excerpt, ingestion_method, ingested_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+                             raw_excerpt, ingestion_method, ingested_at, provider_id, provider_record_id,
+                             provider_source_url, original_source_url, source_license, source_grade,
+                             source_type, retrieved_at, raw_payload_sha256, parser_version,
+                             review_status, supersedes_poll_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30)
          ON CONFLICT (poll_id) DO NOTHING`,
         [
           poll.pollId, poll.pollsterId, poll.sponsor ?? null, poll.sourceUrl,
@@ -43,6 +56,10 @@ export class PostgresPollStore implements PollStore {
           poll.publishedAt, poll.sampleSize, poll.population, poll.marginOfError,
           poll.methodologyNote ?? null, poll.undecidedShare ?? null, poll.otherShare ?? null,
           poll.rawExcerpt ?? null, poll.ingestionMethod, poll.ingestedAt,
+          provenance.providerId, provenance.providerRecordId ?? null, provenance.providerSourceUrl,
+          provenance.originalSourceUrl, provenance.license, provenance.sourceGrade, provenance.sourceType,
+          provenance.retrievedAt, provenance.rawPayloadSha256 ?? null, provenance.parserVersion ?? null,
+          provenance.reviewStatus, provenance.supersedesPollId ?? null,
         ]
       );
       for (const c of poll.candidates) {
@@ -102,6 +119,20 @@ export function rowToPoll(row: any): Poll {
     rawExcerpt: row.raw_excerpt ?? undefined,
     ingestedAt: new Date(row.ingested_at).toISOString(),
     ingestionMethod: row.ingestion_method,
+    provenance: {
+      providerId: row.provider_id ?? "legacy_unknown",
+      providerRecordId: row.provider_record_id ?? null,
+      providerSourceUrl: row.provider_source_url ?? row.source_url,
+      originalSourceUrl: row.original_source_url ?? row.source_url,
+      license: row.source_license ?? "unknown",
+      sourceGrade: row.source_grade ?? "unknown",
+      sourceType: row.source_type ?? "direct_pollster_release",
+      retrievedAt: row.retrieved_at ? new Date(row.retrieved_at).toISOString() : new Date(row.ingested_at).toISOString(),
+      rawPayloadSha256: row.raw_payload_sha256 ?? null,
+      parserVersion: row.parser_version ?? null,
+      reviewStatus: row.review_status ?? "legacy_unreviewed",
+      supersedesPollId: row.supersedes_poll_id ?? null,
+    },
   };
 }
 
