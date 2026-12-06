@@ -27,6 +27,7 @@
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
 - [Source rights and automation audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-source-rights-and-automation-audit-2026-12-06.md) — source-by-source reuse and automation status.
+- [Pollster permission outreach template](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-outreach.md) — exact permission scope required before enabling automated collection or public reuse.
 
 ## 4. What is implemented
 
