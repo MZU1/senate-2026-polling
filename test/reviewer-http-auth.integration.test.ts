@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
+import https from "node:https";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 
 const port = 20_000 + (process.pid % 25_000);
 const baseUrl = `http://127.0.0.1:${port}`;
-const preload = resolve("test/reviewer-http-jwks-preload.cjs");
+const certPath = resolve("test/fixtures/reviewer-http-jwks-cert.pem");
+const keyPath = resolve("test/fixtures/reviewer-http-jwks-key.pem");
+const tlsCert = readFileSync(certPath);
+const tlsKey = readFileSync(keyPath);
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "http-test-key", alg: "RS256", use: "sig" };
-const teamDomain = "election-team.cloudflareaccess.com";
 const audience = "reviewer-http-test-audience";
-const issuer = `https://${teamDomain}`;
 
-function makeToken(): string {
+function makeToken(issuer: string): string {
   const now = Math.floor(Date.now() / 1000);
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const header = encode({ alg: "RS256", typ: "JWT", kid: "http-test-key" });
@@ -25,7 +28,7 @@ function makeToken(): string {
 }
 
 function startServer(env: NodeJS.ProcessEnv): ChildProcess {
-  return spawn(process.execPath, ["--require", preload, "node_modules/tsx/dist/cli.mjs", "api/server.ts"], {
+  return spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "api/server.ts"], {
     env: { ...process.env, ...env, PORT: String(port), DATABASE_URL: "", INGEST_SECRET: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -82,6 +85,21 @@ async function main(): Promise<void> {
     await stopServer(child);
   }
 
+  const jwksServer = https.createServer({ key: tlsKey, cert: tlsCert }, (req, res) => {
+    if (req.url !== "/cdn-cgi/access/certs") {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ keys: [jwk] }));
+  });
+  await new Promise<void>(resolveListen => jwksServer.listen(0, resolveListen));
+  const address = jwksServer.address();
+  if (!address || typeof address === "string") throw new Error("test JWKS server did not bind to a TCP port");
+  const teamDomain = `localhost:${address.port}`;
+  const issuer = `https://${teamDomain}`;
+
   output = "";
   const authenticatedChild = startServer({
     ALLOWED_ORIGINS: "https://review.example.test",
@@ -89,7 +107,7 @@ async function main(): Promise<void> {
     CF_ACCESS_AUDIENCE: audience,
     REVIEWER_EMAILS: "reviewer@example.test",
     REVIEWER_SCHEMA_VERSION: "007",
-    REVIEWER_TEST_JWKS: JSON.stringify({ keys: [jwk] }),
+    NODE_EXTRA_CA_CERTS: certPath,
   });
   authenticatedChild.stdout?.on("data", chunk => { output += chunk.toString(); });
   authenticatedChild.stderr?.on("data", chunk => { output += chunk.toString(); });
@@ -103,7 +121,7 @@ async function main(): Promise<void> {
     });
     assert.equal(noToken.status, 401, "configured reviewer route must reject a missing Access assertion");
 
-    const validToken = makeToken();
+    const validToken = makeToken(issuer);
     const authenticated = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
       method: "POST",
       headers: {
@@ -129,6 +147,7 @@ async function main(): Promise<void> {
     console.log("PASS - authenticated HTTP reviewer mutation validates a signed Cloudflare Access JWT, then enforces payload and Origin policy");
   } finally {
     await stopServer(authenticatedChild);
+    await new Promise<void>(resolveClose => jwksServer.close(() => resolveClose()));
   }
 }
 
