@@ -210,10 +210,10 @@ async function main(): Promise<void> {
     const unauthenticatedGrok = await fetch(`${baseUrl}/api/analysis/election-brief`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: "https://review.example.test" },
-      body: JSON.stringify({ question: "Summarize the synthetic evidence", raceId: "senate_2028", geographicId: "AZ" }),
+      body: "not-json",
     });
     assert.equal(unauthenticatedGrok.status, 401,
-      "configured Grok endpoint must reject requests without a Cloudflare Access assertion");
+      "configured Grok endpoint must reject a missing Access assertion before attempting to parse the body");
 
     const validToken = makeToken(issuer);
     if (databasePool) {
