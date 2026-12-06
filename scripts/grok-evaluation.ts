@@ -12,6 +12,7 @@ import {
 const API_URL = "https://api.x.ai/v1/responses";
 const MODEL = process.env.XAI_MODEL ?? "grok-4.7";
 const API_KEY = process.env.XAI_API_KEY;
+const SYNTHETIC_RETRIEVED_AT = "2026-12-01T12:00:00.000Z";
 
 type EvaluationCase = {
   caseId: string;
@@ -56,7 +57,7 @@ function evidence(
     rightsEvidencePublicUrl: null,
     rightsScope: ["internal_storage", "model_input"],
     sourceGrade: "A",
-    retrievedAt: new Date().toISOString(),
+    retrievedAt: SYNTHETIC_RETRIEVED_AT,
     dataStatus: "synthetic_fixture",
   };
 }
