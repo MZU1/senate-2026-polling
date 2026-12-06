@@ -110,7 +110,7 @@ export default function ElectionCenter2028() {
       .ec-muted{color:${C.muted}}.ec-source{color:${C.blue};text-decoration:none}.ec-source:hover{text-decoration:underline}
       @media(max-width:760px){.ec-shell{padding:20px 14px 40px}.ec-tabs{display:grid!important;grid-template-columns:1fr 1fr}.ec-tab{min-width:0}.ec-metrics{grid-template-columns:1fr 1fr!important}.ec-content{grid-template-columns:1fr!important}.ec-heading{font-size:35px!important}}
     `}</style>
-    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC TEST DATA — NOT REAL POLLING · STAGING / DEMO ONLY</div>}
+    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC TEST DATA — NOT REAL POLLING · LOCAL DEMO</div>}
     <div className="ec-shell">
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,paddingBottom:24,borderBottom:"1px solid "+C.line}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
