@@ -5,8 +5,8 @@ import type { Poll } from "../types/poll";
 function poll(overrides: Partial<Poll> = {}): Poll {
   return {
     pollId: "poll-az-001",
-    pollsterId: "example-pollster",
-    sourceUrl: "https://pollster.example/polls/az",
+    pollsterId: "emerson",
+    sourceUrl: "https://emersoncollegepolling.com/polls/az",
     race: { raceId: "senate_2026", geographicId: "AZ", chamber: "senate" },
     fieldStart: "2026-10-01",
     fieldEnd: "2026-10-03",
@@ -21,9 +21,9 @@ function poll(overrides: Partial<Poll> = {}): Poll {
     ingestedAt: "2026-10-04T13:00:00Z",
     ingestionMethod: "official_api",
     provenance: {
-      providerId: "example-pollster",
-      providerSourceUrl: "https://pollster.example/polls/az",
-      originalSourceUrl: "https://pollster.example/polls/az",
+      providerId: "emerson",
+      providerSourceUrl: "https://emersoncollegepolling.com/polls/az",
+      originalSourceUrl: "https://emersoncollegepolling.com/polls/az",
       license: "CC-BY-4.0",
       sourceGrade: "A",
       sourceType: "direct_pollster_release",
