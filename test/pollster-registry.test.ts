@@ -10,6 +10,7 @@ for (const pollster of POLLSTERS) {
   assert.ok(pollster.name.trim(), `${pollster.id}: name must not be empty`);
   assert.ok(pollster.officialDomains.length > 0, `${pollster.id}: at least one official domain is required`);
   assert.ok(pollster.sourceUrl.startsWith("https://"), `${pollster.id}: source URL must use HTTPS`);
+  assert.equal(pollster.automatedIngestionAllowed, false, `${pollster.id}: automated ingestion remains disabled until source rights are documented`);
 
   for (const domain of pollster.officialDomains) {
     assert.ok(!domain.includes("/") && !domain.includes(":"), `${pollster.id}: official domain must be a hostname, not a URL`);
