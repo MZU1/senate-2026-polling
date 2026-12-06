@@ -20,6 +20,15 @@ const baseRow = {
   raw_excerpt: null,
   ingested_at: "2026-08-04T11:00:00.000Z",
   ingestion_method: "source_page_adapter",
+  sample_method: "non_probability",
+  sample_frame: "Opt-in online panel",
+  human_response_count: 685,
+  ai_used: false,
+  ai_tasks: null,
+  ai_oversight: null,
+  weighting_note: "Weighted by age, gender and education",
+  data_quality_note: "Duplicate and speed checks reported",
+  limitations_note: "Non-probability sample; precision not reported",
 };
 
 const modern = rowToPoll({
@@ -44,6 +53,10 @@ const checks: Array<[string, boolean]> = [
   ["licence and source grade survive the database mapping", modern.provenance?.license === "CC-BY-4.0" && modern.provenance?.sourceGrade === "A"],
   ["retrieval and parser audit fields survive the mapping", modern.provenance?.retrievedAt === "2026-08-04T10:30:00.000Z" && modern.provenance?.parserVersion === "polling-forecast-v1"],
   ["legacy rows are not silently marked rights-cleared", legacy.provenance?.license === "unknown" && legacy.provenance?.reviewStatus === "legacy_unreviewed"],
+  ["sample method and frame survive the database mapping", modern.methodologyDisclosure?.sampleMethod === "non_probability" && modern.methodologyDisclosure?.sampleFrame === "Opt-in online panel"],
+  ["human response count and explicit no-AI disclosure survive", modern.methodologyDisclosure?.humanResponseCount === 685 && modern.methodologyDisclosure?.aiUsed === false],
+  ["weighting and limitations notes survive the mapping", modern.methodologyDisclosure?.weightingNote?.startsWith("Weighted") === true && modern.methodologyDisclosure?.limitationsNote?.includes("Non-probability") === true],
+  ["legacy methodology remains unknown rather than fabricated", legacy.methodologyDisclosure?.sampleMethod === "unknown" && legacy.methodologyDisclosure?.aiUsed === null],
 ];
 
 let failed = false;
