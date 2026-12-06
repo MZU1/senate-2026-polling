@@ -25,16 +25,15 @@ export const POLLSTERS: PollsterConfig[] = [
     sourceUrl: "https://emersoncollegepolling.com",
   },
   {
-    id: "siena", // NYT/Siena College
-    name: "Siena College Research Institute (NYT/Siena)",
+    id: "siena",
+    name: "Siena Research Institute",
     approved: true,
-    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
+    automatedIngestionAllowed: false, // rights gate: Siena-hosted and NYT-hosted material require release-specific reuse review
     officialDomains: ["siena.edu", "nytimes.com"],
-    ingestionMethod: "manual", // NYT's polling pages are paywalled/JS-rendered; no adapter yet
+    ingestionMethod: "manual",
     adapterId: null,
-    qualityNotes: "Historical average error ~3.1pts, D+2.5 house lean per PollingSource pollster tracking (2024 cycle).",
-    historicalLeanD: 2.5,
-    sourceUrl: "https://www.nytimes.com/interactive/polling",
+    qualityNotes: "Current official identity is Siena Research Institute. 2026 strategic integration with ReconMR adds release-specific fieldwork lineage; record Siena, any named data-collection provider, NYT/publisher and sponsor separately. NYT-hosted content is blocked from automated extraction absent written permission.",
+    sourceUrl: "https://sri.siena.edu/about-us/",
   },
   {
     id: "yougov",
