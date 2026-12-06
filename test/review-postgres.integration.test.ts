@@ -188,10 +188,18 @@ if (!connectionString) {
         [schema]
       );
       const columns = new Set(schemaCheck.rows.map(row => row.column_name));
-      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids", "rights_evidence_url", "rights_evidence_public_url", "rights_scope", "permission_granted_at"]) {
+      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids"]) {
         assert.ok(columns.has(column), `missing grok_claim_reviews.${column}`);
       }
-      console.log("PASS - migrations 006/007 create the Grok claim ledger and verified reviewer identity fields");
+      const pollSchemaCheck = await pool.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'polls'",
+        [schema]
+      );
+      const pollColumns = new Set(pollSchemaCheck.rows.map(row => row.column_name));
+      for (const column of ["rights_evidence_url", "rights_evidence_public_url", "rights_scope", "permission_granted_at"]) {
+        assert.ok(pollColumns.has(column), `missing polls.${column}`);
+      }
+      console.log("PASS - migrations 006/007 create the Grok claim ledger and reviewer identity; migration 008 adds scoped rights fields to polls");
 
       // A claim approval takes a share lock on every cited, same-race, currently
       // publishable poll. A concurrent revocation must wait until the claim decision commits.
