@@ -47,7 +47,7 @@ Sources:
 - [North Dakota SOS — candidate calendar](https://www.sos.nd.gov/elections/candidate/candidate-calendar)
 - [North Dakota SOS — independent statewide candidates](https://www.sos.nd.gov/elections/candidate/become-candidate/state-legislative-judicial)
 - [NDCC Chapter 1-02](https://ndlegis.gov/prod/cencode/t01c02.pdf)
-- [N.D. Admin. Code §115-02-01-11](https://www.legis.nd.gov/information/acdata/pdf/115-02-01.pdf)
+- [N.D. Admin. Code §115-02-01-11](https://ndlegis.gov/sites/default/files/resource/research-document/27.9014.01000.pdf#page=16)
 
 ### Oregon — current 2028 SEL114 contains a stale 2026 party-membership date
 
@@ -69,6 +69,7 @@ Therefore, 5,000 is well-supported for the three named parties, but the treatmen
 Sources:
 - [Pennsylvania DOS — 2026 political-body nomination paper instructions](https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office/2026/nomination-papers-2026/pb%20nomination%20paper%20instructions%202026%20final.pdf)
 - [Constitution Party v. Cortés order](https://ballot-access.org/wp-content/uploads/2016/09/Pennsylvania-Third-Circuit-distribution.pdf)
+- [Pennsylvania DOS 2020 notice discussing extension to other statewide political-body candidates](https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office/2020/3rd%20party%20signature%20requirements%202020.pdf)
 - [2026 Pennsylvania Commonwealth Court discussion](https://law.justia.com/cases/pennsylvania/commonwealth-court/2026/365-m-d-2026.html)
 
 ## Airtable completeness work
