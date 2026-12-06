@@ -39,7 +39,7 @@
 
 ## 5. What is not yet claimed
 
-- No live xAI API call has been verified with a project API key.
+- No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.
 - The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
 - Staging has not been activated and no live migrations or production secrets have been applied.
 - Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication.
