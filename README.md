@@ -103,7 +103,7 @@ The API exposes:
 - `GET /health` — process liveness
 - `GET /api/races` — configured races
 - `GET /api/polls?raceId=senate_2026&geographicId=IA` — compact map rows for one geography
-- `GET /api/polls/details?raceId=president_2028&geographicId=` — approved-only poll details with original-source attribution, licence, methodology and AI disclosures (omit `geographicId` to request every geography in a race)
+- `GET /api/polls/details?raceId=president_2028` — approved-only poll details across all geographies; pass `geographicId=` for national-only records or a code such as `IA` for one geography. The response includes `geographyScope` (`all`, `national` or `specific`). Public records include original-source attribution, licence, methodology and AI disclosures.
 - `GET /api/polls/emerson?raceId=senate_2026` — Emerson records grouped by state
 - `GET /api/polls/average?raceId=senate_2026&geographicId=IA` — weighted average
 - `GET /api/ingestion-status?raceId=senate_2026` — ingestion and database status
