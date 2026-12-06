@@ -1,7 +1,9 @@
 import type { PollsterConfig } from "../types/poll";
 
 // ============================================================================
-// Whitelist registry. Nothing gets ingested unless it's here AND approved:true.
+// Source-quality whitelist. Nothing gets ingested unless it is listed AND approved:true.
+// This flag is NOT a copyright/reuse licence: publication and ingestion gates must
+// still require an explicit allowed licence or documented written permission.
 //
 // `ingestionMethod` reflects reality, checked by hand (see /test/fixtures and the
 // research notes in README.md), not aspiration:
@@ -49,11 +51,11 @@ export const POLLSTERS: PollsterConfig[] = [
   {
     id: "fox_news",
     name: "Fox News (Beacon Research/Shaw & Co.)",
-    approved: true,
+    approved: false, // Hold: Fox Terms of Use prohibit scraping/extracting/reusing site content without express permission.
     officialDomains: ["foxnews.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
-    qualityNotes: "Bipartisan pairing (Beacon Research (D) / Shaw & Co. Research (R)). Historical D+1.9 house lean per PollingSource tracking.",
+    qualityNotes: "Bipartisan pairing (Beacon Research (D) / Shaw & Co. Research (R)). Historical D+1.9 house lean per PollingSource tracking. Ingestion blocked pending written reuse permission; Fox Terms of Use prohibit scraping, extraction and redistribution.",
     historicalLeanD: 1.9,
     sourceUrl: "https://www.foxnews.com/politics",
   },
