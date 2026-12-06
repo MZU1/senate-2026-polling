@@ -65,7 +65,7 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - Migration/owner credentials are separate from runtime credentials.
 
 ### E. Demo and evidence integrity
-- Every screen containing fixture data shows a persistent SYNTHETIC TEST DATA — NOT REAL POLLING label.
+- Every screen containing fixture data shows a persistent SYNTHETIC TEST DATA — NOT REAL POLLING label. The reviewer console supports this via VITE_SYNTHETIC_REVIEW_MODE=true; leave it enabled for every fixture-based staging/demo build.
 - Demo script distinguishes a live xAI response from a recorded/mock fixture.
 - No screenshot contains credentials, cookies, JWTs, database URLs, private reviewer email addresses or internal payloads.
 - CI links are presented as automated test evidence, not proof of a live provider call, live data feed or deployed staging environment.
