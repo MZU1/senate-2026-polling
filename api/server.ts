@@ -59,7 +59,7 @@ if (ALLOWED_ORIGINS.length === 0) {
 }
 
 function isReviewAuthorized(req: http.IncomingMessage): boolean {
-  if (!REVIEW_SECRET) return false;
+  if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET) return false;
   const supplied = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
   const a = Buffer.from(supplied);
   const b = Buffer.from(REVIEW_SECRET);
@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
     // Private review queue. REVIEW_SECRET is separate from INGEST_SECRET and must never
     // be embedded in the public frontend. Put any admin UI behind a server-side auth proxy.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
-      if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
+      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
       if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
