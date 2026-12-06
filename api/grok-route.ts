@@ -30,7 +30,7 @@ export async function handleGrokBriefRoute(deps: GrokRouteDependencies): Promise
   } catch (err) {
     const code = err instanceof Error ? err.message : "";
     if (code === "question_must_be_8_to_600_characters" || code === "invalid_race_id") return respond(400, { error: code });
-    if (code === "no_approved_publishable_polls_for_race") return respond(422, { error: "No approved, licence-cleared polls are available for this race yet." });
+    if (code === "no_approved_model_eligible_polls_for_race") return respond(422, { error: "No approved, licence-cleared polls are available for this race yet." });
     if (code === "grok_api_not_configured") return respond(503, { error: "Grok analysis is not configured" });
     if (code === "grok_rate_limited") return respond(429, { error: "Grok provider rate limit reached" });
     if (code === "grok_request_timeout") return respond(504, { error: "Grok analysis timed out" });
