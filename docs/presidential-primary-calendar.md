@@ -2,12 +2,12 @@
 
 This is a deliberately partial calendar, not a complete national schedule. It contains only dates found on individual official state election authority pages during the review on 2026-12-06.
 
-| State | Date | Official event | Evidence |
+| State | Date | Official event | Additional official detail |
 | --- | --- | --- | --- |
-| Texas | March 7, 2028 | Statewide primary | [Texas Secretary of State](https://www.sos.texas.gov/elections/important-election-dates) — explicitly subject to changes from the 2027 legislative session |
-| Florida | March 21, 2028 | Presidential Preference Primary | [Florida Division of Elections](https://dos.fl.gov/elections/for-voters/presidential-election-year/) |
-| Vermont | March 7, 2028 | Major-party presidential primary | [Vermont Secretary of State](https://sos.vermont.gov/elections/election-info-resources/candidates/presidential-candidates) |
-| Minnesota | March 7, 2028 | Presidential Nomination Primary | [Minnesota Secretary of State](https://www.sos.mn.gov/elections-voting/how-elections-work/presidential-primary/) |
+| Texas | March 7, 2028 | Statewide primary | [Texas Secretary of State calendar](https://www.sos.texas.gov/elections/important-election-dates) says the date may change after the 2027 legislative session. The [candidate guide](https://www.sos.texas.gov/elections/candidates-guide-2026) says both Democratic and Republican parties will hold presidential primaries. |
+| Florida | March 21, 2028 | Presidential Preference Primary | [Florida Division of Elections](https://dos.fl.gov/elections/for-voters/presidential-election-year/) describes a closed primary. If a party submits only one nominee, no PPP ballot or election is conducted for that party. |
+| Vermont | March 7, 2028 | Major-party presidential primary | [Vermont Secretary of State](https://sos.vermont.gov/elections/election-info-resources/candidates/presidential-candidates): major-party candidate petitions/forms/fee due Dec. 15, 2027 by 5 p.m.; independent filing deadline Aug. 1, 2028; minor-party deadline Aug. 3, 2028. |
+| Minnesota | March 7, 2028 | Presidential Nomination Primary | [Minnesota Secretary of State](https://www.sos.mn.gov/elections-voting/how-elections-work/presidential-primary/): only major parties participate, with separate party ballots. Party chairs submit candidate lists by Jan. 4, 2028. The regular state primary is Aug. 8, 2028. |
 
 ## Publication rules
 
