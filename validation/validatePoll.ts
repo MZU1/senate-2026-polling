@@ -1,5 +1,6 @@
 import type { RawPollRecord, IngestionFailure } from "../types/poll";
 import { isApproved, isOfficialDomain } from "../config/pollsters";
+import { hasRightsEvidence, isHttpsEvidenceUrl } from "../api/publication";
 
 export interface ValidationResult {
   ok: boolean;
@@ -42,6 +43,9 @@ export function validatePoll(raw: RawPollRecord, raceExists: RaceExistsFn): Vali
     }
     if (p.license === "unknown" || p.license === "restricted") {
       return fail("source_license_not_cleared", p.license);
+    }
+    if (!isHttpsEvidenceUrl(p.rightsEvidenceUrl) || !hasRightsEvidence(p.license, p.rightsEvidenceUrl, p.rightsScope, p.permissionGrantedAt)) {
+      return fail("rights_evidence_incomplete", "Allowed licence requires an HTTPS rights-evidence URL and explicit internal_storage scope; permission records also require permissionGrantedAt");
     }
     if (p.sourceGrade === "unknown") {
       return fail("source_grade_missing");
