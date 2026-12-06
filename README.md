@@ -102,7 +102,8 @@ The API exposes:
 
 - `GET /health` — process liveness
 - `GET /api/races` — configured races
-- `GET /api/polls?raceId=senate_2026&geographicId=IA` — polls for one geography
+- `GET /api/polls?raceId=senate_2026&geographicId=IA` — compact map rows for one geography
+- `GET /api/polls/details?raceId=president_2028&geographicId=` — approved-only poll details with original-source attribution, licence, methodology and AI disclosures (omit `geographicId` to request every geography in a race)
 - `GET /api/polls/emerson?raceId=senate_2026` — Emerson records grouped by state
 - `GET /api/polls/average?raceId=senate_2026&geographicId=IA` — weighted average
 - `GET /api/ingestion-status?raceId=senate_2026` — ingestion and database status
@@ -134,6 +135,7 @@ Only sources with a registered adapter are fetched. Records are checked against 
 - Retain source links, pollster identity, field dates, sample size, population, margin of error and attribution when supplied.
 - Keep provider identity separate from the original pollster, with row-level licence, source grade, retrieval timestamp, parser version, payload hash and correction lineage where available.
 - Aggregator rows require an approved licence, Grade A/B provenance, a primary-source URL and explicit human approval. CC BY-SA rows are quarantined until a separately licensed storage/publication layer exists.
+- `GET /api/polls/details` uses a strict public projection: it omits internal provider IDs, parser versions, raw excerpts and payload hashes while retaining original-source links and public methodology disclosures.
 - Public poll endpoints and weighted averages include only `approved` rows with `CC-BY-4.0`, `public-domain` or explicit `permission` reuse clearance. Pending, rejected, legacy-unreviewed, unknown-rights and CC BY-SA rows remain private.
 - Human review decisions are written to the append-only `poll_review_events` audit table with reviewer identity, timestamp and reason. Keep `REVIEW_SECRET` server-side; never embed it in the public frontend. An admin UI must use a server-side authentication proxy.
 - Retain AAPOR-aligned methodology disclosures where the original release provides them: sample method/frame, human response count, AI use/tasks/oversight, weighting, data-quality procedures and limitations. Unknown fields remain unknown; synthetic responses are never represented as human poll participants.
