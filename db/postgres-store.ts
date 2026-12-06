@@ -70,8 +70,8 @@ export class PostgresPollStore implements PollStore {
                              source_type, retrieved_at, raw_payload_sha256, parser_version,
                              review_status, supersedes_poll_id, sample_method, sample_frame,
                              human_response_count, ai_used, ai_tasks, ai_oversight, weighting_note,
-                             data_quality_note, limitations_note, rights_evidence_url, rights_scope, permission_granted_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42)
+                             data_quality_note, limitations_note, rights_evidence_url, rights_scope, permission_granted_at, rights_evidence_public_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43)
          ON CONFLICT (poll_id) DO NOTHING`,
         [
           poll.pollId, poll.pollsterId, poll.sponsor ?? null, poll.sourceUrl,
@@ -95,6 +95,7 @@ export class PostgresPollStore implements PollStore {
           provenance.rightsEvidenceUrl ?? null,
           provenance.rightsScope ?? [],
           provenance.permissionGrantedAt ?? null,
+          provenance.rightsEvidencePublicUrl ?? null,
         ]
       );
       for (const c of poll.candidates) {
@@ -178,6 +179,7 @@ export function rowToPoll(row: any): Poll {
       parserVersion: row.parser_version ?? null,
       reviewStatus: row.review_status ?? "legacy_unreviewed",
       rightsEvidenceUrl: row.rights_evidence_url ?? null,
+      rightsEvidencePublicUrl: row.rights_evidence_public_url ?? null,
       rightsScope: row.rights_scope ?? [],
       permissionGrantedAt: row.permission_granted_at ? new Date(row.permission_granted_at).toISOString() : null,
       supersedesPollId: row.supersedes_poll_id ?? null,
