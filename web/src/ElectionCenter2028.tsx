@@ -11,6 +11,71 @@ const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
 const SYNTHETIC_MODE = String((import.meta as any).env?.VITE_SYNTHETIC_REVIEW_MODE ?? "").toLowerCase() === "true";
 type PublicPoll = { pollId: string; race: { geographicId: string | null }; methodologyDisclosure: { sampleMethod: string | null; sampleFrame: string | null; humanResponseCount: number | null; aiUsed: boolean | null; aiTasks: string[] | null; aiOversight: string | null; weightingNote: string | null; dataQualityNote: string | null; limitationsNote: string | null }; pollsterName: string; sponsor: string | null; recordSourceUrl: string; originalSourceUrl: string; fieldStart: string | null; fieldEnd: string | null; sampleSize: number | null; population: string; candidates: Array<{ name: string; party: string; share: number }>; methodologyNote: string | null; provenance: { license: string; reviewStatus: string; rightsEvidencePublicUrl: string | null; rightsScope: string[] } };
+
+const syntheticPoll = (
+  pollId: string,
+  geographicId: string | null,
+  pollsterName: string,
+  fieldStart: string,
+  fieldEnd: string,
+  sampleSize: number,
+  candidates: Array<{ name: string; party: string; share: number }>
+): PublicPoll => ({
+  pollId,
+  race: { geographicId },
+  methodologyDisclosure: {
+    sampleMethod: "fictional synthetic test panel",
+    sampleFrame: "fictional test universe — no real respondents",
+    humanResponseCount: sampleSize,
+    aiUsed: false,
+    aiTasks: [],
+    aiOversight: "not applicable — synthetic fixture",
+    weightingNote: "No statistical inference; values are invented for interface testing",
+    dataQualityNote: "Synthetic fixture only; not collected from voters",
+    limitationsNote: "Not a real poll, survey, forecast or election result",
+  },
+  pollsterName,
+  sponsor: null,
+  recordSourceUrl: `https://records.example/synthetic/${pollId.toLowerCase()}`,
+  originalSourceUrl: `https://polls.example/synthetic/${pollId.toLowerCase()}`,
+  fieldStart,
+  fieldEnd,
+  sampleSize,
+  population: "synthetic_fixture",
+  candidates,
+  methodologyNote: "FICTIONAL DEMO DATA — invented names and percentages; no respondents or real poll exist.",
+  provenance: {
+    license: "SYNTHETIC_TEST_ONLY",
+    reviewStatus: "synthetic_fixture",
+    rightsEvidencePublicUrl: null,
+    rightsScope: [],
+  },
+});
+
+const SYNTHETIC_POLL_FIXTURES: Record<ElectionOffice, PublicPoll[]> = {
+  president: [
+    syntheticPoll("SYN-POLL-UI-PRES-001", null, "Civic Lantern Lab (fictional)", "2028-04-03", "2028-04-05", 1200, [
+      { name: "Alex Morgan (fictional)", party: "D", share: 48 },
+      { name: "Jordan Ellis (fictional)", party: "R", share: 46 },
+    ]),
+  ],
+  senate: [
+    syntheticPoll("SYN-POLL-UI-SEN-AZ-001", "AZ", "Northstar Survey Lab (fictional)", "2028-05-04", "2028-05-06", 850, [
+      { name: "Taylor Brooks (fictional)", party: "D", share: 47 },
+      { name: "Casey Rivera (fictional)", party: "R", share: 45 },
+    ]),
+    syntheticPoll("SYN-POLL-UI-SEN-NH-001", "NH", "Civic Lantern Lab (fictional)", "2028-05-08", "2028-05-10", 920, [
+      { name: "Avery Bennett (fictional)", party: "D", share: 46 },
+      { name: "Morgan Parker (fictional)", party: "R", share: 44 },
+    ]),
+  ],
+  house: [
+    syntheticPoll("SYN-POLL-UI-HOUSE-CA07-001", "CA-07", "Northstar Survey Lab (fictional)", "2028-06-02", "2028-06-04", 600, [
+      { name: "Jamie Quinn (fictional)", party: "D", share: 49 },
+      { name: "Riley Carter (fictional)", party: "R", share: 43 },
+    ]),
+  ],
+};
 const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
   { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
   { id:"senate", label:"U.S. Senate", short:"SENATE", note:"State contests with a confirmed seat up" },
@@ -54,6 +119,15 @@ export default function ElectionCenter2028() {
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
+    if (SYNTHETIC_MODE) {
+      // Synthetic demo mode is an offline fixture source: never contact the live polling API.
+      setPublicPolls(SYNTHETIC_POLL_FIXTURES[office]);
+      setPollError("");
+      setPollLoad("ready");
+      setAnalystStatus("idle");
+      setAnalystResult(null);
+      return;
+    }
     if (!API_BASE) { setPublicPolls([]); setPollLoad("unconfigured"); return; }
     const controller = new AbortController();
     setPollLoad("loading"); setPollError(""); setPublicPolls([]);
@@ -69,7 +143,7 @@ export default function ElectionCenter2028() {
     });
     return () => controller.abort();
   }, [office]);
-  const analystEnabled = Boolean(API_BASE) && pollLoad === "ready" && publicPolls.length > 0;
+  const analystEnabled = !SYNTHETIC_MODE && Boolean(API_BASE) && pollLoad === "ready" && publicPolls.length > 0;
   async function submitAnalystQuestion(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!analystEnabled || analystQuestion.trim().length < 8) return;
@@ -120,7 +194,7 @@ export default function ElectionCenter2028() {
         </button>)}
       </section>
       <section className="ec-metrics" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}}>
-        <Metric label="Verified 2028 polls" value={pollLoad==="ready"?String(publicPolls.length):"—"} detail={pollLoad==="ready"?"Approved public records":pollLoad==="error"?"API unavailable":"Awaiting API status"}/>
+        <Metric label={SYNTHETIC_MODE?"Synthetic demo polls":"Verified 2028 polls"} value={pollLoad==="ready"?String(publicPolls.length):"—"} detail={SYNTHETIC_MODE?"Fictional UI fixtures only":pollLoad==="ready"?"Approved public records":pollLoad==="error"?"API unavailable":"Awaiting API status"}/>
         <Metric label={office==="senate"?"Expected regular Senate seats":"Election areas"} value={office==="senate"?String(SENATE_2028_EXPECTED_REGULAR_CONTESTS.length):"3"} detail={office==="senate"?"Class III · state confirmation pending":"President · Senate · House"}/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
       </section>
@@ -129,15 +203,15 @@ export default function ElectionCenter2028() {
           <div>
             <div className="ec-eyebrow">Powered by Grok · Evidence-bounded AI</div>
             <h2 id="grok-analyst-heading" style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Ask the Election Analyst.</h2>
-            <p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:680}}>Grok analyzes only approved, licence-cleared polling records for the selected 2028 election. It distinguishes reported results from interpretation and links its evidence. It does not invent missing polls or forecast results.</p>
+            <p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:680}}>{SYNTHETIC_MODE?"Synthetic demo mode is offline: fictional fixture records are shown for interface testing, and live Grok requests are disabled. No real polling or model output is used.":"Grok analyzes only approved, licence-cleared polling records for the selected 2028 election. It distinguishes reported results from interpretation and links its evidence. It does not invent missing polls or forecast results."}</p>
           </div>
-          <span style={{fontSize:9,color:analystEnabled?C.green:C.gold,border:"1px solid "+(analystEnabled?"rgba(121,185,155,.35)":"rgba(227,180,91,.3)"),borderRadius:20,padding:"6px 9px",whiteSpace:"nowrap"}}>{analystEnabled?"EVIDENCE AVAILABLE":"AWAITING VERIFIED POLLS"}</span>
+          <span style={{fontSize:9,color:analystEnabled?C.green:C.gold,border:"1px solid "+(analystEnabled?"rgba(121,185,155,.35)":"rgba(227,180,91,.3)"),borderRadius:20,padding:"6px 9px",whiteSpace:"nowrap"}}>{SYNTHETIC_MODE?"SYNTHETIC · LIVE GROK OFF":analystEnabled?"EVIDENCE AVAILABLE":"AWAITING VERIFIED POLLS"}</span>
         </div>
         <form onSubmit={submitAnalystQuestion} style={{display:"grid",gap:10,marginTop:15}}>
           <label htmlFor="grok-analyst-question" className="ec-muted" style={{fontSize:10,fontWeight:650}}>Your question about the {selected.label} race</label>
           <textarea id="grok-analyst-question" value={analystQuestion} onChange={event=>setAnalystQuestion(event.target.value)} maxLength={600} minLength={8} rows={3} placeholder="Example: What do the latest approved polls show, and how comparable are their methods?" disabled={!analystEnabled||analystStatus==="loading"} style={{width:"100%",resize:"vertical",border:"1px solid "+C.line,borderRadius:10,background:C.panel,color:C.ink,padding:12,font:"12px/1.6 Inter,system-ui,sans-serif"}}/>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-            <span className="ec-muted" style={{fontSize:10}}>{analystEnabled?publicPolls.length+" approved public poll record(s) loaded":!API_BASE?"Polling API is not configured.":pollLoad==="loading"?"Checking approved poll records…":pollLoad==="error"?"Polling API could not be reached.":"The analyst activates when approved 2028 polls are available."}</span>
+            <span className="ec-muted" style={{fontSize:10}}>{SYNTHETIC_MODE?"Fictional fixtures loaded · live Grok calls disabled":analystEnabled?publicPolls.length+" approved public poll record(s) loaded":!API_BASE?"Polling API is not configured.":pollLoad==="loading"?"Checking approved poll records…":pollLoad==="error"?"Polling API could not be reached.":"The analyst activates when approved 2028 polls are available."}</span>
             <button type="submit" disabled={!analystEnabled||analystStatus==="loading"||analystQuestion.trim().length<8} style={{border:"1px solid rgba(227,180,91,.45)",borderRadius:9,padding:"10px 15px",background:analystEnabled?"rgba(227,180,91,.12)":C.panel2,color:analystEnabled?C.gold:C.faint,fontWeight:650,fontSize:11,cursor:analystEnabled?"pointer":"not-allowed",opacity:analystStatus==="loading"?.7:1}}>{analystStatus==="loading"?"Grok is analyzing…":"Analyze with Grok"}</button>
           </div>
         </form>
@@ -274,14 +348,14 @@ export default function ElectionCenter2028() {
         {pollLoad==="error" ? <div style={{fontSize:12,color:"#E3B45B"}}>Public polling data temporarily unavailable: {pollError}. Data is not assumed to be zero.</div> : null}
         {pollLoad==="ready" && publicPolls.length===0 ? <div className="ec-muted" style={{fontSize:12}}>No approved 2028 poll records are currently available for this race.</div> : null}
         {pollLoad==="ready" && publicPolls.length>0 ? <div style={{display:"grid",gap:10}}>
-          <div style={{fontSize:11,color:C.green}}>{publicPolls.length} approved records · all geographies</div>
+          <div style={{fontSize:11,color:SYNTHETIC_MODE?C.gold:C.green}}>{SYNTHETIC_MODE?"SYNTHETIC FIXTURES · NOT REAL POLLING":publicPolls.length+" approved records · all geographies"}</div>
           {publicPolls.map(poll=><article key={poll.pollId} style={{padding:14,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
-            <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b style={{fontSize:13}}>{poll.pollsterName}{poll.sponsor ? " · sponsored by "+poll.sponsor : ""}</b><span style={{fontSize:10,color:C.green}}>APPROVED · {poll.provenance.license}</span></div>
+            <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b style={{fontSize:13}}>{poll.pollsterName}{poll.sponsor ? " · sponsored by "+poll.sponsor : ""}</b><span style={{fontSize:10,color:SYNTHETIC_MODE?C.gold:C.green}}>{SYNTHETIC_MODE?"SYNTHETIC FIXTURE · NOT A REAL POLL":"APPROVED · "+poll.provenance.license}</span></div>
             <div className="ec-muted" style={{fontSize:11,marginTop:5}}>{poll.race.geographicId || "National"} · {poll.fieldStart || "Field dates undisclosed"}{poll.fieldEnd && poll.fieldEnd!==poll.fieldStart ? " – "+poll.fieldEnd : ""} · {poll.sampleSize!==null ? "n="+poll.sampleSize.toLocaleString() : "Sample not disclosed"} · {poll.population}</div>
             <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>{poll.candidates.map(candidate=><span key={candidate.name} style={{fontSize:11,padding:"6px 9px",borderRadius:7,background:C.panel2}}>{candidate.name}: <b>{candidate.share}%</b></span>)}</div>
             {poll.methodologyNote ? <p className="ec-muted" style={{fontSize:11,lineHeight:1.5,margin:"9px 0 0"}}>{poll.methodologyNote}</p> : null}
             <div className="ec-muted" style={{fontSize:10,lineHeight:1.55,marginTop:8}}>Method: {poll.methodologyDisclosure.sampleMethod || "not disclosed"} · Human responses: {poll.methodologyDisclosure.humanResponseCount ?? "not disclosed"} · AI use: {poll.methodologyDisclosure.aiUsed===null?"not disclosed":poll.methodologyDisclosure.aiUsed?"disclosed":"not reported"}</div>
-            <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10,fontSize:10}}><a className="ec-source" href={poll.originalSourceUrl} target="_blank" rel="noreferrer">Original poll release ↗</a><a className="ec-source" href={poll.recordSourceUrl} target="_blank" rel="noreferrer">Data record ↗</a>{poll.provenance.rightsEvidencePublicUrl ? <a className="ec-source" href={poll.provenance.rightsEvidencePublicUrl} target="_blank" rel="noreferrer">Public licence evidence ↗</a> : <span className="ec-muted">Rights evidence checked by reviewers</span>}</div>
+            <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10,fontSize:10}}><a className="ec-source" href={poll.originalSourceUrl} target="_blank" rel="noreferrer">Original poll release ↗</a><a className="ec-source" href={poll.recordSourceUrl} target="_blank" rel="noreferrer">Data record ↗</a>{SYNTHETIC_MODE ? <span className="ec-muted">Fictional fixture · no real rights claim</span> : poll.provenance.rightsEvidencePublicUrl ? <a className="ec-source" href={poll.provenance.rightsEvidencePublicUrl} target="_blank" rel="noreferrer">Public licence evidence ↗</a> : <span className="ec-muted">Rights evidence checked by reviewers</span>}</div>
             <div className="ec-muted" style={{fontSize:9,lineHeight:1.5,marginTop:6}}>Verified use scopes: {poll.provenance.rightsScope.join(", ") || "not disclosed"}</div>
           </article>)}
         </div> : null}
