@@ -151,6 +151,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, { ok: true });
     }
 
+    let requestPool: ReturnType<typeof getPool> | null = null;
+    const db = () => requestPool ?? (requestPool = getPool());
+
     // Defer database-pool creation until a route actually needs data. In particular,
     // protected reviewer endpoints authenticate before touching database configuration.
 
@@ -158,9 +161,6 @@ const server = http.createServer(async (req, res) => {
       const { rows } = await db().query(`SELECT race_id AS "raceId", geographic_id AS "geographicId", chamber, election_day AS "electionDay" FROM races ORDER BY geographic_id`);
       return sendJson(req, res, 200, rows);
     }
-
-    let requestPool: ReturnType<typeof getPool> | null = null;
-    const db = () => requestPool ?? (requestPool = getPool());
 
     // Private review queue; all four review endpoints require verified Cloudflare Access identity.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
