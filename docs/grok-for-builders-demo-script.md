@@ -11,7 +11,7 @@
 - Do not display API keys, reviewer tokens, private reviewer email addresses, raw payloads or internal secrets.
 - Confirm the current Grok model and API behavior; do not imply a live API test if no project API key has been configured.
 - Make sure every on-screen record has an explicit provenance and rights status.
-- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true so both the election UI and reviewer console display the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner. Confirm it remains visible on every screen and at mobile widths.
+- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true. In the election UI this selects bundled, offline fictional poll fixtures, skips the polling API entirely and disables live Grok requests; it is not merely a banner. The reviewer console still requires a separate isolated staging database populated only with synthetic records. Confirm both surfaces display the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner at mobile widths.
 - Keep production and public-release controls untouched.
 
 ## 0:00–0:35 — The problem
@@ -94,6 +94,8 @@
 - [ ] Build both election UI and reviewer console with `VITE_SYNTHETIC_REVIEW_MODE=true`.
 - [ ] Confirm the synthetic banner is visible on the election screen, reviewer queue, claim details and narrow/mobile viewport.
 - [ ] Confirm every fixture uses fictional names and reserved `.example` source URLs.
+- [ ] Confirm the election UI synthetic build makes no polling API request and disables live Grok requests.
+- [ ] Confirm the reviewer console is connected only to the isolated synthetic staging database, never production.
 - [ ] Confirm no live polling feed or real 2028 poll is mixed into the fixture dataset.
 - [ ] Confirm the Grok segment is labelled either LIVE xAI STAGING CALL (only with approved key and recorded evidence) or RECORDED SYNTHETIC FIXTURE.
 - [ ] Confirm no credentials, JWTs, cookies, database URLs, private rights documents or reviewer personal details appear.
