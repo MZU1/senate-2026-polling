@@ -117,7 +117,7 @@ function toEvidenceRecord(poll: Poll) {
       limitationsNote: cleanText(poll.methodologyDisclosure.limitationsNote, 300),
     } : null,
     license: poll.provenance?.license,
-    rightsEvidenceUrl: poll.provenance?.rightsEvidenceUrl,
+    rightsEvidencePublicUrl: poll.provenance?.rightsEvidencePublicUrl,
     rightsScope: poll.provenance?.rightsScope,
     sourceGrade: poll.provenance?.sourceGrade,
     retrievedAt: poll.provenance?.retrievedAt,
