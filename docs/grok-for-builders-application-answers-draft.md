@@ -60,7 +60,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - Feature branch: `improve/polling-map-quality`.
 - Latest full code/test CI passes for synthetic fixture integrity, synthetic-mode API/Grok isolation tests, Worker/origin-gate tests, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits and frontend build ([run #47710161027](https://github.com/MZU1/senate-2026-polling/actions/runs/47710161027)); the earlier full code/test baseline is [run #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
 - The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
-- Staging and live Cloudflare Access browser acceptance have not been activated.
+- The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed.
 - Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
 - Source-specific reuse permissions remain unresolved for several pollsters. At least one real rights-cleared poll evidence example is still required before the application is recommended for submission.
 - No production release or application submission has occurred.
@@ -70,6 +70,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - [Repository branch](https://github.com/MZU1/senate-2026-polling/tree/improve/polling-map-quality)
 - [Application evidence index](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-index.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
+- [Local synthetic demo recording checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/local-synthetic-demo-recording-checklist.md)
 - [Demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md)
 - [Internal readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md)
 - [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md)
