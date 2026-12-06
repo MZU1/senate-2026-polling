@@ -32,7 +32,7 @@
 // change — they're already separated from the http-plumbing. See DEPLOYMENT.md.
 // ============================================================================
 import http from "http";
-import { randomUUID, timingSafeEqual } from "crypto";
+import { randomUUID } from "crypto";
 import { URL } from "url";
 import { getPool } from "../db/connection";
 import { PostgresPollStore, rowToPoll } from "../db/postgres-store";
@@ -50,11 +50,17 @@ import { corsHeadersForOrigin } from "./grok-request";
 import { handleGrokBriefRoute } from "./grok-route";
 import { extractGrokClaimReviewItems, grokClaimReviewDecisionError } from "./grok-claim-review";
 import { getPollster } from "../config/pollsters";
+import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from "./reviewer-auth";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
-const REVIEW_SECRET = process.env.REVIEW_SECRET;
-const REVIEWER_ID = process.env.REVIEWER_ID;
+const REVIEWER_AUTH = createConfiguredReviewerAuthenticator({
+  teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN ?? "",
+  audience: process.env.CF_ACCESS_AUDIENCE ?? "",
+  allowedEmails: (process.env.REVIEWER_EMAILS ?? "").split(",").map(value => value.trim()).filter(Boolean),
+  allowedOrigins: ALLOWED_ORIGINS,
+  schemaReady: process.env.REVIEWER_SCHEMA_VERSION === "007",
+});
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
   .split(",").map(s => s.trim()).filter(Boolean);
 
@@ -63,14 +69,6 @@ if (!INGEST_SECRET) {
 }
 if (ALLOWED_ORIGINS.length === 0) {
   console.warn("[api] WARNING: ALLOWED_ORIGINS is not set — no cross-origin browser requests will be allowed (the map's fetch will fail with a CORS error) until it's set to the map's actual deployed origin, e.g. ALLOWED_ORIGINS=https://your-map-domain.com");
-}
-
-function isReviewAuthorized(req: http.IncomingMessage): boolean {
-  if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET) return false;
-  const supplied = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(REVIEW_SECRET);
-  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
