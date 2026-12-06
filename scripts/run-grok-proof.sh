@@ -17,7 +17,7 @@ case "$mode" in
 esac
 
 if [[ -z "${XAI_API_KEY:-}" ]]; then
-  read -r -s -p "Enter xAI API key (input hidden): " XAI_API_KEY
+  read -r -s -p "Enter xAI API key (input hidden): " XAI_API_KEY || true
   printf "\n"
   if [[ -z "$XAI_API_KEY" ]]; then
     echo "No API key supplied; no request was sent." >&2
