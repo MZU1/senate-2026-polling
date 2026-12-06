@@ -83,3 +83,8 @@ The live commands require a server-side `XAI_API_KEY`. Do not configure or use t
 The active working branch is `improve/polling-map-quality`. Changes are being tested there first. Integration into `main` is planned as a reviewed **squash merge** after the application/demo work is accepted by the project owner.
 
 Do not infer production readiness from a passing CI run. No production deployment, public preview, application submission, live xAI API call or source-automation activation is implied by this repository's current state.
+
+
+### Cloudflare API gateway
+
+Staging-only gateway code, Worker proxy, origin shared-secret gate and Cloudflare WAF rate-limit Terraform are prepared under `infra/cloudflare/`. They are not deployed. The API origin gate remains disabled until the Worker route and matching secret are configured in the correct order. See [the gateway runbook](infra/cloudflare/README.md).
