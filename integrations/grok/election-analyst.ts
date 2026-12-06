@@ -20,6 +20,20 @@ export interface ElectionAnalystResult {
   analyzedAt: string;
   evidence: Array<{ pollId: string; sourceUrl: string; pollsterName: string }>;
   pollCount: number;
+  citationAudit: {
+    validPollIds: string[];
+    invalidPollIds: string[];
+    hasUnverifiedCitations: boolean;
+  };
+}
+
+export function auditPollCitations(answer: string, evidencePollIds: string[]) {
+  const allowed = new Set(evidencePollIds);
+  const cited = new Set<string>();
+  for (const match of answer.matchAll(/\\[(poll-[A-Za-z0-9_-]+)\\]/g)) cited.add(match[1]);
+  const validPollIds = [...cited].filter(id => allowed.has(id)).sort();
+  const invalidPollIds = [...cited].filter(id => !allowed.has(id)).sort();
+  return { validPollIds, invalidPollIds, hasUnverifiedCitations: invalidPollIds.length > 0 };
 }
 
 interface ResponsesApiPayload {
@@ -169,16 +183,19 @@ export async function generateElectionBrief(
     if (!answer) throw new Error("grok_empty_response");
     if (answer.length > MAX_OUTPUT_LENGTH) throw new Error("grok_response_too_large");
 
+    const evidence = polls.map(poll => ({
+      pollId: poll.pollId,
+      sourceUrl: poll.provenance!.originalSourceUrl,
+      pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
+    }));
+
     return {
       model,
       answer,
       analyzedAt: new Date().toISOString(),
-      evidence: polls.map(poll => ({
-        pollId: poll.pollId,
-        sourceUrl: poll.provenance!.originalSourceUrl,
-        pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
-      })),
+      evidence,
       pollCount: polls.length,
+      citationAudit: auditPollCitations(answer, evidence.map(item => item.pollId)),
     };
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw new Error("grok_request_timeout");
