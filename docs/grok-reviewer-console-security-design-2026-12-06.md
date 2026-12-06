@@ -114,3 +114,5 @@ The adapter reads the Cloudflare Access assertion from `Cf-Access-Jwt-Assertion`
 Unit tests cover the adapter configuration gate, missing/invalid Access assertions, unexpected mutation origins, and non-JSON mutation requests. The underlying JWT verifier has its separate signature/issuer/audience/expiry/allowlist tests. Full end-to-end HTTP and database integration tests are still required before enabling the endpoints.
 
 The reviewer-facing UI remains unbuilt. Cloudflare Access policy, hostname protection, origin-side bypass prevention, deployment secrets, database migration and staging identity tests remain operational tasks. No production service was configured or deployed.
+
+Authenticated reviewer requests are now also rate-limited per verified subject: 60 queue reads per minute and 20 review decisions per minute, using a bounded process-local limiter. This is a defence-in-depth measure only; a multi-instance deployment still needs an edge or shared-store rate limit.
