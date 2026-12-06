@@ -1,5 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
-
 const apiKey = process.env.XAI_API_KEY;
 if (!apiKey) {
   console.error("XAI_API_KEY is required. This smoke test sends one synthetic request to the xAI Responses API.");
