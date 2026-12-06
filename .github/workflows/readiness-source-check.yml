@@ -1,4 +1,4 @@
-name: Readiness source link check
+name: Readiness and polling source link check
 
 on:
   workflow_dispatch:
@@ -22,13 +22,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check official source link reachability
+      - name: Check official and polling source link reachability
         run: npx tsx scripts/check-readiness-sources.ts artifacts/readiness-source-health.json
 
       - name: Upload source health report
         uses: actions/upload-artifact@v4
         with:
-          name: readiness-source-health
+          name: election-and-polling-source-health
           path: artifacts/readiness-source-health.json
           if-no-files-found: error
           retention-days: 30
