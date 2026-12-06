@@ -1,19 +1,15 @@
 import type { PollsterConfig } from "../types/poll";
 
 // ============================================================================
-// Source-quality whitelist. Nothing gets ingested unless it is listed AND approved:true.
-// This flag is NOT a copyright/reuse licence: publication and ingestion gates must
-// still require an explicit allowed licence or documented written permission.
+// Source-quality whitelist and independent automated-ingestion permission gate.
+// `approved` is NOT a copyright/reuse licence. Scheduled fetches additionally require
+// `automatedIngestionAllowed: true`, which stays false until source rights are documented.
+// Publication still requires an explicitly allowed record-level licence and human review.
 //
-// `ingestionMethod` reflects reality, checked by hand (see /test/fixtures and the
-// research notes in README.md), not aspiration:
-//   - None of these pollsters were found to publish a dedicated polling API.
-//   - Most run on a CMS (often WordPress) that *may* expose a default REST feed
-//     at /wp-json/wp/v2/posts — worth trying first, but unconfirmed per-site, so
-//     it's still marked "source_page_adapter" until an adapter actually verifies
-//     the feed responds for that specific domain.
-//   - historicalLeanD is only filled in where a specific, named source stated it
-//     (see comments) — left undefined everywhere else rather than guessed.
+// Emerson's WordPress REST/RSS endpoints were verified as discovery endpoints, but that
+// does not grant permission to extract/store poll values. Its existing 2026 parser is
+// therefore not enabled for scheduled ingestion. Other sources remain manual/unwired.
+// historicalLeanD is populated only where a named, specific source is documented.
 // ============================================================================
 
 export const POLLSTERS: PollsterConfig[] = [
@@ -21,6 +17,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "emerson",
     name: "Emerson College Polling",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["emersoncollegepolling.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: "emerson",
@@ -31,6 +28,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "siena", // NYT/Siena College
     name: "Siena College Research Institute (NYT/Siena)",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["siena.edu", "nytimes.com"],
     ingestionMethod: "manual", // NYT's polling pages are paywalled/JS-rendered; no adapter yet
     adapterId: null,
@@ -42,6 +40,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "yougov",
     name: "YouGov",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["today.yougov.com", "yougov.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null, // interface reserved; not implemented — see README "Not yet implemented"
@@ -52,6 +51,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "fox_news",
     name: "Fox News (Beacon Research/Shaw & Co.)",
     approved: false, // Hold: Fox Terms of Use prohibit scraping/extracting/reusing site content without express permission.
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["foxnews.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -63,6 +63,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "surveyusa",
     name: "SurveyUSA",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["surveyusa.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -72,6 +73,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "susquehanna",
     name: "Susquehanna Polling & Research",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["susquehannapolling.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -83,6 +85,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "data_for_progress",
     name: "Data for Progress",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["dataforprogress.org"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -93,6 +96,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "tipp",
     name: "TIPP Insights",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["tippinsights.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -104,6 +108,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "insider_advantage",
     name: "InsiderAdvantage",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["insideradvantage.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -115,6 +120,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "st_anselm",
     name: "St. Anselm College Survey Center",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["anselm.edu"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -124,6 +130,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "high_point",
     name: "High Point University Survey Research Center",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["highpoint.edu"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -133,6 +140,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "epic_mra",
     name: "EPIC-MRA",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["epicmra.com"],
     ingestionMethod: "source_page_adapter",
     adapterId: null,
@@ -142,6 +150,7 @@ export const POLLSTERS: PollsterConfig[] = [
     id: "fabrizio_anzalone",
     name: "Fabrizio Ward / Impact Research (bipartisan, incl. AARP surveys)",
     approved: true,
+    automatedIngestionAllowed: false, // rights gate: no documented permission for scheduled extraction/republication
     officialDomains: ["fabrizioward.com", "impact-research.com"],
     ingestionMethod: "manual",
     adapterId: null,
