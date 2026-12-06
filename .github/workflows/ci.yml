@@ -43,6 +43,21 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
+      - name: Validate owner-approved Grok proof runner without sending requests
+        shell: bash
+        run: |
+          bash -n scripts/run-grok-proof.sh
+          set +e
+          output=$(printf '' | env -u XAI_API_KEY -u CONFIRM_BILLABLE_REQUESTS bash scripts/run-grok-proof.sh smoke 2>&1)
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ] || ! grep -Fq "No API key supplied; no request was sent." <<< "$output"; then
+            echo "$output"
+            echo "::error::Grok proof runner did not fail closed when no API key was supplied."
+            exit 1
+          fi
+          echo "PASS - Grok proof runner fails closed with no key and sends no request."
+
       - name: Audit root dependencies for high-severity vulnerabilities
         run: npm audit --audit-level=high
 
