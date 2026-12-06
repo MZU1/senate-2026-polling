@@ -82,7 +82,7 @@ VITE_SYNTHETIC_REVIEW_MODE=true npm run build
 
 The election UI's synthetic mode loads `web/src/synthetic-poll-fixtures.ts`, skips the polling API and disables the Grok question submission. The fixture-integrity and synthetic-mode policy tests are part of the root `npm test` suite.
 
-The reviewer console is a separate route and still makes authenticated API requests when configured. Its synthetic banner is only a warning; it is not a data-isolation control. Do not include reviewer-console records in the browser demo unless a separate disposable local database containing only synthetic records has been independently created and verified. Otherwise show the passing PostgreSQL/reviewer HTTP CI evidence instead.
+The reviewer console is a separate route. In the shared offline synthetic build it now short-circuits queue reads, disables reviewer decisions and refresh, and displays an explicit offline message; it makes no reviewer API requests. This is a client-side demo guard, not a substitute for server-side authorization or a synthetic-only database in any future live environment. The browser demo shows the offline guard only; reviewer workflow behavior is supported by passing PostgreSQL/reviewer HTTP CI evidence.
 
 ## 5. Optional live Grok proof
 
@@ -101,7 +101,7 @@ A live provider call is a separate action from the offline UI:
 
 ## 7. Evidence bundle checklist
 
-- [ ] Successful headless Chromium browser-acceptance run with screenshots and video artifact.
+- [ ] Successful headless Chromium browser-acceptance run with screenshots and video artifact, including the reviewer-route offline guard and zero API requests.
 - [ ] Local desktop screenshot from a manual browser rehearsal, if available.
 - [ ] Local mobile screenshot from a manual browser rehearsal, if available.
 - [ ] Short narrated screen recording from the actual local build.
