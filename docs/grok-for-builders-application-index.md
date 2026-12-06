@@ -31,6 +31,7 @@
 - [Synthetic Grok evaluation dry-run CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47699533693) — passed the network-free evaluation harness, full tests including transaction lifecycle tests, TypeScript, dependency audits and frontend build.
 - [Latest full CI after evaluation latency instrumentation](https://github.com/MZU1/senate-2026-polling/actions/runs/47699836828) — passed all test suites, PostgreSQL 16 integration, typecheck, dependency audits and frontend build.
 - [Wrong-race isolation and full verification CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47700033462) — passed after adding a direct test that the Grok evidence selector refuses polls from a different race.
+- [Synthetic demo isolation and fixture-integrity CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) — passed all tests including checks that offline UI fixtures use fictional identities, `.example` links, no claimed rights scopes and no live polling evidence; API typecheck, PostgreSQL integration, dependency audits and frontend build also passed.
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
@@ -48,7 +49,7 @@
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
 - Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
 - Atomic review/audit transactions, PostgreSQL row locking and append-only audit events.
-- Private reviewer API and console; synthetic demo mode shows a persistent warning banner.
+- Private reviewer API and console; election UI synthetic mode loads bundled fictional poll fixtures offline, skips the polling API and disables live Grok requests. A fixture-integrity test is included in `npm test`; reviewer-console demo still requires an isolated synthetic staging database.
 
 ## 5. What is not yet claimed
 
