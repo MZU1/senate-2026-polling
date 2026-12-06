@@ -20,6 +20,7 @@
 4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining staging/application work.
 5. [Grok model selection and evaluation](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md) — why the current baseline stays `grok-4.7`, how candidate models are compared, and why tool-enabled research is kept separate.
 6. [Internal submission readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md) — explicit hard gates and the current no-submit decision.
+7. [Draft application answers](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-answers-draft.md) — prepared narrative for the signed-in form; not submitted.
 
 ## 3. Technical evidence
 
