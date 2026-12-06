@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll",
+    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness",
     "typecheck": "tsc --noEmit",
     "test:dedupe": "tsx test/dedupe.test.ts",
     "test:emerson": "tsx test/emerson.test.ts",
@@ -24,7 +24,8 @@
     "test:publication": "tsx test/publication.test.ts",
     "test:review-policy": "tsx test/review-policy.test.ts",
     "test:publication-store": "tsx test/publication-store.test.ts",
-    "test:public-poll": "tsx test/public-poll.test.ts"
+    "test:public-poll": "tsx test/public-poll.test.ts",
+    "test:election-readiness": "tsx test/election-readiness.test.ts"
   },
   "keywords": [],
   "author": "",
