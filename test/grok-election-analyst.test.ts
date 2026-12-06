@@ -25,7 +25,8 @@ function poll(overrides: Partial<Poll> = {}): Poll {
       providerSourceUrl: "https://emersoncollegepolling.com/polls/az",
       originalSourceUrl: "https://emersoncollegepolling.com/polls/az",
       license: "CC-BY-4.0",
-      rightsEvidenceUrl: "https://emersoncollegepolling.com/terms",
+      rightsEvidenceUrl: "https://private.example/permission-contract.pdf",
+      rightsEvidencePublicUrl: "https://emersoncollegepolling.com/terms",
       rightsScope: ["internal_storage", "model_input"],
       sourceGrade: "A",
       sourceType: "direct_pollster_release",
@@ -82,6 +83,8 @@ async function main() {
   assert.equal(capturedBody.store, false);
   assert.equal(capturedBody.model, "grok-4.7");
   assert.equal(capturedBody.input[0].role, "system");
+  assert.equal(JSON.stringify(capturedBody).includes("private.example/permission-contract.pdf"), false, "private permission documents must not be sent to Grok");
+  assert.equal(JSON.stringify(capturedBody).includes("https://emersoncollegepolling.com/terms"), true, "public rights evidence may be included for audit context");
   assert.match(JSON.stringify(capturedHeaders), /Bearer test-key/);
 
   await assert.rejects(
