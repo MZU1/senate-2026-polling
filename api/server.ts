@@ -236,14 +236,17 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && url.pathname === "/api/polls/details") {
       const raceId = url.searchParams.get("raceId") ?? "senate_2026";
       const geographicId = url.searchParams.get("geographicId");
-      if (geographicId === null) return sendJson(req, res, 400, { error: "geographicId query param is required (use an empty value for national races)" });
+      // Omit geographicId to retrieve every geography for this race; pass an empty
+      // value to select national-only records, or a code such as "IA" for one geography.
+      const allGeographies = geographicId === null;
       const store = new PostgresPollStore(pool);
-      const polls = await store.getPublishedPollsForRace(raceId, geographicId || null);
+      const polls = await store.getPublishedPollsForRace(raceId, geographicId || null, allGeographies);
       const { rows: pollsterRows } = await pool.query("SELECT id, name FROM pollsters");
       const nameById = new Map(pollsterRows.map((r: any) => [r.id, r.name]));
       return sendJson(req, res, 200, {
         raceId,
-        geographicId: geographicId || null,
+        geographicId: allGeographies ? null : geographicId || null,
+        geographyScope: allGeographies ? "all" : geographicId ? "specific" : "national",
         polls: polls.map(poll => ({
           ...toPublicPollRecord(poll),
           pollsterName: nameById.get(poll.pollsterId) ?? poll.pollsterId,
