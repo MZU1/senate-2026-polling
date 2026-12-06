@@ -81,7 +81,7 @@ Before staging approval, assemble one evidence bundle containing:
 6. A screenshot checklist confirming synthetic labels and secret redaction.
 7. A staging rollback/restore rehearsal record.
 
-The current HTTP integration test starts the actual API server with reviewer auth unconfigured and verifies that the reviewer queue and mutation fail closed before database initialization. It does not perform a successful signed-JWT request through the HTTP server. JWT signature and claims are covered by separate verifier tests. A full authenticated HTTP/browser acceptance test remains a staging gate.
+The current HTTP integration suite starts the actual API server in both unconfigured and configured modes. In the configured path it uses a test-signed RS256 Access token and an isolated local HTTPS JWKS server, creates a disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a synthetic pending poll, reads it through the authenticated reviewer queue, approves it through the HTTP route, and verifies the persisted status plus reviewer subject, email and reason in the audit row. It also checks missing-token rejection (401), payload validation (400) and mutation Origin rejection (403). Separate verifier tests cover invalid signature/issuer/audience/expiry and allowlist cases. This is strong automated integration evidence, but it is not a live Cloudflare Access tenant or browser-to-API staging acceptance test; that remains a staging gate.
 
 ## 5. Go/no-go criteria
 
