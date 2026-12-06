@@ -17,12 +17,13 @@
 1. [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md) — product, architecture, safeguards, CI evidence and limitations.
 2. [4–5 minute demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md) — guided product walkthrough and honest demo language.
 3. [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md) — concrete API use, evaluation set, release gates and feedback loop.
-5. [Grok model selection and evaluation](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md) — why the current baseline stays `grok-4.7`, how candidate models are compared, and why tool-enabled research is kept separate.
 4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining staging/application work.
+5. [Grok model selection and evaluation](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md) — why the current baseline stays `grok-4.7`, how candidate models are compared, and why tool-enabled research is kept separate.
 
 ## 3. Technical evidence
 
-- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.\n- [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
+- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
 - [Rights-scope integration CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865) — passed the full test suite, PostgreSQL 16 migrations 004/006/007/008, rights-evidence checks, reviewer HTTP integration, TypeScript, dependency audits and frontend build.
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
@@ -33,7 +34,8 @@
 ## 4. What is implemented
 
 - Evidence-bounded Grok Responses API integration, with `grok-4.7` as the current default and `store:false` in the request.
-- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.\n- Migration 008 stores private rights-evidence URLs, optional public evidence URLs, explicit permitted-use scopes and permission grant dates; public display and Grok model input have separate gates. Private permission documents are not exposed publicly or sent to Grok.
+- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.
+- Migration 008 stores private rights-evidence URLs, optional public evidence URLs, explicit permitted-use scopes and permission grant dates; public display and Grok model input have separate gates. Private permission documents are not exposed publicly or sent to Grok.
 - Exact citation-ID audit plus sentence-level citation coverage screening.
 - Adversarial source-metadata prompt-injection fixture confirms source text stays in the user evidence payload, is never promoted into the system prompt, and cannot activate tools.
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
@@ -43,7 +45,8 @@
 
 ## 5. What is not yet claimed
 
-- No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.\n- The current `grok-4.7` baseline is retained for reproducibility. Newer multi-agent model capability is documented, but is not enabled for evidence-bound election briefs because free-form tools would weaken the bounded-evidence design; model comparison remains an evaluation task.
+- No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.
+- The current `grok-4.7` baseline is retained for reproducibility. Newer multi-agent model capability is documented, but is not enabled for evidence-bound election briefs because free-form tools would weaken the bounded-evidence design; model comparison remains an evaluation task.
 - The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
 - Staging has not been activated and no live migrations or production secrets have been applied.
 - Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication. Existing records without documented rights evidence remain private until backfilled.
