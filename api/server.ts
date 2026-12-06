@@ -40,6 +40,7 @@ import { runIngestionPass } from "../ingestion/run-pass";
 import { POLLSTERS } from "../config/pollsters";
 import type { Poll } from "../types/poll";
 import type { IngestionStatusResponse } from "./contract";
+import { publishedPollSql } from "./publication";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -131,7 +132,7 @@ const server = http.createServer(async (req, res) => {
       const geographicId = url.searchParams.get("geographicId");
       if (!geographicId) return sendJson(req, res, 400, { error: "geographicId query param is required" });
       const store = new PostgresPollStore(pool);
-      const polls = await store.getPollsForRace(raceId, geographicId);
+      const polls = await store.getPublishedPollsForRace(raceId, geographicId);
       const { rows: pollsterRows } = await pool.query(`SELECT id, name FROM pollsters`);
       const nameById = new Map(pollsterRows.map((r: any) => [r.id, r.name]));
       const displayNames: Record<string, string> = { emerson: "Emerson College" }; // matches the map's existing short-form convention
@@ -152,7 +153,7 @@ const server = http.createServer(async (req, res) => {
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
          FROM polls p
          LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
-         WHERE p.race_id = $1 AND p.pollster_id = 'emerson'
+         WHERE p.race_id = $1 AND p.pollster_id = 'emerson' AND ${publishedPollSql("p")}
          GROUP BY p.poll_id`,
         [raceId]
       );
@@ -171,7 +172,7 @@ const server = http.createServer(async (req, res) => {
       const geographicId = url.searchParams.get("geographicId");
       if (!geographicId) return sendJson(req, res, 400, { error: "geographicId query param is required" });
       const store = new PostgresPollStore(pool);
-      const polls = await store.getPollsForRace(raceId, geographicId);
+      const polls = await store.getPublishedPollsForRace(raceId, geographicId);
       const avg = weightedPollingAverage(polls);
       return sendJson(req, res, 200, { raceId, geographicId, average: avg });
     }
