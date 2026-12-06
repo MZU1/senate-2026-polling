@@ -41,7 +41,7 @@ import { runIngestionPass } from "../ingestion/run-pass";
 import { POLLSTERS } from "../config/pollsters";
 import type { Poll } from "../types/poll";
 import type { IngestionStatusResponse } from "./contract";
-import { publishedPollSql } from "./publication";
+import { modelEligiblePollSql, publishedPollSql } from "./publication";
 import { reviewDecisionError } from "./review-policy";
 import { toPublicPollRecord } from "./public-poll";
 import { generateElectionBrief } from "../integrations/grok/election-analyst";
@@ -297,7 +297,7 @@ const server = http.createServer(async (req, res) => {
           const ids: string[] = claim.cited_poll_ids ?? [];
           const current = await client.query(
             `SELECT p.poll_id FROM polls p
-             WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2 AND ${publishedPollSql("p")}
+             WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2 AND ${modelEligiblePollSql("p")}
              FOR SHARE OF p`,
             [ids, claim.race_id]
           );
