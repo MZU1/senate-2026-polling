@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import https from "node:https";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 
 const port = 20_000 + (process.pid % 25_000);
 const baseUrl = `http://127.0.0.1:${port}`;
-const certPath = resolve("test/fixtures/reviewer-http-jwks-cert.pem");
-const keyPath = resolve("test/fixtures/reviewer-http-jwks-key.pem");
-const tlsCert = readFileSync(certPath);
-const tlsKey = readFileSync(keyPath);
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "http-test-key", alg: "RS256", use: "sig" };
 const audience = "reviewer-http-test-audience";
@@ -85,6 +82,12 @@ async function main(): Promise<void> {
     await stopServer(child);
   }
 
+  const tlsDir = mkdtempSync(join(tmpdir(), "reviewer-jwks-"));
+  const certPath = join(tlsDir, "cert.pem");
+  const keyPath = join(tlsDir, "key.pem");
+  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"], { stdio: "ignore" });
+  const tlsCert = readFileSync(certPath);
+  const tlsKey = readFileSync(keyPath);
   const jwksServer = https.createServer({ key: tlsKey, cert: tlsCert }, (req, res) => {
     if (req.url !== "/cdn-cgi/access/certs") {
       res.writeHead(404);
@@ -148,6 +151,7 @@ async function main(): Promise<void> {
   } finally {
     await stopServer(authenticatedChild);
     await new Promise<void>(resolveClose => jwksServer.close(() => resolveClose()));
+    rmSync(tlsDir, { recursive: true, force: true });
   }
 }
 
