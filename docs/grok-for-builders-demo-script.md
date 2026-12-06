@@ -11,7 +11,7 @@
 - Do not display API keys, reviewer tokens, private reviewer email addresses, raw payloads or internal secrets.
 - Confirm the current Grok model and API behavior; do not imply a live API test if no project API key has been configured.
 - Make sure every on-screen record has an explicit provenance and rights status.
-- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true. In the election UI this selects bundled, offline fictional poll fixtures, skips the polling API entirely and disables live Grok requests; it is not merely a banner. The reviewer console still requires a separate isolated staging database populated only with synthetic records. Confirm both surfaces display the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner at mobile widths.
+- For a local fixture-based demo, run `cd web && VITE_SYNTHETIC_REVIEW_MODE=true npm run dev`; for a static fixture build, run `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `web`. This selects bundled, offline fictional poll fixtures, skips the polling API entirely and disables live Grok requests; it is not merely a banner. The pure mode-policy tests are included in the root `npm test` suite. The reviewer console still requires a separate isolated staging database populated only with synthetic records. Confirm both surfaces display the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner at mobile widths.
 - Keep production and public-release controls untouched.
 
 ## 0:00–0:35 — The problem
