@@ -118,3 +118,15 @@ All three records remain non-publishable.
 All 34 Airtable records remain `Publishable = false`. A record must not become publishable solely because a statutory date can be calculated. Publication requires a current official state election authority source, the controlling statute/rule, the applicable federal-office route, the correct denominator/fee where relevant, and the 2028 cycle-specific operational instructions. Actual candidate names and ballot status require official filing/certification evidence.
 
 No merge, pull request, deployment, scheduled ingestion or public preview was performed as part of this audit.
+
+
+## Additional two-state research batch — Dec 6, 2026
+
+A separate memo now documents New Hampshire and Idaho:
+- [New Hampshire and Idaho legal research memo](senate-2028-ballot-access-nh-id-2026-12-06.md)
+
+Important corrections and clarifications:
+- New Hampshire's 2028-effective RSA 653:8 moves the state primary to June 13, 2028; RSA 655:14 moves party filing to March 3–10, 2028. The 2028-effective nomination-paper process uses a 3,000-signature statewide Senate threshold split 1,500 per congressional district, with May 12 local submission, May 26 certification and June 2 final filing calculations.
+- Idaho remains on the third Tuesday in May: May 16, 2028. Senate Bill 1366's proposed first-Monday-after-first-Monday May date did not advance beyond introduction/committee referral and is not law. The statutory party/independent filing window calculates to February 21–25, 2028; independent Senate candidates need 1,000 statewide signatures.
+
+Both records remain non-publishable pending 2028 cycle-specific instructions, fee confirmation and write-in review.
