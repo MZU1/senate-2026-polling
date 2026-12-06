@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import type { PollStore } from "../ingestion/pipeline";
 import type { Poll, RaceId, IngestionRunResult } from "../types/poll";
+import { publishedPollSql } from "../api/publication";
 
 // ============================================================================
 // The persistent replacement for ingestion/pipeline.ts's InMemoryPollStore. Implements the
@@ -35,8 +36,7 @@ export class PostgresPollStore implements PollStore {
        FROM polls p
        LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
        WHERE p.race_id = $1 AND p.geographic_id IS NOT DISTINCT FROM $2
-         AND p.review_status = 'approved'
-         AND p.source_license IN ('CC-BY-4.0','public-domain','permission')
+         AND ${publishedPollSql("p")}
        GROUP BY p.poll_id`,
       [raceId, geographicId]
     );
