@@ -12,7 +12,7 @@
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback and transaction isolation | In progress; poll transaction tests pass; Grok claim concurrency/eligibility tests added, awaiting CI |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #435 passes (tests, PostgreSQL 16, HTTP, typecheck, audits and frontend build) |
 | 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook prepared; activation requires explicit approval |
 | 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
@@ -35,8 +35,8 @@
 
 ## Next execution steps
 
-1. Confirm the new least-privilege database role and signed-JWT HTTP integration tests pass in CI.
-2. Keep the current HTTP suite focused on fail-closed unauthenticated behavior; prioritize a disposable staging acceptance walkthrough for the fully authenticated reviewer flow.
+1. Preserve phase 5 evidence: full CI run #435 passes, including PostgreSQL, least-privilege runtime role and HTTP fail-closed tests.
+2. Prepare a disposable staging acceptance walkthrough for the fully authenticated reviewer flow, without activating staging before explicit approval.
 3. Confirm runtime database credentials cannot mutate audit history or disable append-only triggers; reserve DDL and trigger ownership for a separate migration role.
 4. Confirm the full CI suite (unit, PostgreSQL, HTTP, TypeScript, dependency audit and frontend build) passes on one commit.
 5. Present the staging runbook for approval before provisioning staging services or entering secrets.
