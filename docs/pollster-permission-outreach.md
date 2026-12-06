@@ -83,3 +83,18 @@ Until the above record is complete, keep `automatedIngestionAllowed=false` and k
 ## 5. Confidentiality of permission evidence
 
 A written permission letter, email thread or signed agreement may be confidential. Store its private HTTPS evidence URL in `rights_evidence_url` behind reviewer access. Populate `rights_evidence_public_url` only when the rights holder has expressly made the terms public or authorized a public link. Never expose a private contract URL in public poll records or send it to Grok. The public interface may state that the rights basis was reviewed without publishing the confidential document.
+
+
+## 6. Verified official contact routes
+
+These are public contact routes from the organizations' own websites, checked 6 December 2026. They are starting points, not confirmation that the named inbox is the legal rights holder or that a request has been accepted. Ask for the appropriate licensing/data-rights contact if needed.
+
+| Source | Official contact route | Notes |
+|---|---|---|
+| SurveyUSA | [Contact page](https://www.surveyusa.com/contact) — info@surveyusa.com; [archive contact](https://results.surveyusa.com/contact.html) — editor@surveyusa.com / web@surveyusa.com | General contact is suitable to route a permission request. Its terms also list webadmin@surveyusa.com for website inquiries. |
+| Emerson College Polling | [Contact page](https://emersoncollegepolling.com/contact/) — emersonpolling@emerson.edu | Public contact is listed for media and general polling inquiries; request referral to the rights/licensing owner. |
+| Quinnipiac University Poll | [Poll contact page](https://poll.qu.edu/contact) — poll@qu.edu | General poll contact; press contacts are separately listed and should not be assumed to own licensing rights. |
+| Data for Progress | [Contact form](https://www.dataforprogress.org/contact); general email info@dataforprogress.org is listed in its [privacy policy](https://www.dataforprogress.org/privacy-policy) | Its contact page identifies rob@dataforprogress.org for press inquiries; use the general form/email for permission routing rather than assuming press is the licensing contact. |
+| YouGov | [Public Data License](https://yougov.com/en-us/about/terms/public-data-license) — legal@yougov.com for commercial or AI-related permissions | The licence expressly restricts automated scraping and commercial dataset/AI uses without written consent. |
+
+Do not send requests automatically. The project owner should review the final wording, intended use and sender identity before contacting any organization.
