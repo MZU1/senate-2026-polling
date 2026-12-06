@@ -156,7 +156,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, rows);
     }
 
-    // Private review queue; authenticated reviewer identity is derived from the verified Access JWT.
+    // Private review queue; currently protected by REVIEW_SECRET. Cloudflare Access integration is not yet wired.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
       if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
       if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
