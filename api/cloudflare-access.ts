@@ -21,6 +21,7 @@ interface AccessJwtPayload {
   email?: unknown;
   exp?: unknown;
   iat?: unknown;
+  nbf?: unknown;
 }
 
 export interface CloudflareAccessConfig {
@@ -92,11 +93,12 @@ export function createCloudflareAccessVerifier(
       const payload = JSON.parse(decodeSegment(parts[1]).toString("utf8")) as AccessJwtPayload;
       if (payload.iss !== issuer || !audienceMatches(payload.aud, config.audience)) return null;
       if (typeof payload.sub !== "string" || !payload.sub.trim()) return null;
-      if (typeof payload.email !== "string" || !allowed.has(payload.email.toLowerCase())) return null;
+      if (typeof payload.email !== "string" || !allowed.has(payload.email.trim().toLowerCase())) return null;
       if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) return null;
       const nowSeconds = Math.floor(now() / 1000);
       if (payload.exp <= nowSeconds || payload.exp > nowSeconds + 24 * 60 * 60) return null;
       if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat) || payload.iat > nowSeconds + 60) return null;
+      if (payload.nbf !== undefined && (typeof payload.nbf !== "number" || !Number.isFinite(payload.nbf) || payload.nbf > nowSeconds)) return null;
 
       let key = (await getKeys()).find(candidate => candidate.kid === header.kid);
       if (!key) {
@@ -108,7 +110,7 @@ export function createCloudflareAccessVerifier(
       const signed = Buffer.from(`${parts[0]}.${parts[1]}`, "ascii");
       const signature = decodeSegment(parts[2]);
       if (!verifySignature("RSA-SHA256", signed, publicKey, signature)) return null;
-      return { subject: payload.sub, email: payload.email, issuer };
+      return { subject: payload.sub, email: payload.email.trim(), issuer };
     } catch {
       return null;
     }
