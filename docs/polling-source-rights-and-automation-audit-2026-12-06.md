@@ -431,3 +431,73 @@ Official source:
 | Impact Research | Officially confirms joint WSJ polling with Fabrizio, Lee & Associates | **Manual discovery only; separate pollster/sponsor roles** |
 
 No registry flags or ingestion adapters were changed by this research.
+
+
+---
+
+# Additional pollster verification — EPIC-MRA, InsiderAdvantage, Fabrizio Ward and HPU
+
+**Research date:** 2026-12-06
+
+## EPIC-MRA
+
+Search discovery confirms an official press-room archive at https://epicmra.com/pressroom.htm. The indexed page lists 2026 surveys, including an August 2026 statewide media frequency report and an August 12 press release. Search-indexed results also identify a March 2026 statewide frequency report with field dates March 19–24, live interviewers, 80% cell-phone participation, and a sample of 600. Historical EPIC-MRA frequency reports identify commissioning media partners, illustrating why sponsor/client lineage must be captured.
+
+Direct fetch of the official press room and company page failed with `target_unreachable` during this pass. Consequently, the current page terms, full archive and release contents were not independently inspected. No explicit open-data licence or automated access permission was found.
+
+**Decision:** retain as a promising manual discovery source for Michigan polling, but no automated adapter or bulk reuse until the official site is accessible and rights are clarified. Search-engine snippets are discovery evidence only, not a basis for ingesting poll values.
+
+Official discovery URLs:
+- https://epicmra.com/pressroom.htm
+- https://epicmra.com/company.htm
+
+## InsiderAdvantage
+
+The official About page describes a public-opinion polling operation active since 2000, with polls commissioned by television affiliates and print/online publications. The official poll page exposes dated survey summaries and a separate Michigan topline archive. A sample page lists field dates, likely-voter sample size, mixed text/panel mode, weighting variables and margin of error. This gives a viable manual discovery route and confirms that commissioned media work is common.
+
+No public API/RSS feed or explicit open-data/republication licence was verified in this pass. The About and results pages do not establish that InsiderAdvantage or its media clients authorize bulk copying, storage, automated extraction or republication.
+
+**Decision:** manual discovery only; obtain written permission for automation and clarify client/sponsor rights for each commissioned poll. Preserve InsiderAdvantage as pollster and the commissioning media organisation as a separate entity.
+
+Official sources:
+- https://insideradvantage.com/about-us-2
+- https://insideradvantage.com/mi-top-line-tabs
+- https://insideradvantage.com
+
+## Fabrizio Ward
+
+The official Our Polls archive lists recent surveys, including 2026 national and key-state work conducted for the Market Institute, plus earlier commissioned national and targeted congressional-district surveys. It provides field dates, sample sizes, geographies and commissioning organisations for many releases. The About page distinguishes Tony Fabrizio and Bob Ward and describes their separate professional backgrounds; the firm is also identified as one half of the Wall Street Journal's bipartisan polling team.
+
+The archive is useful for source discovery and lineage, but no explicit open-data licence or permission for automated collection, storage or public redistribution was found. Many polls are commissioned by external organisations, so a public memo does not necessarily mean all underlying data rights belong to Fabrizio Ward.
+
+**Decision:** manual discovery only; no automated ingestion or public republication without written permission covering both pollster and client/sponsor rights.
+
+Official sources:
+- https://fabrizioward.com/our-polls
+- https://fabrizioward.com/about
+- https://fabrizioward.com/contact/
+
+## High Point University Poll — fieldwork and attribution refinement
+
+The current HPU Survey Research Center page states that the HPU Poll has reported results since March 2010 and released Poll 128 in October 2026. It says recent polls have used YouGov online panels, while earlier polls used live interviewers at HPU. It also identifies the center's public-service role and AAPOR Transparency Initiative membership.
+
+The October 2026 HPU/YouGov North Carolina poll included U.S. Senate and state Supreme Court ballot tests, but it is a **2026** poll and must not enter the 2028 dataset. The public page confirms that HPU's SRC is responsible for the poll program and that YouGov supplies the online panel for recent surveys. The precise release memo should be retained for per-poll sample frame, panel source and weighting details.
+
+No HPU open-data or redistribution licence was found. YouGov's separate explicit automated-scraping prohibition remains relevant to the panel-provider relationship, but it does not automatically settle ownership of HPU's independently published survey report. Review the HPU release rights separately.
+
+**Decision:** manual discovery only; 2026 Senate poll excluded from 2028; automated collection and republication remain disabled pending permission from the relevant rights holders.
+
+Official sources:
+- https://highpoint.edu/communication/survey-research-center
+- https://highpoint.edu/blog/2026/10/hpu-yougov-poll-north-carolina-likely-voters-weigh-in-on-u-s-senate-race-and-more/
+
+## Updated source matrix
+
+| Source | Current technical/discovery evidence | Rights decision |
+|---|---|---|
+| EPIC-MRA | Official 2026 press-room archive found via search; direct fetch unavailable | Manual only; terms and client rights unresolved |
+| InsiderAdvantage | Official About, Michigan topline archive and poll summaries | Manual only; no explicit reuse/automation licence found |
+| Fabrizio Ward | Official archive with 2026 and commissioned national/CD surveys | Manual only; pollster/client rights unresolved |
+| HPU Poll | Official SRC page, release archive and YouGov panel lineage | Manual only; 2026 poll not 2028; no open-data licence found |
+
+All entries remain blocked from scheduled ingestion. No adapter, source approval or publication permission was added.
