@@ -90,6 +90,8 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 4. **If accepted into Builders:** use early model access for version-to-version evaluations and provide concise, reproducible feedback to the Grok team.
 5. **Before public release:** independently review source permissions, 2028 election data, security controls and publication gates.
 
+The manual-only [Grok synthetic API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml) is prepared for an owner-approved smoke or seven-case evaluation run. It requires the XAI_API_KEY repository secret and an explicit billable-request confirmation; the default unchecked state sends no request.
+
 ## 8. Live API smoke test (not yet run)
 
 The repository includes `scripts/grok-api-smoke-test.ts` (`npm run grok:smoke-test`) and `scripts/grok-evaluation.ts` (`npm run grok:evaluate`). The evaluation harness reuses the production prompt builder and runs synthetic cases for conflicting polls, stale evidence, poll-versus-forecast questions, source prompt injection, citation discipline and rights isolation; the no-evidence case is skipped before any provider request. Each live evaluation request sets `store:false`, supplies no tools, records model ID and prompt hash, and prints citation audits plus a human-review requirement. The live smoke-test command is excluded from CI. The evaluation harness's network-free dry-run is part of CI; only the live `npm run grok:evaluate` mode sends xAI requests. Do not configure or use `XAI_API_KEY` until the owner explicitly approves the live request.
