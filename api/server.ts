@@ -317,7 +317,8 @@ const server = http.createServer(async (req, res) => {
           const ids: string[] = claim.cited_poll_ids ?? [];
           const current = await client.query(
             `SELECT p.poll_id FROM polls p
-             WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2 AND ${publishedPollSql("p")}`,
+             WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2 AND ${publishedPollSql("p")}
+             FOR SHARE OF p`,
             [ids, claim.race_id]
           );
           if (current.rows.length !== ids.length) {
