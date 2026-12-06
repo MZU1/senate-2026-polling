@@ -8,6 +8,8 @@ export type GrokBriefValidation =
   | { ok: true; value: GrokBriefRequest }
   | { ok: false; error: string };
 
+const VALID_GEOGRAPHIC_ID = /^(?:US|[A-Z]{2}(?:-[0-9]{1,2})?)$/i;
+
 export function validateGrokBriefRequest(body: unknown): GrokBriefValidation {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { ok: false, error: "question and raceId are required" };
@@ -17,7 +19,7 @@ export function validateGrokBriefRequest(body: unknown): GrokBriefValidation {
     return { ok: false, error: "question and raceId are required" };
   }
   const geographicId = value.geographicId == null ? null : value.geographicId;
-  if (geographicId !== null && (typeof geographicId !== "string" || !/^[A-Z0-9-]{2,8}$/i.test(geographicId))) {
+  if (geographicId !== null && (typeof geographicId !== "string" || !VALID_GEOGRAPHIC_ID.test(geographicId))) {
     return { ok: false, error: "invalid geographicId" };
   }
   if (!/^[a-z0-9_-]{3,80}$/i.test(value.raceId)) {
