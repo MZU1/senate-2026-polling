@@ -43,6 +43,7 @@ import type { Poll } from "../types/poll";
 import type { IngestionStatusResponse } from "./contract";
 import { publishedPollSql } from "./publication";
 import { reviewDecisionError } from "./review-policy";
+import { toPublicPollRecord } from "./public-poll";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -227,6 +228,27 @@ const server = http.createServer(async (req, res) => {
       } finally {
         client.release();
       }
+    }
+
+    // Public, approved-only source and methodology detail. This is separate from the
+    // compact map payload so the UI can show attribution without exposing internal ingestion
+    // identifiers, raw excerpts, parser metadata, or payload hashes.
+    if (method === "GET" && url.pathname === "/api/polls/details") {
+      const raceId = url.searchParams.get("raceId") ?? "senate_2026";
+      const geographicId = url.searchParams.get("geographicId");
+      if (geographicId === null) return sendJson(req, res, 400, { error: "geographicId query param is required (use an empty value for national races)" });
+      const store = new PostgresPollStore(pool);
+      const polls = await store.getPublishedPollsForRace(raceId, geographicId || null);
+      const { rows: pollsterRows } = await pool.query("SELECT id, name FROM pollsters");
+      const nameById = new Map(pollsterRows.map((r: any) => [r.id, r.name]));
+      return sendJson(req, res, 200, {
+        raceId,
+        geographicId: geographicId || null,
+        polls: polls.map(poll => ({
+          ...toPublicPollRecord(poll),
+          pollsterName: nameById.get(poll.pollsterId) ?? poll.pollsterId,
+        })),
+      });
     }
 
     if (method === "GET" && url.pathname === "/api/polls") {
