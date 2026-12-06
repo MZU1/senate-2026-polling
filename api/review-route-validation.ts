@@ -3,5 +3,5 @@ export function isValidPollReviewId(value: string): boolean {
 }
 
 export function isValidGrokClaimReviewId(value: string): boolean {
-  return /^\d{1,12}$/.test(value);
+  return /^[1-9]\d{0,11}$/.test(value);
 }
