@@ -69,10 +69,11 @@ The following CI runs have completed successfully on the feature branch:
 | Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
 | HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
-| Full verification pipeline including all test suites, PostgreSQL 16, HTTP fail-closed tests, TypeScript, dependency audits and frontend build | [Run #435](https://github.com/MZU1/senate-2026-polling/actions/runs/47689961739) |
+| Full verification pipeline including all test suites, PostgreSQL 16, signed-JWT HTTP integration, TypeScript, dependency audits and frontend build | [Run #457](https://github.com/MZU1/senate-2026-polling/actions/runs/47694828655) |
+| Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
-The full CI pipeline in run #435 passes, including PostgreSQL tests proving a least-privilege runtime role cannot alter audit history or disable audit triggers. HTTP integration tests verify fail-closed behavior before database initialization; signed JWT validation is covered by dedicated verifier tests.
+The full CI pipeline in run #457 passes. PostgreSQL tests prove atomic review/audit writes, rollback, concurrent-review serialization, append-only audit history and least-privilege runtime permissions. The HTTP integration test starts the real API server, verifies unconfigured fail-closed behavior, validates a test-signed RS256 Access JWT against an isolated local HTTPS JWKS endpoint, and checks payload and Origin gates. This does not claim that a live Cloudflare Access tenant or browser-based staging environment has been tested.
 
 ## 8. Data rights and factual limitations
 
@@ -98,8 +99,7 @@ Use synthetic or explicitly cleared records in screenshots and demos. Never impl
 
 ## 10. Remaining work before an external application demo
 
-- Complete and verify the current CI extensions for database least privilege and signed-JWT HTTP integration.
-- Add a controlled authenticated reviewer acceptance test against a disposable database.
+- Complete a controlled authenticated reviewer acceptance walkthrough against a disposable staging database, including two-reviewer concurrency and stale-citation revocation.
 - Review database privileges so runtime credentials cannot alter audit history or disable audit triggers.
 - Provision a separate staging environment only after explicit owner approval.
 - Verify Cloudflare Access and direct-origin restrictions in staging.
@@ -109,6 +109,6 @@ Use synthetic or explicitly cleared records in screenshots and demos. Never impl
 
 ## 11. Honest current status
 
-The Grok analysis and human-review architecture is implemented on the feature branch, and several important security/database behaviors have passing CI evidence. The application is not yet a production election service: source rights and 2028 state guidance remain incomplete in places, live xAI API behavior has not been tested with a project API key, staging has not been activated, and the newest CI extensions remain pending until confirmed.
+The Grok analysis and human-review architecture is implemented on the feature branch, and the complete CI pipeline now includes passing PostgreSQL, least-privilege, fail-closed HTTP and signed-JWT HTTP integration evidence. The application is not yet a production election service: source rights and 2028 state guidance remain incomplete in places, live xAI API behavior has not been tested with a project API key, staging has not been activated, and the newest CI extensions remain pending until confirmed.
 
 The strongest application narrative is the engineering approach: Grok-assisted synthesis with traceable evidence, explicit rights gates, independent human review and reproducible technical tests—not a claim that every 2028 election record is already complete or publishable.
