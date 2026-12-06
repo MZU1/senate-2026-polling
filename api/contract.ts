@@ -81,6 +81,7 @@ export function exampleSSEHandlerSketch() {
 export interface PublicPollDetailsResponse {
   raceId: RaceId;
   geographicId: string | null;
+  geographyScope: "all" | "national" | "specific";
   polls: Array<{
     pollId: string;
     pollsterId: string;
