@@ -91,6 +91,7 @@ The live commands require a server-side `XAI_API_KEY`. Do not configure or use t
 | [Permission outreach template](docs/pollster-permission-outreach.md) | Permission request wording and official contact routes |
 | [Polling rights acceptance checklist](docs/polling-rights-permission-acceptance-checklist.md) | Exact evidence, field-level permission scopes and source enablement gate |
 | [Source-specific permission email drafts](docs/pollster-permission-email-drafts.md) | Unsent, tailored permission requests for SurveyUSA, Emerson and YouGov |
+| [Remaining work and effort estimate](docs/grok-for-builders-remaining-work-estimate.md) | Six remaining gates, dependencies, effort ranges and approval boundaries |
 | [Automated polling ingestion](docs/automated-polling-ingestion.md) | Ingestion workflow and safety gates |
 | [Staging runbook](docs/staging-runbook-2028.md) | Staging setup, authentication and acceptance checks |
 | [Project roadmap](docs/project-roadmap-2028.md) | Phases, completed work and next steps |
