@@ -58,10 +58,12 @@ async function main() {
   const run6 = await ingestOne(brokenAdapter, { raceId: "senate_2026", geographicId: "IA" }, store, raceExists);
   check("run6: adapter failure caught and logged, not thrown", run6.failures[0]?.reason === "adapter_error");
 
-  // --- ingestAll: skips manual-only pollsters (no adapter registered), runs the rest ---
+  // --- ingestAll: source-quality approval is not enough; rights gate blocks scheduled fetches ---
   const adapters = { emerson: fakeAdapter };
-  const allResults = await ingestAll(adapters, [{ raceId: "senate_2026", geographicId: "IA" }], new InMemoryPollStore(), raceExists);
-  check("ingestAll only ran pollsters with a registered adapter", allResults.length === 1 && allResults[0].pollsterId === "emerson");
+  let automatedFetchCalled = false;
+  const guardedAdapter: PollAdapter = { pollsterId: "emerson", fetchLatestPolls: async () => { automatedFetchCalled = true; return [makeIowaPoll("2026-08-22", 47, 46)]; } };
+  const allResults = await ingestAll({ emerson: guardedAdapter }, [{ raceId: "senate_2026", geographicId: "IA" }], new InMemoryPollStore(), raceExists);
+  check("ingestAll blocks every source without explicit automated-ingestion permission", allResults.length === 0 && !automatedFetchCalled);
 
   if (!allPass) { console.error("\nSOME CHECKS FAILED"); process.exit(1); }
   console.log("\nAll checks passed.");
