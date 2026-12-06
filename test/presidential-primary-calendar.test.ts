@@ -10,8 +10,12 @@ for (const row of PRESIDENTIAL_PRIMARY_CALENDAR) {
   assert.ok(row.sourceUrl.startsWith("https://"), row.abbreviation + " must have an HTTPS official source");
   assert.equal(row.publishable, false, row.abbreviation + " must remain non-publishable pending broader calendar review");
   assert.equal(row.lastReviewed, "2026-12-06");
+  assert.ok(row.notes.length > 30, row.abbreviation + " must retain official participation or date caveats");
 }
 assert.equal(getPresidentialPrimaryDate("CA"), undefined, "unverified states must remain absent, not inferred");
+assert.ok(getPresidentialPrimaryDate("VT")?.notes.includes("December 15, 2027"), "Vermont filing deadline must remain distinct from the primary date");
+assert.ok(getPresidentialPrimaryDate("MN")?.notes.includes("January 4, 2028"), "Minnesota party-list deadline must remain distinct from candidate filing");
+assert.ok(getPresidentialPrimaryDate("FL")?.notes.includes("closed primary"), "Florida closed-primary rule must be retained");
 assert.equal(
   getPresidentialPrimaryDate("TX")?.verification,
   "official_date_published_subject_to_change",
