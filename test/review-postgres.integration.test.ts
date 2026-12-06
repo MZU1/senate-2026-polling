@@ -140,7 +140,8 @@ if (!connectionString) {
         pool.query("UPDATE poll_review_events SET reason = 'tampered audit event' WHERE poll_id = 'poll_atomic'"),
         /append-only/
       );
-      console.log("PASS - PostgreSQL audit trigger rejects mutation of historical review events");\n
+      console.log("PASS - PostgreSQL audit trigger rejects mutation of historical review events");
+
       // The application runtime role must not own audit tables, change grants, or disable
       // append-only triggers. The database owner remains a separate migration identity.
       const runtime = await scopedClient();
