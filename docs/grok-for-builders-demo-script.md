@@ -77,6 +77,7 @@
 
 ## Evidence links to show
 
+- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214)
 - [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
 - [Prompt-injection and rights-scope CI #669](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015)
@@ -94,7 +95,7 @@
 ## Demo safety checklist (complete immediately before recording)
 
 - [ ] Build the election UI with `VITE_SYNTHETIC_REVIEW_MODE=true` and confirm the warning is visible at desktop and mobile widths.
-- [ ] Do not treat the reviewer console's synthetic banner as data isolation. Unless a separate synthetic-only local reviewer database is configured and verified, use CI evidence for reviewer workflow claims and do not show reviewer records in the browser recording.
+- [x] Verify the reviewer route's offline guard: refresh/decisions disabled, no reviewer records loaded and no reviewer API requests. Do not claim that this creates a synthetic database or replaces server-side authorization in a live environment.
 - [ ] Confirm every fixture uses fictional names and reserved `.example` source URLs.
 - [ ] Confirm the election UI synthetic build makes no polling API request and disables live Grok requests.
 - [ ] Confirm the recording contains no reviewer-console data unless a separate disposable synthetic-only local database has been independently verified.
