@@ -34,9 +34,9 @@ export default function ReviewerConsole() {
   const [notice, setNotice] = useState("");
   const [lastLoaded, setLastLoaded] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (preserveNotice = false) => {
     if (!API_BASE) { setError("Review API is not configured. Set VITE_REVIEW_API_BASE at build time."); return; }
-    setLoading(true); setError(""); setNotice("");
+    setLoading(true); setError(""); if (!preserveNotice) setNotice("");
     try {
       const [pollResponse, claimResponse] = await Promise.all([
         fetch(API_BASE + "/api/admin/review-queue?limit=100", { credentials: "include", cache: "no-store" }),
@@ -77,7 +77,7 @@ export default function ReviewerConsole() {
   async function decide(item: QueueItem, status: "approved" | "rejected") {
     const id = kind === "polls" ? getPollId(item) : getClaimId(item);
     const reason = (reasons[id] ?? "").trim();
-    if (!id || reason.length < 8) { setError("Geef per beslissing een controleerbare toelichting van minimaal 8 tekens."); return; }
+    if (!id || reason.length < 12 || reason.length > 1000) { setError("Geef per beslissing een controleerbare toelichting van 12 tot 1000 tekens."); return; }
     setBusyId(id); setError(""); setNotice("");
     try {
       const path = kind === "polls" ? "/api/admin/polls/" + encodeURIComponent(id) + "/review" : "/api/admin/grok-claim-reviews/" + encodeURIComponent(id) + "/review";
@@ -95,7 +95,7 @@ export default function ReviewerConsole() {
       }
       setReasons(current => { const next = { ...current }; delete next[id]; return next; });
       setNotice((status === "approved" ? "Approved" : "Rejected") + " · " + id + " · recorded for " + safeText(payload.reviewedBy, reviewer || "reviewer"));
-      await refresh();
+      await refresh(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to save review decision."); }
     finally { setBusyId(""); }
   }
@@ -184,7 +184,7 @@ export default function ReviewerConsole() {
                   return <div key={entry.pollId??i} style={{padding:10,border:"1px solid "+palette.line,borderRadius:8}}>
                     <div style={{fontSize:11,fontWeight:650}}>{safeText(entry.pollsterName,"Unknown pollster")} · {safeText(entry.pollId)}</div>
                     <div className="rc-muted" style={{fontSize:10,marginTop:4}}>Field dates: {safeText([entry.fieldStart,entry.fieldEnd].filter(Boolean).join(" – "))} · n={safeText(entry.sampleSize)} · {safeText(entry.population)}</div>
-                    {href && <a href={href} target="_blank" rel="noreferrer" style={{fontSize:10,display:"inline-block",marginTop:6}}>Open cited poll source ↗</a>}
+                    {href && <a href={href} target="_blank" rel="noopener noreferrer" style={{fontSize:10,display:"inline-block",marginTop:6}}>Open cited poll source ↗</a>}
                   </div>;
                 })}
               </div>}
@@ -197,9 +197,9 @@ export default function ReviewerConsole() {
 
             <div style={{borderTop:"1px solid "+palette.line,marginTop:15,paddingTop:13}}>
               <label htmlFor={"reason-"+kind+"-"+id} style={{display:"block",fontSize:10,fontWeight:650,marginBottom:7}}>Reviewer rationale <span className="rc-muted" style={{fontWeight:400}}>· required, at least 12 characters</span></label>
-              <textarea id={"reason-"+kind+"-"+id} className="rc-reason" value={reason} onChange={event=>setReasons(current=>({...current,[id]:event.target.value}))} maxLength={2000} placeholder={kind==="polls"?"Explain source authenticity, licence, methodology and any limitations…":"Explain whether the claim is directly supported by the cited evidence…"} disabled={busyId===id}/>
+              <textarea id={"reason-"+kind+"-"+id} className="rc-reason" value={reason} onChange={event=>setReasons(current=>({...current,[id]:event.target.value}))} maxLength={1000} placeholder={kind==="polls"?"Explain source authenticity, licence, methodology and any limitations…":"Explain whether the claim is directly supported by the cited evidence…"} disabled={busyId===id}/>
               <div className="rc-actions" style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:10}}>
-                <button className="rc-button reject" disabled={busyId===id||reason.trim().length<8} onClick={()=>void decide(item,"rejected")}>{busyId===id?"Saving…":"Reject"}</button>
+                <button className="rc-button reject" disabled={busyId===id||reason.trim().length<12} onClick={()=>void decide(item,"rejected")}>{busyId===id?"Saving…":"Reject"}</button>
                 <button className="rc-button approve" disabled={busyId===id||reason.trim().length<8} onClick={()=>void decide(item,"approved")}>{busyId===id?"Saving…":"Approve"}</button>
               </div>
             </div>
