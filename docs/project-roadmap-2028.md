@@ -1,6 +1,6 @@
 # U.S. Election Center 2028 — project roadmap
 
-**Last updated:** 2026-12-06 (CI #484 verified)  
+**Last updated:** 2026-12-06 (rights CI #e917 and prompt-injection CI #669 verified)  
 **Working branch:** `improve/polling-map-quality`  
 **Release boundary:** no merge to `main`, pull request, deployment, live migration, public preview or production Access configuration without explicit user approval.
 
@@ -12,9 +12,9 @@
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007/008, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build; latest follow-up CI #484 also passes after the Grok smoke-test TypeScript module fix |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007/008, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build; rights-scope migration CI #e917 and adversarial prompt-injection CI #669 also pass |
 | 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; reviewer-console synthetic-data banner added; authenticated staging rehearsal and activation still require explicit approval |
-| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script and feedback plan prepared; final model evaluation and staging proof remain open |
+| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script, model-selection note, permission outreach template and explicit readiness gate prepared. Not ready to submit: live Grok proof, staging walkthrough, rights-cleared real poll example, model evaluation and screenshots remain open |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
 ## Current work completed in phases 4–5
@@ -25,6 +25,8 @@
 - Shared transaction lifecycle helper used by poll and Grok claim decision routes.
 - Expected policy rejections explicitly roll back; unexpected query/audit failures roll back; client release occurs in all paths.
 - Grok claim approval locks eligible cited poll rows with `FOR SHARE` while rechecking same-race eligibility and explicit `model_input` rights scope.
+- Adversarial source-metadata prompt-injection tests verify malicious source text remains in the user evidence payload, never enters the system prompt and cannot enable tools; CI #669 passes.
+- Private permission evidence URLs are shown only inside the protected reviewer console; only an optional public evidence URL can be exposed publicly or included in Grok context.
 - Migration 008 persists a private HTTPS rights-evidence URL, an optional public evidence URL, explicit use scopes and a permission-grant timestamp. Public display requires `public_display`; Grok evidence requires `model_input`; both require `internal_storage`. Legacy rows with no rights evidence remain private. [Full CI run #e917 passes](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865).
 - Transaction lifecycle tests cover commit, expected rollback, audit-event insertion failure and rollback failure/client release.
 - PostgreSQL 16 integration tests pass in CI for migration execution, poll decision/audit atomicity, rollback after audit constraint failure, concurrent reviewer row locking, stale decision rejection, and append-only audit triggers.
@@ -36,15 +38,16 @@
 - Synthetic staging acceptance matrix defines fictional poll/claim cases for provenance, licence, same-race eligibility, revocation, reviewer concurrency and audit integrity. No synthetic rows have been inserted into a live/shared database.
 - Reviewer console supports a persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner when VITE_SYNTHETIC_REVIEW_MODE=true; fixture/demo builds must keep this flag enabled.
 - Grok for Builders usage/feedback plan defines a controlled evaluation set and measurable gates for citation-ID integrity, semantic support, abstention, race isolation, rights isolation and freshness. Live API and model-version experiments remain planned until a project key is configured.
+- The submission readiness gate explicitly says NOT READY TO SUBMIT until a synthetic live Grok call, controlled staging demo, rights-cleared real poll evidence, model-evaluation results and visual demo evidence are available.
 
 ## Next execution steps
 
-1. Preserve phase 5 evidence: full CI run #464 passes, including PostgreSQL, least-privilege runtime role, DB-backed signed-JWT HTTP integration, TypeScript, dependency audits and frontend build; follow-up CI #484 also passes the latest smoke-test module fix.
-2. Complete the live staging acceptance walkthrough for the authenticated reviewer flow, including browser login, two-reviewer concurrency and stale-citation revocation.
-3. Verify the actual Cloudflare Access tenant, audience, allowlist, MFA and direct-origin restrictions in staging; the local JWKS test is not a substitute for this live configuration check.
-4. Present the staging runbook and acceptance matrix for approval before provisioning staging services or entering secrets.
-5. Finish the application/demo evidence package, including CI links, architecture, provenance/rights controls and known limitations.
-6. Keep application submission separate from production deployment; do not wait for production phase 8 to prepare the application.
+1. Preserve the passing code evidence: CI #e917 verifies PostgreSQL 16 migrations 004/006/007/008 and rights gates; CI #669 verifies the adversarial prompt-injection and private-rights-document isolation tests. Later changes are documentation-only at this review.
+2. Obtain written permission or complete a documented rights review for at least one real polling source that explicitly covers internal storage and Grok model input; add public display only where separately permitted. The permission outreach template and official contact routes are ready; no messages have been sent.
+3. After explicit owner approval, configure an xAI key and run the synthetic Grok API smoke test, then execute the controlled model-evaluation cases.
+4. After explicit owner approval, provision staging and complete Cloudflare Access browser login, direct-origin bypass, two-reviewer concurrency and stale-citation revocation checks.
+5. Capture screenshots/recording from the accepted staging build and perform the final signed-in application form review.
+6. Recommend submission only when the internal readiness gate passes; keep application submission separate from squash merge and production deployment.
 
 ## Non-negotiable publication and safety gates
 
@@ -54,4 +57,5 @@
 - Public access, RSS, PDFs, REST endpoints or a third-party compilation do not imply republication rights.
 - Candidate filing and ballot-access records remain non-publishable until official, current state guidance is verified.
 - Database migrations 006/007/008 have not been applied to a live database.
+- Scheduled poll ingestion is intentionally disabled: the GitHub Actions workflow is manual-only and every pollster's automated-ingestion permission gate remains false.
 - No Cloudflare Access application or production secret has been configured by this work.
