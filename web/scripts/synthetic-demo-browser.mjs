@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
@@ -9,8 +10,9 @@ const videoDir = new URL("../artifacts/video/", import.meta.url);
 await mkdir(artifactsDir, { recursive: true });
 await mkdir(videoDir, { recursive: true });
 
-const server = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
-  cwd: new URL("..", import.meta.url),
+const webDirectory = fileURLToPath(new URL("..", import.meta.url));
+const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+  cwd: webDirectory,
   env: { ...process.env, VITE_SYNTHETIC_REVIEW_MODE: "true" },
   stdio: ["ignore", "pipe", "pipe"],
 });
