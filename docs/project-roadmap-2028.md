@@ -17,6 +17,10 @@
 | 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script, model-selection note, permission outreach template and explicit readiness gate prepared. Not ready to submit: live Grok proof, staging walkthrough, rights-cleared real poll example, model evaluation and screenshots remain open |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
+## Remaining work estimate
+
+See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the critical path and approval boundaries. The estimate is 2–4 focused engineering/review days once access and approvals are available, plus an unknown external wait for written source rights.
+
 ## Current work completed in phases 4–5
 
 - Reviewer authentication verifies Cloudflare Access identity server-side and fails closed.
