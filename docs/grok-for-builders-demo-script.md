@@ -70,8 +70,9 @@
 
 ## Evidence links to show
 
-- [Full CI run #435](https://github.com/MZU1/senate-2026-polling/actions/runs/47689961739)
+- [Full CI run #435](https://github.com/MZU1/senate-2026-polling/actions/runs/47694828655)
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572)
+- [Authenticated reviewer HTTP integration — full CI run #457](https://github.com/MZU1/senate-2026-polling/actions/runs/47694828655)
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md)
 - [Synthetic staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
