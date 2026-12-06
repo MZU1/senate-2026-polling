@@ -1,6 +1,6 @@
 # Grok Election Analyst — integration design and safety contract
 
-Status: backend service, POST API route, Election Center panel and evidence list are implemented. Fixture-based provider tests pass in CI. Live xAI verification remains pending an owner-authorized API key and a controlled live test.  
+Status: backend service, POST API route, Election Center panel, evidence list, request-policy tests and route-handler integration tests are implemented. Live xAI verification remains pending an owner-authorized API key and a controlled live test.  
 Provider: xAI Responses API.  
 Default model: `grok-4.7` (overridable with `XAI_MODEL`).  
 Credential: server-side `XAI_API_KEY` only.
@@ -31,9 +31,9 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 - The model is prohibited from inventing missing poll data, candidate names, dates, sample sizes, margins of error or vote shares.
 - The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
 - Model output remains AI-generated analysis; source polls remain the factual record.
-- The process-local rate limiter now expires stale client keys and caps its key map at 10,000 entries to avoid unbounded memory growth. It remains best-effort and is not distributed-safe; proxy deployments may also see a shared socket IP unless trusted proxy handling is explicitly configured. Add an edge/API-gateway rate limit and monitoring before public exposure. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
-- Citation audit: the backend extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request. It returns valid and invalid IDs separately; any unmatched poll reference is flagged as unverified. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
-- The UI is disabled until the configured polling API returns approved public records. A successful CI run is not proof of a live xAI request or live 2028 poll availability.
+- The process-local rate limiter expires stale client keys and caps its key map at 10,000 entries. It remains best-effort and is not distributed-safe; proxy deployments may also see a shared socket IP unless trusted proxy handling is explicitly configured. Add an edge/API-gateway rate limit and monitoring before public exposure. The route is not user-authenticated; review this exposure before public deployment.
+- Citation audit extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
+- The UI is disabled until the configured polling API returns approved public records. CI success is not proof of a live xAI request or live 2028 poll availability.
 
 ## Environment
 
@@ -49,11 +49,13 @@ No real key is committed or required for fixture tests.
 Run:
 
 ```bash
+npm run test:grok-request
+npm run test:grok-route
 npm run test:grok-analyst
 npm run typecheck
 ```
 
-The Grok service tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. Separate tests cover request validation, allowed-origin policy and the bounded in-memory limiter. These are fixture/policy tests; they do not exercise the complete HTTP route or call xAI.
+The tests cover request validation, CORS allowlisting, route-handler status mapping, rate-limit short-circuiting, approved-poll lookup scope, no-evidence responses, and an HTTP response over a local fixture server. Provider tests mock xAI and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. These tests do not call xAI or exercise a production database/proxy deployment.
 
 ## Official provider references
 
@@ -63,8 +65,7 @@ The Grok service tests mock the provider response and verify the Responses API r
 
 ## Next steps
 
-1. Pure request-validation and CORS policy helpers now have fixture tests (`api/grok-request.ts`, `test/grok-request.test.ts`). Full HTTP route integration tests for per-IP limiting, database no-evidence responses and actual CORS response headers remain outstanding.
-2. Make verified poll citations clickable and add a semantic-support review step; ID matching alone does not verify that a source supports a claim.
-3. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
-4. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
-5. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
+1. Add clickable source citations and a substantive support-review step; ID matching alone does not verify that a source supports a claim.
+2. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
+3. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
+4. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
