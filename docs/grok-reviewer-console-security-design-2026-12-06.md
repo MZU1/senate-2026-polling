@@ -81,6 +81,7 @@ The suite includes:
 - Reviewer auth adapter tests for missing/invalid assertions, valid verified identity, allowed same-origin JSON mutations, rejected origins/content types and fail-closed configuration.
 - Review route ID validation tests.
 - Grok claim extraction and decision-policy tests.
+- Shared review transaction lifecycle tests cover commit, expected rollback, audit-event write failure and guaranteed client release; these use a deterministic fake client and are not a substitute for PostgreSQL integration tests.
 - Exact-origin CORS and Grok request/route tests.
 
 CI now runs both root and web `npm audit --audit-level=high`, the full `npm test` suite, API/ingestion type-check and web production build. The current branch CI has passed these checks.
@@ -89,7 +90,7 @@ CI now runs both root and web `npm audit --audit-level=high`, the full `npm test
 
 - Cloudflare Access policies, reviewer hostname protection and direct-origin bypass prevention are not configured or verified.
 - Database migrations 006 and 007 are not applied to a live database.
-- Full HTTP/database integration tests against an isolated staging database remain outstanding.
+- Full HTTP/database integration tests against an isolated PostgreSQL staging database remain outstanding. The new transaction helper is tested with a deterministic fake client; it does not yet verify PostgreSQL locking, isolation or schema behavior.
 - The process-local rate limiter is not sufficient for multiple API instances.
 - The reviewer console has not been exposed to real reviewers or deployed.
 
