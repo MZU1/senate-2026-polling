@@ -58,6 +58,9 @@ async function main() {
 
   assert.equal(result.model, "grok-4.7");
   assert.equal(result.pollCount, 1);
+  assert.equal(result.evidence[0].pollsterName, "Emerson College Polling");
+  assert.equal(result.evidence[0].sourceUrl, "https://emersoncollegepolling.com/polls/az");
+  assert.equal("pollsterId" in result.evidence[0], false);
   assert.match(result.answer, /narrow Democratic lead/);
   assert.equal(capturedBody.store, false);
   assert.equal(capturedBody.model, "grok-4.7");
@@ -78,6 +81,24 @@ async function main() {
     () => generateElectionBrief(
       { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
         provenance: { ...poll().provenance!, license: "CC-BY-SA-4.0" },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({ pollsterId: "unknown-pollster" })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
+        provenance: { ...poll().provenance!, originalSourceUrl: "https://unrelated.example/polls/az" },
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
