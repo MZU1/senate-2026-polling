@@ -9,7 +9,7 @@ This is an internal quality gate, not a claim about unpublished xAI acceptance c
 
 ## Hard gates before recommending submission
 
-The owner-gated [manual synthetic Grok API workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml) is prepared. It defaults to a no-op unless the explicit billable-request confirmation is checked; the owner must add the XAI_API_KEY repository secret before it can make a request.
+The owner-gated local runner `scripts/run-grok-proof.sh` is prepared. It prompts for the xAI key without echoing it and requires typing `YES` to approve one smoke request or the seven-case synthetic evaluation; without key/approval it sends no request.
 
 | Gate | Required evidence | Current status |
 |---|---|---|
