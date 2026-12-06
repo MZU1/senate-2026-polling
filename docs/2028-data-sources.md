@@ -29,7 +29,11 @@ The FEC election-dates page currently links prior-cycle primary-date material; d
 - TIGER/Line Shapefiles: https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html
 - Congressional district geography: https://www.census.gov/programs-surveys/decennial-census/about/rdo/congressional-districts.html
 
-The Census Bureau's 2026 TIGER/Line release describes legal boundaries as of January 1, 2026 and includes congressional-district geography for the 120th Congress. That is not automatically a definitive boundary set for the 2028 election, which elects the 121st Congress. Re-check the latest Census release and state legal boundary changes before publishing House district maps. Preserve the TIGER vintage and source URL with each boundary dataset.
+The Census Bureau released the 2026 TIGER/Line files on October 14, 2026. They describe legal boundaries and names as of January 1, 2026 and identify congressional districts as CD120 (the 120th Congress, January 2027–January 2029). The Census Bureau's congressional-district page says it collects state-submitted boundaries for each new Congress; the current geographic product documentation is explicitly for the 120th Congress and the 2026 election cycle. It does not establish a final 121st Congress boundary release for this application.
+
+**Implementation decision (6 December 2026): do not ship 2026/CD120 district geometry as the definitive 2028 House map.** Keep the House map in setup state until the Census Bureau publishes/identifies the appropriate 121st Congress district products and state plans are checked for intervening legal changes. If an interim preview is ever shown, it must be visibly labelled 120th Congress / 2026 vintage and must not be used to assign 2028 poll geography. Preserve the exact TIGER vintage, file URL, retrieval date and checksum with every boundary dataset.
+
+The Census Bureau also notes that TIGER/Line files provide geography and entity codes, not polling data or demographic estimates. The 2026 release had corrected congressional geography products in Missouri on November 10, 2026; any 2026 vintage used for historical work must be the corrected download.
 
 TIGER/Line files provide geographic boundaries and entity codes; they do not provide polling data or demographic estimates.
 
@@ -53,6 +57,16 @@ Polling records must come from the pollster's or commissioning organization's or
 - geography and office (president, Senate or House district).
 
 Do not scrape or bypass paywalls, login walls, robots restrictions or other access controls. If a poll is only available in a restricted source, keep it out of automated ingestion and record the limitation.
+
+
+### Polling methodology and AI transparency (AAPOR)
+
+- AAPOR Code of Professional Ethics and Practices: https://aapor.org/standards-and-ethics/ (site identifies the current Code as revised June 2026).
+- AAPOR Transparency Initiative disclosure elements: https://aapor.org/standards-and-ethics/transparency-initiative/
+
+The revised June 2026 Code distinguishes human research participants from AI-generated/synthetic responses; generated or modelled responses are not human participants and must be identified as AI-created. The Code's disclosure section calls for the sampling method/frame (including opt-in/non-probability and AI-generated samples), human response counts, limitations, and disclosure of AI tasks and human oversight when AI is used for data collection or processing. The app should capture and display these details whenever the original pollster publishes them; missing information must be shown as unavailable, not inferred.
+
+The AAPOR Transparency Initiative is a separate voluntary recognition programme for organizations that commit to method disclosure. AAPOR explicitly says the initiative does not judge the quality or rigor of disclosed methods. Do not treat TI membership as a poll-quality rating or as a substitute for assessing sampling, weighting, fieldwork and other methodological evidence.
 
 ## What must remain unpopulated until verified
 
