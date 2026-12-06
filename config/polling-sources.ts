@@ -19,7 +19,7 @@ export interface PollingSource {
   url: string;
   dataScope: string;
   status: PollingSourceStatus;
-  productionAdapterApproved: false;
+  productionAdapterApproved: boolean;
   licence: string;
   requiredChecks: string[];
   notes: string;
