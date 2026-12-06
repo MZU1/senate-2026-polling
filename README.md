@@ -74,6 +74,7 @@ For an existing database created before the provenance update, apply the additiv
 
 ```bash
 psql "$DATABASE_URL" -f db/migrations/002_poll_provenance.sql
+psql "$DATABASE_URL" -f db/migrations/003_methodology_disclosures.sql
 ```
 
 The migration preserves existing records and marks their source rights as `unknown` and review state as `legacy_unreviewed`; it does not retroactively grant reuse permission.
@@ -128,6 +129,7 @@ Only sources with a registered adapter are fetched. Records are checked against 
 - Retain source links, pollster identity, field dates, sample size, population, margin of error and attribution when supplied.
 - Keep provider identity separate from the original pollster, with row-level licence, source grade, retrieval timestamp, parser version, payload hash and correction lineage where available.
 - Aggregator rows require an approved licence, Grade A/B provenance, a primary-source URL and explicit human approval. CC BY-SA rows are quarantined until a separately licensed storage/publication layer exists.
+- Retain AAPOR-aligned methodology disclosures where the original release provides them: sample method/frame, human response count, AI use/tasks/oversight, weighting, data-quality procedures and limitations. Unknown fields remain unknown; synthetic responses are never represented as human poll participants.
 - Missing source data stays null; it is never silently inferred.
 - Pollster registry entries do not imply that automated collection is implemented.
 - Keep polls, model projections, forecasts and certified election results as distinct data types.
