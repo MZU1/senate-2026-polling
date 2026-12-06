@@ -220,7 +220,7 @@ function ReadinessGate({item}:{item:ElectionReadinessItem}) {
   const status = READINESS_STATUS[item.status] ?? READINESS_STATUS.cycle_data_pending;
   return <details style={{borderBottom:"1px solid "+C.line,padding:"9px 0"}}>
     <summary style={{cursor:"pointer",listStyle:"none",display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
-      <span style={{fontSize:11,fontWeight:650,color:C.ink,lineHeight:1.4}}>{item.area.replaceAll("_"," ")}</span>
+      <span style={{fontSize:11,fontWeight:650,color:C.ink,lineHeight:1.4}}>{item.area.replace(/_/g," ")}</span>
       <span style={{fontSize:9,color:status.color,background:status.background,borderRadius:20,padding:"5px 7px",whiteSpace:"nowrap"}}>{status.label}</span>
     </summary>
     <p className="ec-muted" style={{fontSize:10,lineHeight:1.55,margin:"8px 0"}}>{item.note}</p>
