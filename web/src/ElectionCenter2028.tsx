@@ -4,6 +4,7 @@ import { ELECTION_2028_READINESS, type ElectionReadinessItem } from "../../confi
 import { SENATE_2028_EXPECTED_REGULAR_CONTESTS } from "../../config/senate-2028-regular-contests";
 import { PRESIDENTIAL_PRIMARY_CALENDAR } from "../../config/presidential-primary-calendar";
 import { DEMOCRATIC_EARLY_WINDOW_2028 } from "../../config/democratic-early-window-2028";
+import { DEMOCRATIC_STATE_IMPLEMENTATION_2028 } from "../../config/democratic-state-implementation-2028";
 import { REPUBLICAN_EARLY_WINDOW_2028, REPUBLICAN_RULE_16_2028_FRAMEWORK } from "../../config/republican-early-window-2028";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
@@ -129,6 +130,18 @@ export default function ElectionCenter2028() {
             <div className="ec-muted" style={{fontSize:10,lineHeight:1.5,marginTop:7}}>{contest.notes}</div>
             <a className="ec-source" href={contest.sourceUrl} target="_blank" rel="noreferrer" style={{display:"inline-block",fontSize:10,marginTop:9}}>Official DNC approval ↗</a>
           </article>)}
+        </div>
+        <div style={{borderTop:"1px solid "+C.line,marginTop:15,paddingTop:14}}>
+          <div className="ec-eyebrow">State-law implementation · six early states</div>
+          <div className="ec-muted" style={{fontSize:10,lineHeight:1.5,marginTop:5}}>The DNC date and the state-administered primary are not necessarily the same event. These checks show the current legal position, not final state-party certification.</div>
+          <div style={{display:"grid",gap:7,marginTop:10}}>
+            {DEMOCRATIC_STATE_IMPLEMENTATION_2028.map(state=><div key={state.abbreviation} style={{display:"grid",gridTemplateColumns:"minmax(110px,.7fr) minmax(0,2fr) auto",gap:10,alignItems:"center",padding:"9px 10px",border:"1px solid "+C.line,borderRadius:9,background:C.panel}}>
+              <div><div style={{fontSize:11,fontWeight:650}}>{state.state}</div><div className="ec-muted" style={{fontSize:9,marginTop:3}}>DNC {new Date(state.dncApprovedDate+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})}</div></div>
+              <div className="ec-muted" style={{fontSize:10,lineHeight:1.45}}>{state.currentStateLawSummary}</div>
+              <span style={{fontSize:8,color:state.status==="state_law_date_matches_party_date"?C.green:C.gold,whiteSpace:"nowrap",border:"1px solid "+(state.status==="state_law_date_matches_party_date"?"rgba(121,185,155,.25)":"rgba(227,180,91,.25)"),borderRadius:20,padding:"5px 7px"}}>{state.status==="state_law_date_matches_party_date"?"DATE MATCH":state.status==="state_law_may_force_earlier_date"?"DATE CONFLICT":state.status==="state_law_date_differs_party_process_required"?"METHOD REQUIRED":state.status==="party_may_choose_primary_or_alternative_method"?"PARTY CHOICE":"PARTY PROCESS"}</span>
+            </div>)}
+          </div>
+          <div className="ec-muted" style={{fontSize:9,lineHeight:1.5,marginTop:9}}>All six implementation records are non-publishable pending final DNC-approved state plans and election-office notices.</div>
         </div>
         <div className="ec-muted" style={{fontSize:10,lineHeight:1.55,marginTop:12}}>State election-office calendars and party implementation are checked separately. No DNC party date is automatically treated as a state-administered primary.</div>
       </section>}
