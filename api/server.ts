@@ -46,6 +46,7 @@ import { reviewDecisionError } from "./review-policy";
 import { toPublicPollRecord } from "./public-poll";
 import { generateElectionBrief } from "../integrations/grok/election-analyst";
 import { createInMemoryRateLimiter } from "./rate-limit";
+import { corsHeadersForOrigin, validateGrokBriefRequest } from "./grok-request";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -108,11 +109,7 @@ function pollToMapRow(poll: Poll, pollsterDisplayName: string): MapPollRow | nul
 // No Origin header (server-to-server calls, curl, the GitHub Actions cron) isn't a browser
 // request, so it isn't subject to CORS at all — this only matters for browser fetches. ----
 function corsHeaders(req: http.IncomingMessage): Record<string, string> {
-  const origin = req.headers.origin;
-  if (origin && ALLOWED_ORIGINS.includes(origin)) {
-    return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Vary": "Origin" };
-  }
-  return {};
+  return corsHeadersForOrigin(req.headers.origin, ALLOWED_ORIGINS);
 }
 
 function sendJson(req: http.IncomingMessage, res: http.ServerResponse, status: number, body: unknown) {
@@ -247,17 +244,9 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
       }
 
-      if (!body || typeof body.question !== "string" || typeof body.raceId !== "string") {
-        return sendJson(req, res, 400, { error: "question and raceId are required" });
-      }
-      const geographicId = body.geographicId == null ? null : body.geographicId;
-      if (geographicId !== null && (typeof geographicId !== "string" || !/^[A-Z0-9-]{2,8}$/i.test(geographicId))) {
-        return sendJson(req, res, 400, { error: "invalid geographicId" });
-      }
-      if (!/^[a-z0-9_-]{3,80}$/i.test(body.raceId)) return sendJson(req, res, 400, { error: "invalid_race_id" });
-      if (body.question.trim().length < 8 || body.question.length > 600) {
-        return sendJson(req, res, 400, { error: "question_must_be_8_to_600_characters" });
-      }
+      const validation = validateGrokBriefRequest(body);
+      if (!validation.ok) return sendJson(req, res, 400, { error: validation.error });
+      const { question, raceId, geographicId } = validation.value;
 
       const retryAfterMs = checkGrokRateLimit(req.socket.remoteAddress ?? "unknown");
       if (retryAfterMs !== null) {
@@ -266,8 +255,8 @@ const server = http.createServer(async (req, res) => {
 
       try {
         const store = new PostgresPollStore(pool);
-        const polls = await store.getPublishedPollsForRace(body.raceId, geographicId, geographicId === null);
-        const result = await generateElectionBrief({ question: body.question, raceId: body.raceId, polls });
+        const polls = await store.getPublishedPollsForRace(raceId, geographicId, geographicId === null);
+        const result = await generateElectionBrief({ question, raceId, polls });
         return sendJson(req, res, 200, result);
       } catch (err) {
         const code = err instanceof Error ? err.message : "";
