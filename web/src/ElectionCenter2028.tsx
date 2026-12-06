@@ -49,7 +49,7 @@ export default function ElectionCenter2028() {
   const [analystQuestion,setAnalystQuestion] = useState("");
   const [analystStatus,setAnalystStatus] = useState<"idle"|"loading"|"error"|"ready">("idle");
   const [analystError,setAnalystError] = useState("");
-  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number;citationAudit?:{validPollIds:string[];invalidPollIds:string[];hasUnverifiedCitations:boolean}}|null>(null);
+  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number;citationAudit?:{validPollIds:string[];invalidPollIds:string[];hasUnverifiedCitations:boolean};claimCitationAudit?:{checkedSentences:number;citedSentences:number;uncitedSentences:string[];coveragePercent:number;hasUncitedClaims:boolean}}|null>(null);
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
@@ -145,6 +145,11 @@ export default function ElectionCenter2028() {
           <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{renderAnalystAnswer(analystResult.answer, analystResult.evidence)}</div>
           {analystResult.citationAudit?.hasUnverifiedCitations&&<div role="alert" style={{marginTop:10,padding:10,border:"1px solid rgba(227,130,110,.35)",borderRadius:8,color:"#E9A394",fontSize:10,lineHeight:1.5}}>Citation check: Grok referenced poll ID(s) not present in the supplied evidence: {analystResult.citationAudit.invalidPollIds.join(", ")}. Treat those references as unverified.</div>}
           {analystResult.citationAudit&&!analystResult.citationAudit.hasUnverifiedCitations&&<div style={{marginTop:10,color:C.green,fontSize:10}}>Citation check passed · {analystResult.citationAudit.validPollIds.length} verified poll ID reference(s) matched the supplied evidence.</div>}
+          {analystResult.claimCitationAudit?.hasUncitedClaims&&<div role="alert" style={{marginTop:10,padding:10,border:"1px solid rgba(227,180,91,.4)",borderRadius:8,color:C.gold,fontSize:10,lineHeight:1.55}}>
+            Claim citation coverage: {analystResult.claimCitationAudit.coveragePercent}% ({analystResult.claimCitationAudit.citedSentences}/{analystResult.claimCitationAudit.checkedSentences} checked sentences). Some sentences lack a matching poll citation. Review before relying on these claims.
+            <ul style={{margin:"7px 0 0",paddingLeft:17}}>{analystResult.claimCitationAudit.uncitedSentences.slice(0,2).map((sentence,index)=><li key={index}>{sentence}</li>)}</ul>
+          </div>}
+          {analystResult.claimCitationAudit&&!analystResult.claimCitationAudit.hasUncitedClaims&&<div style={{marginTop:8,color:C.green,fontSize:10}}>Claim citation coverage: 100% of checked sentences include a supplied poll reference. This checks citation presence, not whether the source proves the claim.</div>}
           <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
             <div className="ec-eyebrow" style={{marginBottom:7}}>Evidence supplied to Grok</div>
             {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterName} · {item.pollId} ↗</a>)}
