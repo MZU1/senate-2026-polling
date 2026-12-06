@@ -71,7 +71,7 @@ The following CI runs have completed successfully on the feature branch:
 | Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
 | HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
-| Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |
+| Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |\n| Follow-up CI after the opt-in Grok smoke-test TypeScript module fix | [Run #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) |
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
