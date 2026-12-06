@@ -1,6 +1,6 @@
 # U.S. Election Center 2028 — project roadmap
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-06 (CI #484 verified)  
 **Working branch:** `improve/polling-map-quality`  
 **Release boundary:** no merge to `main`, pull request, deployment, live migration, public preview or production Access configuration without explicit user approval.
 
@@ -12,9 +12,9 @@
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build; latest follow-up CI #484 also passes after the Grok smoke-test TypeScript module fix |
 | 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; reviewer-console synthetic-data banner added; authenticated staging rehearsal and activation still require explicit approval |
-| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
+| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script and feedback plan prepared; final model evaluation and staging proof remain open |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
 ## Current work completed in phases 4–5
@@ -38,7 +38,7 @@
 
 ## Next execution steps
 
-1. Preserve phase 5 evidence: full CI run #464 passes, including PostgreSQL, least-privilege runtime role, DB-backed signed-JWT HTTP integration, TypeScript, dependency audits and frontend build.
+1. Preserve phase 5 evidence: full CI run #464 passes, including PostgreSQL, least-privilege runtime role, DB-backed signed-JWT HTTP integration, TypeScript, dependency audits and frontend build; follow-up CI #484 also passes the latest smoke-test module fix.
 2. Complete the live staging acceptance walkthrough for the authenticated reviewer flow, including browser login, two-reviewer concurrency and stale-citation revocation.
 3. Verify the actual Cloudflare Access tenant, audience, allowlist, MFA and direct-origin restrictions in staging; the local JWKS test is not a substitute for this live configuration check.
 4. Present the staging runbook and acceptance matrix for approval before provisioning staging services or entering secrets.
