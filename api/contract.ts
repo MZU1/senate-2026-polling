@@ -74,3 +74,51 @@ export function exampleSSEHandlerSketch() {
     });
   `.trim();
 }
+
+
+/** GET /api/polls/details?raceId=...&geographicId=... (empty geography for national races).
+ * Only approved, licence-cleared records are returned; internal provider/parser metadata is omitted. */
+export interface PublicPollDetailsResponse {
+  raceId: RaceId;
+  geographicId: string | null;
+  polls: Array<{
+    pollId: string;
+    pollsterId: string;
+    pollsterName: string;
+    sponsor: string | null;
+    recordSourceUrl: string;
+    originalSourceUrl: string;
+    race: Poll["race"];
+    fieldStart: string | null;
+    fieldEnd: string | null;
+    publishedAt: string | null;
+    sampleSize: number | null;
+    population: Poll["population"];
+    marginOfError: number | null;
+    candidates: Poll["candidates"];
+    methodologyNote: string | null;
+    methodologyDisclosure: NonNullable<ReturnType<typeof publicPollDisclosureShape>>;
+    provenance: {
+      license: NonNullable<Poll["provenance"]>["license"];
+      sourceGrade: NonNullable<Poll["provenance"]>["sourceGrade"];
+      sourceType: NonNullable<Poll["provenance"]>["sourceType"];
+      retrievedAt: string;
+      reviewStatus: NonNullable<Poll["provenance"]>["reviewStatus"];
+      supersedesPollId: string | null;
+    };
+  }>;
+}
+// Structural helper keeps this contract independent of internal provider fields.
+function publicPollDisclosureShape() {
+  return {
+    sampleMethod: null as string | null,
+    sampleFrame: null as string | null,
+    humanResponseCount: null as number | null,
+    aiUsed: null as boolean | null,
+    aiTasks: null as string[] | null,
+    aiOversight: null as string | null,
+    weightingNote: null as string | null,
+    dataQualityNote: null as string | null,
+    limitationsNote: null as string | null,
+  };
+}
