@@ -66,8 +66,8 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - Migration/owner credentials are separate from runtime credentials.
 
 ### E. Demo and evidence integrity
-- Every screen containing fixture data shows a persistent SYNTHETIC TEST DATA — NOT REAL POLLING label. The reviewer console supports this via VITE_SYNTHETIC_REVIEW_MODE=true; leave it enabled for every fixture-based staging/demo build.
-- Demo script distinguishes a live xAI response from a recorded/mock fixture.
+- Every screen containing fixture data shows a persistent SYNTHETIC TEST DATA — NOT REAL POLLING label. In the election UI, VITE_SYNTHETIC_REVIEW_MODE=true loads bundled fictional poll records without calling the polling API and disables live Grok requests. The reviewer console separately uses the same visible label but must be backed only by the isolated staging database seeded with synthetic records; the frontend flag is not a database isolation control.
+- Demo script distinguishes a live xAI response from a recorded/mock fixture. The current offline election UI synthetic mode makes no xAI request at all.
 - No screenshot contains credentials, cookies, JWTs, database URLs, private reviewer email addresses or internal payloads.
 - CI links are presented as automated test evidence, not proof of a live provider call, live data feed or deployed staging environment.
 - The staging Cloudflare Access policy denies unauthenticated calls to the Grok analysis endpoint; a valid session reaches the application only through the protected origin.
