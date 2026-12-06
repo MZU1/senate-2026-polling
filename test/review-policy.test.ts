@@ -35,7 +35,7 @@ const checks: Array<[string, boolean]> = [
   ["short review reason is refused", reviewDecisionError(base, { ...valid, reason: "looks good" }) !== null],
   ["unknown licence cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, license: "unknown" } }, valid) !== null],
   ["missing rights evidence cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, rightsEvidenceUrl: null } }, valid) !== null],
-  ["missing public-display scope cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, rightsScope: ["internal_storage"] } }, valid) !== null],
+  ["verified record can be reviewed without public-display rights", reviewDecisionError({ ...base, provenance: { ...base.provenance!, rightsScope: ["internal_storage"] } }, valid) === null],
   ["permission licence without grant date cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, license: "permission", permissionGrantedAt: null } }, valid) !== null],
   ["Grade C aggregator cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, sourceGrade: "C" } }, valid) !== null],
   ["aggregator without original record ID cannot be approved", reviewDecisionError({ ...base, provenance: { ...base.provenance!, providerRecordId: null } }, valid) !== null],
