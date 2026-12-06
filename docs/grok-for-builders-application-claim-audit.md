@@ -48,7 +48,7 @@
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
 - [ ] Controlled model evaluation is run and human-scored.
 - [ ] Local browser rehearsal confirms offline synthetic UI and desktop/mobile warning.
-- [ ] Reviewer offline guard is verified in browser acceptance; actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
+- [x] Reviewer offline guard is verified in headless browser acceptance [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415); actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
 - [ ] Screenshots and short demo recording are captured from the actual local build.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
