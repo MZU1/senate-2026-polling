@@ -52,7 +52,8 @@ Official compatibility references checked 2026-12-06: [Responses API](https://do
 ## 6. Implemented safeguards
 
 - Only evidence records passing the current approval and licence gate are eligible for public poll serialization.
-- The Grok evidence selector limits the number of records and checks pollster approval, HTTPS original-source domain, rights-evidence URL and explicit `internal_storage` + `model_input` scope.\n- Migration 008 persists private rights-evidence URLs, optional public evidence URLs, permitted-use scopes and permission grant dates. Public poll output separately requires `public_display`; model input separately requires `model_input`. A generic `permission` label alone is insufficient. Private permission documents are neither exposed through public poll records nor sent to Grok.
+- The Grok evidence selector limits the number of records and checks pollster approval, HTTPS original-source domain, rights-evidence URL and explicit `internal_storage` + `model_input` scope.
+- Migration 008 persists private rights-evidence URLs, optional public evidence URLs, permitted-use scopes and permission grant dates. Public poll output separately requires `public_display`; model input separately requires `model_input`. A generic `permission` label alone is insufficient. Private permission documents are neither exposed through public poll records nor sent to Grok.
 - Unknown, restricted or unresolved rights statuses are excluded from the analysis evidence set. Legacy records without rights evidence remain ineligible until reviewed and backfilled.
 - Grok claim approval requires citations in the supplied evidence set and rechecks current same-race poll eligibility in PostgreSQL.
 - Poll decisions and audit events are written in a single transaction.
@@ -71,7 +72,8 @@ The following CI runs have completed successfully on the feature branch:
 | Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
 | HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
-| Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |\n| Follow-up CI after the opt-in Grok smoke-test TypeScript module fix | [Run #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) |
+| Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |
+| Follow-up CI after the opt-in Grok smoke-test TypeScript module fix | [Run #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) |
 | Full CI after scoped rights migration 008, private/public rights evidence separation and model-input/public-display gate tests | [Run #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865) |
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
