@@ -36,9 +36,9 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - Invalid signature, issuer, audience, expiry or non-allowlisted identity: denied.
 - Valid staging Access identity: allowed only after the staging Access application and reviewer allowlist are configured.
 - Mutation from an unapproved Origin or with non-JSON content: denied.
-- Direct API-origin access to reviewer routes still requires the same server-side identity validation.
-- `POST /api/analysis/election-brief` without a valid staging Access session must be denied at the Cloudflare edge before reaching the application or triggering a billable xAI request. The application route currently relies on the staging edge policy; its CORS allowlist is not authentication.
-- Direct origin bypass must be blocked at the network/hosting layer. This is especially important for the Grok analysis route because it does not independently validate an Access JWT.
+- Direct API-origin access to reviewer routes and Grok analysis must pass server-side Cloudflare Access JWT validation.
+- `POST /api/analysis/election-brief` without a valid Access assertion is rejected by the application before body parsing, database access or a billable xAI request; the Cloudflare edge must independently deny unauthenticated sessions too.
+- Direct origin bypass must be blocked at the network/hosting layer as defence in depth. CORS is not authentication.
 
 ### B. Poll review and publication
 - SYN-POLL-001 appears only in the private pending queue.
@@ -84,7 +84,7 @@ Before staging approval, assemble one evidence bundle containing:
 6. A screenshot checklist confirming synthetic labels and secret redaction.
 7. A staging rollback/restore rehearsal record.
 
-The current HTTP integration suite starts the actual API server in both unconfigured and configured modes. In the configured path it uses a test-signed RS256 Access token and an isolated local HTTPS JWKS server, creates a disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a synthetic pending poll, reads it through the authenticated reviewer queue, approves it through the HTTP route, and verifies the persisted status plus reviewer subject, email and reason in the audit row. It also checks missing-token rejection (401), payload validation (400) and mutation Origin rejection (403). Separate verifier tests cover invalid signature/issuer/audience/expiry and allowlist cases. This is strong automated integration evidence, but it is not a live Cloudflare Access tenant or browser-to-API staging acceptance test; that remains a staging gate.
+The current HTTP integration suite starts the actual API server in unconfigured and configured modes. For Grok analysis it verifies unconfigured auth fails closed (503), missing Access assertion is rejected (401), a valid signed assertion from an unapproved Origin is rejected (403), and a valid signed assertion reaches the safe missing-xAI-key response (503). The route authenticates before body parsing, PostgreSQL access or xAI. The reviewer integration uses a test-signed RS256 Access token and isolated local HTTPS JWKS server, creates a disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a synthetic pending poll, reads it through the authenticated reviewer queue, approves it through the HTTP route, and verifies persisted status plus reviewer subject, email and reason in the audit row. Separate verifier tests cover signature/issuer/audience/expiry and allowlist cases. This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
 
 ## 5. Go/no-go criteria
 
