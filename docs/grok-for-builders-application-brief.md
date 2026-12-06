@@ -49,10 +49,10 @@ flowchart TD
   E --> F{Separate eligibility gates}
   F -->|public_display| G[Public poll API]
   F -->|model_input| H[Grok evidence selector]
-  H --> I[xAI Responses API\nstore=false · no tools]
+  H --> I[xAI Responses API<br/>store=false · no tools]
   I --> J[Citation ID + sentence coverage audit]
   J --> K[(Private Grok claim-review ledger)]
-  K --> L[Protected reviewer console\nCloudflare Access JWT]
+  K --> L[Protected reviewer console<br/>Cloudflare Access JWT]
   L --> M[Human approval / rejection]
   M --> N[Approved internal claim state]
   N
