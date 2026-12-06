@@ -53,6 +53,7 @@ export interface PollsterConfig {
 export type SourceLicense = "CC-BY-4.0" | "CC-BY-SA-4.0" | "public-domain" | "permission" | "unknown" | "restricted";
 export type SourceGrade = "A" | "B" | "C" | "unknown";
 export type SourceType = "direct_pollster_release" | "aggregator_record" | "wikipedia_derived" | "manual_entry";
+export type RightsScope = "automated_retrieval" | "internal_storage" | "public_display" | "model_input" | "commercial_use" | "crosstab_use" | "questionnaire_use";
 export type ReviewStatus = "pending" | "approved" | "rejected" | "legacy_unreviewed";
 
 /** Immutable lineage for a poll record. Provider = where we retrieved the row;
@@ -69,6 +70,12 @@ export interface PollProvenance {
   rawPayloadSha256?: string | null;
   parserVersion?: string | null;
   reviewStatus: ReviewStatus;
+  /** HTTPS link to the exact licence terms or written permission record supporting this use. */
+  rightsEvidenceUrl?: string | null;
+  /** Explicit permitted uses; empty/unknown scopes fail closed for publication and model input. */
+  rightsScope?: RightsScope[];
+  /** Required when license is permission; ISO date/time the written permission was granted. */
+  permissionGrantedAt?: string | null;
   supersedesPollId?: string | null;
 }
 
