@@ -84,7 +84,7 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 
 1. **Now — engineering evidence:** keep the API integration, evidence selection, review ledger and reproducible CI suite green.
 2. **Before live API demo:** configure an xAI API key only after explicit approval; run the synthetic evaluation set and record the exact model/version.
-3. **During controlled staging:** test the full browser-to-API reviewer flow using synthetic or explicitly cleared records.
+3. **During local demo rehearsal:** verify the offline synthetic UI in a real browser, and present reviewer/database behavior through the passing PostgreSQL and signed-JWT HTTP integration evidence unless a local synthetic reviewer workflow is separately available.
 4. **If accepted into Builders:** use early model access for version-to-version evaluations and provide concise, reproducible feedback to the Grok team.
 5. **Before public release:** independently review source permissions, 2028 election data, security controls and publication gates.
 
@@ -99,4 +99,4 @@ The repository includes `scripts/grok-api-smoke-test.ts` (`npm run grok:smoke-te
 - The claim extractor is heuristic and can miss factual claims.
 - Citation-ID validation proves reference membership, not semantic support.
 - Source rights and 2028 state election guidance remain incomplete in places.
-- A local signed-JWT integration test is not a substitute for live Cloudflare Access staging validation.
+- A local signed-JWT integration test is not a substitute for live Cloudflare Access staging validation; however, live staging validation is intentionally not required for the local-first Builders application demonstration.
