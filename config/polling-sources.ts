@@ -29,8 +29,8 @@ export const POLLING_SOURCES_2028: PollingSource[] = [
   {
     id: "fec",
     name: "Federal Election Commission",
-    url: "https://www.fec.gov/data/",
-    dataScope: "Federal candidate and committee campaign-finance filings",
+    url: "https://api.open.fec.gov/developers/",
+    dataScope: "Federal candidate registration and committee campaign-finance filings, including the 2028 Senate cycle",
     status: "official_reference",
     productionAdapterApproved: false,
     licence: "Government public records; verify terms and restrictions for each endpoint and field.",
@@ -38,8 +38,10 @@ export const POLLING_SOURCES_2028: PollingSource[] = [
       "Distinguish registered federal candidates/committees from state-certified ballot access",
       "Confirm cycle filters and filing freshness",
       "Do not infer candidate ballot status from FEC registration alone",
+      "Keep FEC candidate records separate from polling records and state ballot certification",
+      "Keep FEC_API_KEY server-side; respect API rate limits and stop on HTTP 429",
     ],
-    notes: "Useful for federal campaign-finance provenance, not a complete candidate or ballot roster and not a polling feed.",
+    notes: "Official OpenFEC candidate-search client is fixture-tested in integrations/fec/candidates.ts. It is not a polling feed or a complete list of people considering a campaign; FEC registration does not establish state ballot qualification. Production sync remains disabled pending server-side key and operational review.",
   },
   {
     id: "eac-state-directory",
