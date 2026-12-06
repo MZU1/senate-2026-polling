@@ -108,3 +108,25 @@ CREATE TABLE ingestion_runs (
   rejected            INTEGER NOT NULL
 );
 CREATE INDEX idx_runs_race ON ingestion_runs (race_id, geographic_id, run_at DESC);
+
+-- Human review decisions are append-only for an auditable publication history.
+CREATE TABLE poll_review_events (
+  id              BIGSERIAL PRIMARY KEY,
+  poll_id         TEXT NOT NULL REFERENCES polls(poll_id),
+  previous_status TEXT NOT NULL,
+  new_status      TEXT NOT NULL CHECK (new_status IN ('approved','rejected')),
+  reviewer_id     TEXT NOT NULL,
+  reason          TEXT NOT NULL CHECK (length(trim(reason)) BETWEEN 12 AND 1000),
+  reviewed_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_poll_review_events_poll ON poll_review_events (poll_id, reviewed_at DESC);
+
+CREATE OR REPLACE FUNCTION prevent_poll_review_event_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'poll_review_events is append-only';
+END;
+$$;
+CREATE TRIGGER poll_review_events_immutable
+  BEFORE UPDATE OR DELETE ON poll_review_events
+  FOR EACH ROW EXECUTE FUNCTION prevent_poll_review_event_mutation();
