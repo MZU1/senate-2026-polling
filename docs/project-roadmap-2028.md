@@ -1,6 +1,6 @@
 # U.S. Election Center 2028 — project roadmap
 
-**Last updated:** 2026-12-06 (rights CI #e917 and prompt-injection CI #669 verified)  
+**Last updated:** 2026-12-06 (synthetic demo isolation and current branch-head CI verified)  
 **Working branch:** `improve/polling-map-quality`  
 **Release boundary:** no merge to `main`, pull request, deployment, live migration, public preview or production Access configuration without explicit user approval.
 
@@ -12,8 +12,8 @@
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007/008, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build; rights-scope migration CI #e917 and adversarial prompt-injection CI #669 also pass |
-| 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; reviewer-console synthetic-data banner added; authenticated staging rehearsal and activation still require explicit approval |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007/008, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; [full code/test CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) passes synthetic fixture integrity, Worker/origin-gate tests, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, typecheck, dependency audits and frontend build; [current branch-head CI #47707626579](https://github.com/MZU1/senate-2026-polling/actions/runs/47707626579) also passes after documentation updates |
+| 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; election UI synthetic mode uses offline fictional fixtures and disables API/Grok calls; reviewer console still requires a separate disposable synthetic-only staging database; authenticated staging rehearsal and activation still require explicit approval |
 | 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; evidence index, application brief, demo script, model-selection note, permission outreach template and explicit readiness gate prepared. Not ready to submit: live Grok proof, staging walkthrough, rights-cleared real poll example, model evaluation and screenshots remain open |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
