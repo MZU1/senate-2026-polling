@@ -23,6 +23,11 @@ function sourceFor(item: QueueItem): string | null {
   if (typeof value !== "string") return null;
   try { const url = new URL(value); return url.protocol === "https:" ? url.href : null; } catch { return null; }
 }
+function rightsEvidenceFor(item: QueueItem): string | null {
+  const value = item.provenance?.rightsEvidenceUrl ?? item.rightsEvidenceUrl ?? item.rights_evidence_url;
+  if (typeof value !== "string") return null;
+  try { const url = new URL(value); return url.protocol === "https:" ? url.href : null; } catch { return null; }
+}
 
 export default function ReviewerConsole() {
   const [kind, setKind] = useState<QueueKind>("polls");
@@ -157,6 +162,7 @@ export default function ReviewerConsole() {
         {items.map((item,index)=>{
           const id=kind==="polls"?getPollId(item):getClaimId(item);
           const source=sourceFor(item);
+          const rightsEvidence=rightsEvidenceFor(item);
           const reason=reasons[id]??"";
           const claimText=safeText(item.claimText??item.claim_text,"Claim text unavailable");
           const evidence=item.evidenceSnapshot??item.evidence_snapshot;
@@ -173,8 +179,11 @@ export default function ReviewerConsole() {
                 ["Race",item.raceId??item.race_id],["Geography",item.geographicId??item.geographic_id??item.race?.geographicId],
                 ["Field dates",[item.fieldStart??item.field_start,item.fieldEnd??item.field_end].filter(Boolean).join(" – ")],
                 ["Sample",item.sampleSize??item.sample_size],["Population",item.population],["Licence",item.provenance?.license??item.license],
+                ["Permitted uses",item.provenance?.rightsScope??item.rights_scope],
+                ["Permission granted",item.provenance?.permissionGrantedAt??item.permission_granted_at],
                 ["Source grade",item.provenance?.sourceGrade??item.source_grade],["Sponsor",item.sponsor]
               ].map(([label,value])=><div key={String(label)} style={{background:palette.panel2,borderRadius:8,padding:10}}><div className="rc-muted" style={{fontSize:9}}>{label}</div><div style={{fontSize:11,fontWeight:650,marginTop:5}}>{safeText(value)}</div></div>)}
+              {rightsEvidence ? <a href={rightsEvidence} target="_blank" rel="noreferrer" style={{fontSize:11,display:"inline-block",marginTop:10}}>Open licence / written-permission evidence ↗</a> : <div role="alert" style={{fontSize:10,color:palette.red,marginTop:10}}>No HTTPS rights-evidence URL recorded. Do not approve this record.</div>}
             </div> : <div style={{display:"grid",gap:9,marginTop:13}}>
               <div style={{background:palette.panel2,borderRadius:9,padding:11}}><div className="rc-muted" style={{fontSize:9}}>RACE · ANALYSIS</div><div style={{fontSize:11,marginTop:5}}>{safeText(item.raceId??item.race_id)} · {safeText(item.analysisId??item.analysis_id)}</div></div>
               <div><div className="rc-muted" style={{fontSize:9}}>CITED POLL IDS</div><div className="rc-pre">{safeText(cited,"None")}</div></div>
