@@ -304,7 +304,6 @@ const server = http.createServer(async (req, res) => {
           return sendJson(req, res, 404, { error: "claim review not found" });
         }
         const claim = selected.rows[0];
-        const decision = { status: body.status as "approved" | "rejected", reason: body.reason };
         const policyError = grokClaimReviewDecisionError({
           status: claim.status,
           citedPollIds: claim.cited_poll_ids ?? [],
