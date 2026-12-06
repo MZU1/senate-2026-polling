@@ -58,9 +58,9 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 ## Current implementation status
 
 - Feature branch: `improve/polling-map-quality`.
-- Latest full code/test CI passes for synthetic fixture integrity, synthetic-mode API/Grok isolation tests, Worker/origin-gate tests, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits and frontend build ([run #47710161027](https://github.com/MZU1/senate-2026-polling/actions/runs/47710161027)); the earlier full code/test baseline is [run #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
+- Latest full CI passes the complete test suite, deterministic synthetic Grok evaluation dry-run, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits, frontend build and headless Chromium desktop/mobile browser acceptance ([run #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415)). The workflow artifact contains screenshots, a browser video and the network-free Grok evaluation report, retained for 90 days.
 - The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
-- The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed.
+- The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed. The offline synthetic browser demo has passed automated desktop/mobile acceptance; a narrated walkthrough remains to be recorded.
 - Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
 - The browser demo and model evaluation use fictional synthetic fixtures only. No real poll content is included or sent to Grok; source-specific reuse permissions remain unresolved for several pollsters and would be required before adding real poll evidence.
 - No production release or application submission has occurred.
