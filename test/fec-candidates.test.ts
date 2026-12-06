@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { FecApiError, fetchFecSenateCandidates } from "../integrations/fec/candidates";
 
+async function main() {
 const fixture = {
   pagination: { pages: 1, per_page: 100, count: 4 },
   results: [
@@ -54,3 +55,6 @@ console.log("PASS - FEC client requests only 2028 U.S. Senate candidates in the 
 console.log("PASS - malformed, cross-state and non-Senate rows are excluded");
 console.log("PASS - candidate records remain separate from state ballot qualification and non-publishable");
 console.log("PASS - missing API key, invalid responses and HTTP 429 fail closed");
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
