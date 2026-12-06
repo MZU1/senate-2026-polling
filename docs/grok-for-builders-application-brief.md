@@ -3,7 +3,7 @@
 **Project:** U.S. Election Center 2028  
 **Repository:** `MZU1/senate-2026-polling`  
 **Working branch:** `improve/polling-map-quality`  
-**Status:** internal preparation draft; not submitted. Product claims below distinguish implemented code, automated evidence, and work still pending.
+**Status:** internal preparation draft; not submitted. Product claims below distinguish implemented code, automated evidence, and work still pending. See the [application evidence index](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-index.md) for the complete application packet.
 
 ## 1. One-sentence description
 
