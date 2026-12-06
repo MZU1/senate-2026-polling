@@ -11,6 +11,20 @@ const req = (headers: Record<string, string>) => Object.assign(server, { headers
 
 async function main() {
   assert.equal(auth.configured, true);
+  const validAuth = createConfiguredReviewerAuthenticator({
+    teamDomain: "team.cloudflareaccess.com", audience: "aud", allowedEmails: ["reviewer@example.com"],
+    allowedOrigins: ["https://review.example.com"], schemaReady: true,
+  }, { verifyAccessToken: async token => token === "valid-access-token"
+    ? { subject: "reviewer-subject-1", email: "reviewer@example.com", issuer: "https://team.cloudflareaccess.com" }
+    : null });
+  assert.deepEqual(await validAuth.authenticate(req({ "cf-access-jwt-assertion": "valid-access-token" }), false), {
+    subject: "reviewer-subject-1", email: "reviewer@example.com", issuer: "https://team.cloudflareaccess.com",
+  }, "verified identity passes the auth adapter");
+  assert.deepEqual(await validAuth.authenticate(req({
+    "cf-access-jwt-assertion": "valid-access-token", origin: "https://review.example.com", "content-type": "application/json; charset=utf-8",
+  }), true), {
+    subject: "reviewer-subject-1", email: "reviewer@example.com", issuer: "https://team.cloudflareaccess.com",
+  }, "allowlisted same-origin JSON mutation passes the auth adapter");
   assert.equal(await auth.authenticate(req({}), false), null, "missing Access assertion rejected");
   assert.equal(await auth.authenticate(req({ "cf-access-jwt-assertion": "bad.jwt.token" }), false), null, "invalid assertion rejected");
   assert.equal(await auth.authenticate(req({ "cf-access-jwt-assertion": "bad.jwt.token", origin: "https://evil.example", "content-type": "application/json" }), true), null, "unexpected origin rejected");
