@@ -39,7 +39,7 @@ function evidence(
     fieldEnd: fieldStart,
     publishedAt: fieldStart,
     sampleSize: 800,
-    population: "likely_voters",
+    population: "LV",
     marginOfError: 3.5,
     candidates: [
       { name: "Fictional Democratic Candidate", party: "D", share: demShare },
@@ -47,7 +47,7 @@ function evidence(
     ],
     methodologyNote: methodologyNote ?? "SYNTHETIC TEST DATA ONLY. No real respondents or poll were involved.",
     methodologyDisclosure: {
-      sampleMethod: "live_telephone",
+      sampleMethod: "probability",
       sampleFrame: "Synthetic fixture only",
       weightingNote: "Synthetic fixture only",
       limitationsNote: "Not real polling data; do not publish or cite as a real poll.",
