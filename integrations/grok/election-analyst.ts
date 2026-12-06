@@ -40,19 +40,19 @@ export function auditPollCitations(answer: string, evidencePollIds: string[]) {
 
 export function auditClaimCitationCoverage(answer: string, evidencePollIds: string[]) {
   const evidence = new Set(evidencePollIds);
-  const lines = answer.split(/\\r?\\n/);
+  const lines = answer.split(/\r?\n/);
   const uncitedSentences: string[] = [];
   let checkedSentences = 0;
   let citedSentences = 0;
   for (const rawLine of lines) {
     const line = rawLine.trim();
-    if (!line || /^#{1,6}\\s/.test(line) || /^sources:?\\s*$/i.test(line) || /^[-*]\\s*https?:\\/\\//i.test(line)) continue;
-    const sentences = line.split(/(?<=[.!?])\\s+(?=[A-Z0-9“"'])/);
+    if (!line || /^#{1,6}\s/.test(line) || /^sources:?\s*$/i.test(line) || /^[-*]\s*https?:\/\//i.test(line)) continue;
+    const sentences = line.split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/);
     for (const sentence of sentences) {
-      const normalized = sentence.replace(/^[-*]\\s+/, "").trim();
+      const normalized = sentence.replace(/^[-*]\s+/, "").trim();
       if (normalized.length < 36 || !/[A-Za-z]{3}/.test(normalized)) continue;
       checkedSentences++;
-      const ids = [...normalized.matchAll(/\\[(poll_[A-Fa-f0-9]{8})\\]/g)].map(match => match[1]);
+      const ids = [...normalized.matchAll(/\[(poll_[A-Fa-f0-9]{8})\]/g)].map(match => match[1]);
       if (ids.some(id => evidence.has(id))) citedSentences++;
       else uncitedSentences.push(normalized.slice(0, 240));
     }
