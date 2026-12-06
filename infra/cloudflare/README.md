@@ -29,20 +29,46 @@ The Worker removes any client-supplied `x-origin-verify` before setting its own 
 The origin secret is never returned to the browser. Do not put it in Vite variables,
 Git, screenshots, logs or issue comments.
 
-## Shared edge rate limiting
+## Edge rate limit — current baseline
 
-Configure a Cloudflare WAF rate-limiting rule on the zone for:
-- Expression: `http.request.method eq "POST" and http.request.uri.path eq "/api/analysis/election-brief"`
-- Characteristics: source IP (`ip.src`)
+The prepared Cloudflare WAF rule is scoped to the dedicated API hostname and:
+- `POST /api/analysis/election-brief` only
+- Characteristics: `ip.src` + `cf.colo.id`
 - Threshold: 3 requests per 600 seconds
 - Action: block for 600 seconds
-- Scope: only the Grok analysis endpoint; do not rate-limit public read-only map traffic.
+- Logging enabled
 
-This edge rule applies before the Worker/origin and therefore covers all API instances
-behind the hostname. Keep the existing process-local application limiter as defence in
-depth. Edge limits are IP-based and can affect multiple reviewers behind shared NAT;
-monitor 429s and tune only after observing staging traffic. Do not trust arbitrary
-`X-Forwarded-For` supplied by clients.
+This is an edge control shared by requests reaching the protected hostname, independent
+of how many API instances sit behind it. It is **not a globally atomic quota**: Cloudflare
+maintains counters per data centre, and `cf.colo.id` is mandatory for API-created
+rate-limit rules. Requests from one client routed through different PoPs can therefore
+consume separate counters. The edge rule is useful abuse protection, but must not be
+described as a strict global spending cap.
+
+The exact 600-second period requires a Cloudflare plan that supports a 10-minute
+counting period (currently Business or Enterprise; Pro supports periods only up to
+one minute and Free only 10 seconds). Confirm the zone's actual entitlement and rule
+availability before planning/applying Terraform. Also inspect the zone's existing
+`http_ratelimit` entry-point ruleset: Cloudflare allows one zone entry-point ruleset
+per phase. Import/manage that existing ruleset before applying this resource; never
+apply blindly.
+
+Keep the process-local application limiter as defence in depth. It is not shared
+between API instances and is not a reliable global quota. IP-based limits can affect
+multiple reviewers behind shared NAT; monitor 429s and tune only after observing
+staging traffic. Do not trust arbitrary `X-Forwarded-For` supplied by clients.
+
+### If a strict global budget becomes necessary
+
+Before public or billable use, decide whether the product needs a hard global request
+or spend budget across all regions. If yes, add a dedicated Cloudflare Durable Object
+(or a shared Redis-backed gateway) as the authoritative counter, keyed by a carefully
+defined client/account identity, with atomic increments, expiry windows, fail-closed
+behavior for billable requests, and explicit handling for trusted reviewers behind
+shared NAT. Keep the WAF rule as an early edge filter, not the source of truth. Add
+concurrency, failover, clock/window-boundary, abuse and cost tests before enabling it.
+Do not add this complexity to staging until the intended identity, quota semantics,
+and acceptable failure mode are specified.
 
 ## Security boundary
 
