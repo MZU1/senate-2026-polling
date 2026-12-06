@@ -47,8 +47,10 @@ export class PostgresPollStore implements PollStore {
                              raw_excerpt, ingestion_method, ingested_at, provider_id, provider_record_id,
                              provider_source_url, original_source_url, source_license, source_grade,
                              source_type, retrieved_at, raw_payload_sha256, parser_version,
-                             review_status, supersedes_poll_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30)
+                             review_status, supersedes_poll_id, sample_method, sample_frame,
+                             human_response_count, ai_used, ai_tasks, ai_oversight, weighting_note,
+                             data_quality_note, limitations_note)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39)
          ON CONFLICT (poll_id) DO NOTHING`,
         [
           poll.pollId, poll.pollsterId, poll.sponsor ?? null, poll.sourceUrl,
@@ -60,6 +62,15 @@ export class PostgresPollStore implements PollStore {
           provenance.originalSourceUrl, provenance.license, provenance.sourceGrade, provenance.sourceType,
           provenance.retrievedAt, provenance.rawPayloadSha256 ?? null, provenance.parserVersion ?? null,
           provenance.reviewStatus, provenance.supersedesPollId ?? null,
+          poll.methodologyDisclosure?.sampleMethod ?? null,
+          poll.methodologyDisclosure?.sampleFrame ?? null,
+          poll.methodologyDisclosure?.humanResponseCount ?? null,
+          poll.methodologyDisclosure?.aiUsed ?? null,
+          poll.methodologyDisclosure?.aiTasks ?? null,
+          poll.methodologyDisclosure?.aiOversight ?? null,
+          poll.methodologyDisclosure?.weightingNote ?? null,
+          poll.methodologyDisclosure?.dataQualityNote ?? null,
+          poll.methodologyDisclosure?.limitationsNote ?? null,
         ]
       );
       for (const c of poll.candidates) {
@@ -119,6 +130,17 @@ export function rowToPoll(row: any): Poll {
     rawExcerpt: row.raw_excerpt ?? undefined,
     ingestedAt: new Date(row.ingested_at).toISOString(),
     ingestionMethod: row.ingestion_method,
+    methodologyDisclosure: {
+      sampleMethod: row.sample_method ?? "unknown",
+      sampleFrame: row.sample_frame ?? null,
+      humanResponseCount: row.human_response_count ?? null,
+      aiUsed: row.ai_used ?? null,
+      aiTasks: row.ai_tasks ?? null,
+      aiOversight: row.ai_oversight ?? null,
+      weightingNote: row.weighting_note ?? null,
+      dataQualityNote: row.data_quality_note ?? null,
+      limitationsNote: row.limitations_note ?? null,
+    },
     provenance: {
       providerId: row.provider_id ?? "legacy_unknown",
       providerRecordId: row.provider_record_id ?? null,
