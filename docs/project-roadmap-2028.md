@@ -1,6 +1,6 @@
 # U.S. Election Center 2028 — project roadmap
 
-**Last updated:** 2026-12-06 (synthetic demo isolation and current branch-head CI verified)  
+**Last updated:** 2026-12-06 (source-rights acceptance checklist and application packet consistency review)  
 **Working branch:** `improve/polling-map-quality`  
 **Release boundary:** no merge to `main`, pull request, deployment, live migration, public preview or production Access configuration without explicit user approval.
 
@@ -25,7 +25,7 @@
 - Shared transaction lifecycle helper used by poll and Grok claim decision routes.
 - Expected policy rejections explicitly roll back; unexpected query/audit failures roll back; client release occurs in all paths.
 - Grok claim approval locks eligible cited poll rows with `FOR SHARE` while rechecking same-race eligibility and explicit `model_input` rights scope.
-- Adversarial source-metadata prompt-injection tests verify malicious source text remains in the user evidence payload, never enters the system prompt and cannot enable tools; CI #669 passes.
+- Adversarial source-metadata prompt-injection tests verify malicious source text remains in the user evidence payload, never enters the system prompt and cannot enable tools; [CI #47698866015](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015) passes.
 - Private permission evidence URLs are shown only inside the protected reviewer console; only an optional public evidence URL can be exposed publicly or included in Grok context.
 - Migration 008 persists a private HTTPS rights-evidence URL, an optional public evidence URL, explicit use scopes and a permission-grant timestamp. Public display requires `public_display`; Grok evidence requires `model_input`; both require `internal_storage`. Legacy rows with no rights evidence remain private. [Full CI run #e917 passes](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865).
 - Transaction lifecycle tests cover commit, expected rollback, audit-event insertion failure and rollback failure/client release.
@@ -42,8 +42,8 @@
 
 ## Next execution steps
 
-1. Preserve the passing code evidence: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) verifies synthetic fixture integrity, Worker/origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, typecheck, audits and frontend build. Later branch changes in this sequence are documentation-only and passed their own CI runs.
-2. Obtain written permission or complete a documented rights review for at least one real polling source that explicitly covers internal storage and Grok model input; add public display only where separately permitted. The permission outreach template and official contact routes are ready; no messages have been sent.
+1. Preserve the passing code evidence: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) verifies synthetic fixture integrity, Worker/origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, typecheck, audits and frontend build. Later branch changes in this sequence are documentation-only; the latest staging/application documentation checkpoint [CI #47709610275](https://github.com/MZU1/senate-2026-polling/actions/runs/47709610275) passed. The newest rights-checklist and application-index updates have their own CI runs pending at the time of this edit.
+2. Use the [polling rights acceptance checklist](polling-rights-permission-acceptance-checklist.md) and outreach template to obtain written permission or complete a documented rights review for at least one real polling source that explicitly covers internal storage and third-party Grok inference; add public display and automated retrieval only where separately permitted. No messages have been sent.
 3. After explicit owner approval, configure an xAI key and run the synthetic Grok API smoke test, then execute the controlled model-evaluation cases.
 4. After explicit owner approval, provision staging and complete Cloudflare Access browser login, direct-origin bypass, two-reviewer concurrency and stale-citation revocation checks.
 5. Capture screenshots/recording from the accepted staging build and perform the final signed-in application form review.
