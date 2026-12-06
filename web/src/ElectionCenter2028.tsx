@@ -31,7 +31,7 @@ export default function ElectionCenter2028() {
   const [analystQuestion,setAnalystQuestion] = useState("");
   const [analystStatus,setAnalystStatus] = useState<"idle"|"loading"|"error"|"ready">("idle");
   const [analystError,setAnalystError] = useState("");
-  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterId:string}>;pollCount:number}|null>(null);
+  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number}|null>(null);
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
@@ -127,7 +127,7 @@ export default function ElectionCenter2028() {
           <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{analystResult.answer}</div>
           <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
             <div className="ec-eyebrow" style={{marginBottom:7}}>Evidence supplied to Grok</div>
-            {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterId} · {item.pollId} ↗</a>)}
+            {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterName} · {item.pollId} ↗</a>)}
           </div>
           <p className="ec-muted" style={{fontSize:9,lineHeight:1.5,margin:"12px 0 0"}}>AI-generated analysis, not an official forecast or election result. Verify the linked poll releases before relying on a conclusion.</p>
         </div>}
