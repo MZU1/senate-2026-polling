@@ -12,7 +12,7 @@ The 2028 catalogue defines three separate election areas:
 
 These datasets must never be mixed in one polling average. The catalogue is setup metadata only; it intentionally contains no invented candidates, ratings, race rosters or polling numbers. State and district race records must be loaded from verified election-reference data before they are presented as active.
 
-The 2026 Senate map and its polling snapshot are historical and must not be used as a fallback for 2028.
+The 2026 Senate map and its polling snapshot are historical and must not be used as a fallback for 2028. The per-office source-readiness registry records which official evidence is still required; it intentionally keeps all 2028 publication gates closed until a human verifies the relevant cycle-specific source material.
 
 ## Data sources and automation status
 
@@ -32,6 +32,7 @@ The active frontend currently presents a 2028 setup shell and is not connected t
 | `web/` | React/Vite election-center frontend |
 | `adapters/` | Pollster-specific source adapters |
 | `config/elections.ts` | Election-year and office catalogue |
+| `config/election-readiness.ts` | Per-office official-source gates and publication readiness checks |
 | `config/pollsters.ts` | Pollster allowlist, source domains and ingestion metadata |
 | `ingestion/` | Ingestion pipeline, pass runner and scheduler |
 | `validation/` | Poll validation and duplicate detection |
