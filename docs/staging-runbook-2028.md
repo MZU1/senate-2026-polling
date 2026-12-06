@@ -43,10 +43,11 @@ Before enabling access:
 3. Allow only the owner-approved reviewer email identities or an owner-controlled identity group.
 4. Require the intended identity provider and MFA where available.
 5. Ensure the application issues the expected audience tag and team issuer.
-6. Protect both the reviewer UI and API routes; UI hiding is not authorization.
-7. Verify the API validates JWT signature, issuer, audience, expiry/not-before, and email allowlist server-side.
-8. Keep the staging audience and allowlist separate from any future production application.
-9. Do not configure public bypass rules, service-token bypasses, or broad email-domain rules.
+6. Protect the reviewer UI and every private reviewer API route; UI hiding is not authorization.
+7. Protect `POST /api/analysis/election-brief` at the Cloudflare Access edge in staging as well. This endpoint can trigger billable xAI requests and currently does not perform application-level Access JWT validation; do not assume its CORS allowlist authenticates callers.
+8. Verify the reviewer API itself validates JWT signature, issuer, audience, expiry/not-before, and email allowlist server-side. For the Grok analysis route, the staging Access policy must be applied at the edge and direct-origin bypass must be blocked independently.
+9. Keep the staging audience and allowlist separate from any future production application.
+10. Do not configure public bypass rules, service-token bypasses, or broad email-domain rules.
 
 ## 4. Origin and direct-origin bypass tests
 
