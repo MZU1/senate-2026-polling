@@ -26,7 +26,7 @@ The ingestion service has a PostgreSQL store, validation, deduplication and inge
 
 The active frontend currently presents a 2028 setup shell and is not connected to a live 2028 poll feed. It must show the absence of verified polling rather than reuse 2026 results or present projections as polls.
 
-The readiness source-link checker (`scripts/check-readiness-sources.ts`) deduplicates the official/reference URLs in the readiness registry and records HTTP reachability, response status, final URL and check timestamp. It is intentionally a link-health check only: it does not assert that 2028 data is published, current, licensed or accurate. Run it locally with `npx tsx scripts/check-readiness-sources.ts`. The manual GitHub Actions workflow `Readiness source link check` can run against this branch and uploads a 30-day JSON artifact. It is manual-only while this work remains isolated on its feature branch; scheduled monitoring is not enabled.
+The readiness source-link checker (`scripts/check-readiness-sources.ts`) deduplicates official election-readiness and polling-provider URLs from both source registries and records HTTP reachability, response status, final URL and check timestamp. It is intentionally a link-health check only: it does not assert that 2028 data is published, current, licensed or accurate. Run it locally with `npx tsx scripts/check-readiness-sources.ts`. The manual GitHub Actions workflow `Readiness source link check` can run against this branch and uploads a 30-day JSON artifact. It is manual-only while this work remains isolated on its feature branch; scheduled monitoring is not enabled.
 
 ## Repository layout
 
