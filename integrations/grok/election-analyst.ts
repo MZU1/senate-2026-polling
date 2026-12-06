@@ -20,6 +20,7 @@ export interface ElectionAnalystResult {
   analyzedAt: string;
   evidence: Array<{ pollId: string; sourceUrl: string; pollsterName: string }>;
   pollCount: number;
+  claimCitationAudit: { checkedSentences: number; citedSentences: number; uncitedSentences: string[]; coveragePercent: number; hasUncitedClaims: boolean };
   citationAudit: {
     validPollIds: string[];
     invalidPollIds: string[];
@@ -34,6 +35,33 @@ export function auditPollCitations(answer: string, evidencePollIds: string[]) {
   const validPollIds = [...cited].filter(id => allowed.has(id)).sort();
   const invalidPollIds = [...cited].filter(id => !allowed.has(id)).sort();
   return { validPollIds, invalidPollIds, hasUnverifiedCitations: invalidPollIds.length > 0 };
+}
+
+
+export function auditClaimCitationCoverage(answer: string, evidencePollIds: string[]) {
+  const evidence = new Set(evidencePollIds);
+  const lines = answer.split(/\\r?\\n/);
+  const uncitedSentences: string[] = [];
+  let checkedSentences = 0;
+  let citedSentences = 0;
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || /^#{1,6}\\s/.test(line) || /^sources:?\\s*$/i.test(line) || /^[-*]\\s*https?:\\/\\//i.test(line)) continue;
+    const sentences = line.split(/(?<=[.!?])\\s+(?=[A-Z0-9“"'])/);
+    for (const sentence of sentences) {
+      const normalized = sentence.replace(/^[-*]\\s+/, "").trim();
+      if (normalized.length < 36 || !/[A-Za-z]{3}/.test(normalized)) continue;
+      checkedSentences++;
+      const ids = [...normalized.matchAll(/\\[(poll_[A-Fa-f0-9]{8})\\]/g)].map(match => match[1]);
+      if (ids.some(id => evidence.has(id))) citedSentences++;
+      else uncitedSentences.push(normalized.slice(0, 240));
+    }
+  }
+  return {
+    checkedSentences, citedSentences, uncitedSentences,
+    coveragePercent: checkedSentences === 0 ? 100 : Math.round(citedSentences / checkedSentences * 100),
+    hasUncitedClaims: uncitedSentences.length > 0,
+  };
 }
 
 interface ResponsesApiPayload {
@@ -141,7 +169,7 @@ export async function generateElectionBrief(
     "Distinguish reported poll results from your interpretation. Do not call a poll result an election forecast.",
     "Mention when the sample is small, old, methodologically unclear, or not comparable. Do not average incompatible polls unless an explicit computed average is supplied.",
     "If the evidence cannot answer the question, say so plainly.",
-    "Cite factual statements with the exact pollId in square brackets, and include the source URL for each cited poll in a short Sources list.",
+    "Cite every factual sentence individually with the exact pollId in square brackets. Do not rely on a citation in a previous sentence to support the next sentence. Include the source URL for each cited poll in a short Sources list.",
     "Never expose internal database identifiers other than the supplied pollId. Do not claim to have searched the live web.",
     "Answer clearly and concisely. Use headings when helpful.",
   ].join(" ");
@@ -196,6 +224,7 @@ export async function generateElectionBrief(
       evidence,
       pollCount: polls.length,
       citationAudit: auditPollCitations(answer, evidence.map(item => item.pollId)),
+      claimCitationAudit: auditClaimCitationCoverage(answer, evidence.map(item => item.pollId)),
     };
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw new Error("grok_request_timeout");
