@@ -113,3 +113,81 @@ Official sources:
 - Quinnipiac: ask for written permission for systematic poll-result extraction and public display; no whitelist entry until received.
 - Fox: keep blocked; any reconsideration requires express written permission and rights-holder confirmation.
 - Review other current whitelist entries under the same standard. The present three-source pass does not grant or imply permission for YouGov, SurveyUSA, TIPP, Data for Progress, InsiderAdvantage, Susquehanna, St. Anselm, High Point, EPIC-MRA, Siena/NYT or Fabrizio Ward / Impact Research.
+
+
+---
+
+# Additional source review — YouGov, SurveyUSA, Data for Progress and High Point University
+
+**Research date:** 2026-12-06  
+**Scope:** Follow-up rights and provenance screening. These are source-level operational decisions, not legal advice.
+
+## YouGov
+
+### Public data licence
+
+YouGov's Public Data License, last updated March 7, 2025, applies CC BY-NC 4.0 to public data on its websites. It permits non-commercial use, sharing and adaptation with attribution and a link to the original source. It expressly excludes purely commercial uses such as resale, AI model development and integration into commercial datasets without written consent. It separately prohibits automated scraping/crawling/extraction without express written permission and bars incorporation into commercial datasets for AI, predictive analytics or resale.
+
+This means the public licence is not an ingestion permission for this project: the proposed automated collection itself requires written permission, even if a particular downstream use might otherwise be non-commercial. A commercial product or commercial dataset would also need a separate agreement. YouGov's methodology page describes publication of field dates, sample sizes, weighting and margins of error for its own public editorial surveys; client-commissioned surveys may have different publication rights and availability.
+
+**Decision: blocked for automated ingestion pending express written permission.** Do not add a YouGov adapter or store public data by crawling. Ask YouGov to define an allowed API/feed, scope of automated retrieval, database retention, public display, derivatives, attribution and commercial-use rights. Do not treat the HPU/YouGov co-branded poll as blanket permission to reuse either party's material.
+
+Official sources:
+- Public Data License: https://yougov.com/about/terms/public-data-license
+- US website terms: https://yougov.com/en-us/about/terms/website
+- Methodology: https://yougov.com/en-us/about/methodology
+
+## SurveyUSA
+
+### Poll-result reuse language
+
+SurveyUSA's current Terms & Conditions state that its websites are for personal and non-commercial use, and generally prohibit downloading, copying, distributing, publishing, licensing or creating derivative works from website information without prior written permission. A specific exception says that **opinion-poll results appearing on its websites are deemed public domain and may be republished**, provided attribution is given to both SurveyUSA and the organization that commissioned the survey. The terms also state that other website content remains SurveyUSA property.
+
+This is a meaningful permission for republishing poll results, but it does not clearly authorize automated scraping/crawling or bulk extraction from the site. Nor does it grant rights to the underlying questionnaires, crosstab documents, graphics, narrative copy, client logos or other third-party content. A separate SurveyUSA results portal repeats a credit requirement for any airing, citing, printing, broadcasting or referencing of results.
+
+**Decision: results may be eligible for manual, item-by-item republication with dual attribution; automated ingestion remains blocked pending written clarification.** Do not assume the public-domain statement covers every associated document or enables systematic crawling. Ask SurveyUSA to confirm whether a documented API/feed or automated retrieval is permitted, and how to attribute the commissioning organization when it is not disclosed.
+
+Official sources:
+- Terms & Conditions: https://www.surveyusa.com/terms-and-conditions
+- Polling history: https://results.surveyusa.com/client/contract.aspx
+
+## Data for Progress
+
+### Methodology and publication discovery
+
+Data for Progress publishes a chronological polling archive and individual release pages. Its methodology disclosure describes SMS text-to-web sampling, commercial voter-file sampling frames, web-panel recruitment, quotas, weighting and nonresponse/measurement limitations. Its research-philosophy page says it publishes question wording, field dates, methodology, weighting, toplines and crosstabs, and that it is a Roper Center data provider.
+
+No explicit open-data, Creative Commons, public-domain or automated-reuse licence was located in the official pages reviewed. Roper Center data-provider status and the availability of public release pages do not establish a redistribution licence for the poll values or downloadable materials.
+
+**Decision: discovery and manual source review only; no automated ingestion, bulk storage or republication until written permission or an applicable licence is documented.** Ask about release-page metadata, topline values, crosstabs, historical retention, public display, derivative analysis, attribution, and any restrictions imposed by clients or data vendors.
+
+Official sources:
+- Methodology: https://www.dataforprogress.org/our-methodology
+- Research philosophy and transparency: https://www.dataforprogress.org/our-research-philosophy
+- Polling archive: https://www.dataforprogress.org/all-polling-copy
+
+## High Point University Poll
+
+### Release and provenance discovery
+
+The official HPU Poll page states that the Survey Research Center posts press releases, summary memos describing methods and content, and presentations. It identifies AAPOR Transparency Initiative charter membership and links directly to recent releases and memo PDFs. The current archive includes an October 2026 HPU/YouGov poll with a U.S. Senate ballot test, demonstrating useful North Carolina Senate-race coverage.
+
+The HPU page does not itself provide a clear open-data or redistribution licence. A co-branded HPU/YouGov release can involve distinct institutional, pollster, sponsor and document rights. AAPOR transparency membership is not a reuse licence.
+
+**Decision: strong manual discovery candidate; automated extraction and republication remain blocked pending written permission/terms clarification.** For each release, record whether HPU, YouGov or another party conducted the fieldwork, who commissioned it, which entity owns the topline and crosstab materials, and what reuse terms apply. Do not infer that HPU's hosting grants rights to YouGov's data or vice versa.
+
+Official source:
+- HPU Poll archive: https://www.highpoint.edu/src/hpupoll/
+
+## Updated source decisions
+
+| Source | Technical / methodological value | Rights position | Operational decision |
+|---|---|---|---|
+| YouGov | Strong public survey methodology and public-data catalogue | CC BY-NC 4.0, but automated extraction expressly requires written permission; commercial dataset uses excluded without consent | **Blocked for automated ingestion pending written permission** |
+| SurveyUSA | Public polling archive; results and commissioned-source attribution | Poll results expressly public domain for republication with dual attribution; site terms otherwise non-commercial and do not clearly permit automated extraction | **Manual result reuse may be eligible; automated ingestion blocked pending clarification** |
+| Data for Progress | Strong methodology disclosures, archive, toplines/crosstabs | No explicit reuse licence found in reviewed official pages | **Discovery/manual review only; permission required** |
+| High Point University Poll | Strong release/memo archive and relevant NC Senate polling | No explicit reuse licence found; co-branded releases require rights-holder-level review | **Discovery/manual review only; permission required** |
+
+## Cross-source implementation rule
+
+Do not change any pollster's ingestion whitelist or create adapters based on this research alone. For every source, record separate decisions for (1) manual fact citation, (2) automated discovery metadata, (3) automated extraction of poll values, (4) storage and retention, (5) public display/republication, and (6) commercial use. A permission for one category must not be silently expanded to the others.
