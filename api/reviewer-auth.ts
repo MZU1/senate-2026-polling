@@ -1,1 +1,43 @@
-import type http from "http";\nimport { createCloudflareAccessVerifier, type CloudflareAccessIdentity } from "./cloudflare-access";\n\nexport interface ReviewerAuthConfig {\n  teamDomain: string;\n  audience: string;\n  allowedEmails: readonly string[];\n  allowedOrigins: readonly string[];\n  schemaReady: boolean;\n}\n\nexport function createConfiguredReviewerAuthenticator(config: ReviewerAuthConfig) {\n  const configured = Boolean(config.teamDomain.trim() && config.audience.trim() &&\n    config.allowedEmails.length && config.allowedOrigins.length && config.schemaReady);\n  const verify = createCloudflareAccessVerifier({\n    teamDomain: config.teamDomain, audience: config.audience, allowedEmails: config.allowedEmails,\n  });\n  return {\n    configured,\n    async authenticate(req: http.IncomingMessage, mutation: boolean): Promise<CloudflareAccessIdentity | null> {\n      if (!configured) return null;\n      if (mutation) {\n        const origin = req.headers.origin;\n        const contentType = req.headers["content-type"] ?? "";\n        if (!origin || !config.allowedOrigins.includes(origin) ||\n            !/^application\\/json(?:\\s*;|$)/i.test(contentType)) return null;\n      }\n      const assertion = req.headers["cf-access-jwt-assertion"];\n      if (typeof assertion !== "string" || !assertion.trim()) return null;\n      return verify(assertion);\n    },\n  };\n}\n\nexport function reviewerAuthFailureStatus(configured: boolean, req: http.IncomingMessage, mutation: boolean, allowedOrigins: readonly string[]): number {\n  if (!configured) return 503;\n  if (mutation) {\n    const origin = req.headers.origin;\n    const contentType = req.headers["content-type"] ?? "";\n    if (!origin || !allowedOrigins.includes(origin) || !/^application\\/json(?:\\s*;|$)/i.test(contentType)) return 403;\n  }\n  return 401;\n}\n
+import type http from "http";
+import { createCloudflareAccessVerifier, type CloudflareAccessIdentity } from "./cloudflare-access";
+
+export interface ReviewerAuthConfig {
+  teamDomain: string;
+  audience: string;
+  allowedEmails: readonly string[];
+  allowedOrigins: readonly string[];
+  schemaReady: boolean;
+}
+
+export function createConfiguredReviewerAuthenticator(config: ReviewerAuthConfig) {
+  const configured = Boolean(config.teamDomain.trim() && config.audience.trim() &&
+    config.allowedEmails.length && config.allowedOrigins.length && config.schemaReady);
+  const verify = createCloudflareAccessVerifier({
+    teamDomain: config.teamDomain, audience: config.audience, allowedEmails: config.allowedEmails,
+  });
+  return {
+    configured,
+    async authenticate(req: http.IncomingMessage, mutation: boolean): Promise<CloudflareAccessIdentity | null> {
+      if (!configured) return null;
+      if (mutation) {
+        const origin = req.headers.origin;
+        const contentType = req.headers["content-type"] ?? "";
+        if (!origin || !config.allowedOrigins.includes(origin) ||
+            !/^application\/json(?:\s*;|$)/i.test(contentType)) return null;
+      }
+      const assertion = req.headers["cf-access-jwt-assertion"];
+      if (typeof assertion !== "string" || !assertion.trim()) return null;
+      return verify(assertion);
+    },
+  };
+}
+
+export function reviewerAuthFailureStatus(configured: boolean, req: http.IncomingMessage, mutation: boolean, allowedOrigins: readonly string[]): number {
+  if (!configured) return 503;
+  if (mutation) {
+    const origin = req.headers.origin;
+    const contentType = req.headers["content-type"] ?? "";
+    if (!origin || !allowedOrigins.includes(origin) || !/^application\/json(?:\s*;|$)/i.test(contentType)) return 403;
+  }
+  return 401;
+}
