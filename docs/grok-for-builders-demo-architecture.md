@@ -6,7 +6,7 @@
 
 ## 1. Why the demo has two evidence lanes
 
-The local election UI deliberately runs offline. It loads bundled fictional poll fixtures, skips the polling API and disables the live Grok action. A headless Chromium acceptance script runs against the actual Vite dev server in CI, checks desktop/mobile behavior and network isolation, and saves screenshots plus a short browser video as a workflow artifact. That makes the browser demonstration reproducible, but it does not demonstrate a live model response or reviewer-console session.
+The local election UI deliberately runs offline. It loads bundled fictional poll fixtures, skips the polling API and disables the live Grok action. A headless Chromium acceptance script runs against the actual Vite dev server in CI, checks desktop/mobile behavior and network isolation, and saves screenshots plus a short browser video as a workflow artifact. The same artifact bundle includes the network-free Grok evaluation dry-run JSON, so reviewers can inspect the exact synthetic cases and prompt hashes without any provider call. That makes the browser demonstration reproducible, but it does not demonstrate a live model response or reviewer-console session.
 
 The application therefore presents two clearly separated lanes:
 
