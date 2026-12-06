@@ -71,6 +71,22 @@ export interface PollProvenance {
   supersedesPollId?: string | null;
 }
 
+export type SampleMethod = "probability" | "non_probability" | "ai_generated" | "mixed" | "unknown";
+
+/** Methodology disclosures copied from the original pollster's published materials.
+ *  Null/unknown means not disclosed or not yet verified; never infer these values. */
+export interface MethodologyDisclosure {
+  sampleMethod?: SampleMethod;
+  sampleFrame?: string | null;
+  humanResponseCount?: number | null;
+  aiUsed?: boolean | null;
+  aiTasks?: string[] | null;
+  aiOversight?: string | null;
+  weightingNote?: string | null;
+  dataQualityNote?: string | null;
+  limitationsNote?: string | null;
+}
+
 export interface RawPollRecord {
   pollsterId: string;         // must match a PollsterConfig.id
   sponsor?: string;           // e.g. "Nexstar Media" — who commissioned it, if not the pollster itself
@@ -95,6 +111,7 @@ export interface RawPollRecord {
   rawExcerpt?: string;
   /** Required for third-party aggregator imports; omitted legacy/direct adapters are marked explicitly. */
   provenance?: PollProvenance;
+  methodologyDisclosure?: MethodologyDisclosure;
 }
 
 /** A validated, stored poll. Adds identity + provenance the raw record didn't have. */
