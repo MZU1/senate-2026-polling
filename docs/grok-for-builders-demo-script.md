@@ -28,7 +28,7 @@
 **Say:**  
 “Every poll is a structured record with its source, field dates, sample and methodology details, retrieval provenance, source licence and independent review status. Public availability is not treated as permission to republish. If rights are unknown, the record stays out of the public evidence set.”
 
-**Demonstrate:** open a poll source link and point to its provenance/rights status. Use only a record cleared for this demonstration.
+**Demonstrate:** open a poll source link and point to its provenance/rights status. If the rights evidence is confidential, show the reviewer-only link inside the protected console but do not expose or record the private document URL in a public demo. Use only a record cleared for this demonstration.
 
 ## 1:15–2:10 — Grok briefing
 
