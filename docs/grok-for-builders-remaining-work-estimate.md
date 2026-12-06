@@ -12,7 +12,7 @@ The core product architecture, security controls, database integration tests, so
 
 The remaining path is **four main work packages plus a final decision**:
 
-- Approximately **2–3.5 focused engineering/review days** for local demo rehearsal, controlled synthetic Grok proof/evaluation, visual evidence and application finalization.
+- Approximately **1.5–3 focused engineering/review days** for the owner-approved synthetic Grok proof/evaluation, final local rehearsal/narration and application review. The headless browser acceptance, screenshots and browser video are now complete in CI.
 - **External rights clearance may take longer and has no reliable estimate**, but it is not on the critical path if the application demo and model evaluation use only fictional synthetic fixtures.
 - A live xAI API key and request still require explicit owner approval. If no key is approved, the project must present the integration as implemented but not live-verified; do not claim a live model test.
 - The program's public page does not publish detailed acceptance criteria, a deadline or a guaranteed outcome. The application should be evidence-led, not built around guessed scoring criteria.
@@ -24,12 +24,12 @@ This is not a commitment to apply after a fixed number of days. Submission remai
 | # | Work package | Remaining tasks | Focused effort estimate | Dependency / gate |
 |---|---|---|---:|---|
 | 1 | Synthetic Grok proof and evaluation | After explicit approval, configure/use an xAI API key through a safe local/server environment; run synthetic smoke request with `store:false` and no tools; execute evaluation; human-score factuality, abstention, citation precision, race isolation, prompt-injection resistance and latency; record cost/usage safely | 0.5–1 day | Explicit owner approval and valid xAI API access; never commit or paste secrets |
-| 2 | Local demo rehearsal | Run the offline synthetic UI locally; verify desktop/mobile warning and layout; confirm no polling API or Grok call occurs in offline mode; rehearse a clearly labelled live or recorded Grok segment | 0.5 day | Local build/dev environment; live model segment depends on package 1 |
-| 3 | Visual evidence and presentation | Capture actual local screenshots and a short screen recording; prepare architecture overview and evidence-backed narration; show reviewer/database safeguards through real CI evidence if browser console is not locally runnable | 0.5 day | Packages 1–2; never fabricate screenshots or claim an unrun workflow |
+| 2 | Local demo rehearsal | Review the passing headless Chromium evidence; do one final manual check of the local synthetic UI if a local checkout is available; confirm the warning and rehearse a clearly labelled live or not-live-verified Grok segment | 0.25–0.5 day | Browser CI already passed; live model segment depends on package 1 |
+| 3 | Visual evidence and presentation | Use the actual CI screenshots/browser video already captured; prepare and record the short narrated architecture/evidence walkthrough; show reviewer/database safeguards through real CI evidence | 0.25–0.5 day | Browser visual artifacts already exist in CI #47714962214; do not fabricate screenshots or claim an unrun workflow |
 | 4 | Application finalization | Reconcile claims with evidence; verify latest CI links; recheck current programme details and signed-in form; finalize answers and repository/demo links; owner sign-off | 0.5 day | Packages 1–3 pass; program details rechecked at submission |
 | 5 | Submission decision | Owner reviews final packet and explicitly submits | 15–30 minutes | Explicit owner instruction; not automatic |
 
-Effort ranges overlap where work can proceed in parallel, so do not sum them as a precise calendar duration. Rights-holder response and provider access are external waits.
+Effort ranges overlap where work can proceed in parallel, so do not sum them as a precise calendar duration. The estimate assumes provider access can be obtained when approved; without an API key, live proof/evaluation remains blocked rather than silently counted as complete. Rights-holder response is not on the critical path for synthetic-only demo and evaluation.
 
 ## Critical path
 
