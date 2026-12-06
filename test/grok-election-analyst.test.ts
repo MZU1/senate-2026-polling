@@ -95,7 +95,7 @@ async function main() {
   await assert.rejects(
     () => generateElectionBrief(
       { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll()] },
-      { fetchImpl: async () => new Response("{}", { status: 429 }) },
+      { apiKey: "test-key", fetchImpl: async () => new Response("{}", { status: 429 }) },
     ),
     /grok_rate_limited/,
   );
