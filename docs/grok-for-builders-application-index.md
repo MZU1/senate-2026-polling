@@ -88,12 +88,12 @@ The project will be presented through a local browser demo using bundled fiction
 
 ## Manual live Grok proof (prepared, not run)
 
-A manual-only GitHub Actions workflow is now prepared: [Grok synthetic API proof](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml). It has two modes:
+A local owner-approved runner is prepared at `scripts/run-grok-proof.sh`. It has two modes:
 
 - **Smoke:** one synthetic connectivity request with storage disabled, no tools and a 32-token output limit.
-- **Evaluate:** seven synthetic provider requests; the no-evidence case is skipped before any provider request. Results include model ID, prompt hash, latency and citation audits, and the report artifact is retained for 90 days.
+- **Evaluate:** seven synthetic provider requests; the no-evidence case is skipped before any provider request. Results include model ID, prompt hash, latency and citation audits, and are saved under the ignored `.local-evidence/` folder.
 
-The workflow does not run on push or pull request. Its billable-request confirmation defaults to unchecked; without checking it, the workflow is a no-op and sends no xAI request. To enable it, the project owner must add an xAI key as the repository Actions secret `XAI_API_KEY`, optionally set the repository variable `XAI_MODEL`, then manually dispatch the workflow and explicitly confirm expected API usage/cost. Never paste the key into source, chat or workflow inputs. No secret has been added and no live request has been made.
+Run `bash scripts/run-grok-proof.sh smoke` or `bash scripts/run-grok-proof.sh evaluate` from the repository root. The script prompts for the xAI API key without echoing it and requires typing `YES` to approve the corresponding billable requests. Without the key or explicit confirmation, no request is sent. Never paste the key into source, chat or logs. No secret has been configured and no live request has been made.
 
 ## 6. Before submitting
 
