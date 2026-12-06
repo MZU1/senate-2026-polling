@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ELECTION_2028_READINESS } from "../config/election-readiness";
 import { POLLING_SOURCES_2028 } from "../config/polling-sources";
+import { STATE_ELECTION_AUTHORITIES } from "../config/state-election-authorities";
 
 export type SourceHealthStatus =
   | "reachable"
@@ -45,6 +46,19 @@ export function buildSourceTargets(): ReadinessSourceTarget[] {
       if (!current.electionIds.includes(gate.electionId)) current.electionIds.push(gate.electionId);
       targets.set(authority.url, current);
     }
+  }
+  for (const authority of STATE_ELECTION_AUTHORITIES) {
+    const current = targets.get(authority.url) ?? {
+      url: authority.url,
+      authorities: [],
+      gateIds: [],
+      electionIds: [],
+      sourceIds: [],
+    };
+    if (!current.authorities.includes(authority.office)) current.authorities.push(authority.office);
+    const sourceId = `state-authority:${authority.abbreviation}`;
+    if (!current.sourceIds.includes(sourceId)) current.sourceIds.push(sourceId);
+    targets.set(authority.url, current);
   }
   for (const source of POLLING_SOURCES_2028) {
     const current = targets.get(source.url) ?? {
@@ -136,7 +150,7 @@ export async function buildReadinessSourceReport(
   ])) as Record<SourceHealthStatus, number>;
   return {
     checkedAt,
-    scope: "HTTP link reachability only for official election-readiness and polling-source register URLs. This report does not verify page contents, 2028 data publication, source freshness, licensing, or poll accuracy.",
+    scope: "HTTP link reachability only for official election-readiness, state-authority and polling-source register URLs. This report does not verify page contents, 2028 data publication, source freshness, licensing, or poll accuracy.",
     totalSources: sources.length,
     summary,
     sources,
@@ -148,7 +162,7 @@ async function main(): Promise<void> {
   const report = await buildReadinessSourceReport();
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-  console.log(`Checked ${report.totalSources} unique election-readiness and polling-source URLs.`);
+  console.log(`Checked ${report.totalSources} unique election-readiness, state-authority and polling-source URLs.`);
   console.log(JSON.stringify(report.summary));
   console.log(`Wrote ${outputPath}`);
 }
