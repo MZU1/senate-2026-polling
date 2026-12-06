@@ -28,6 +28,10 @@ export default function ElectionCenter2028() {
   const [publicPolls,setPublicPolls] = useState<PublicPoll[]>([]);
   const [pollLoad,setPollLoad] = useState("unconfigured");
   const [pollError,setPollError] = useState("");
+  const [analystQuestion,setAnalystQuestion] = useState("");
+  const [analystStatus,setAnalystStatus] = useState<"idle"|"loading"|"error"|"ready">("idle");
+  const [analystError,setAnalystError] = useState("");
+  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterId:string}>;pollCount:number}|null>(null);
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
@@ -46,6 +50,25 @@ export default function ElectionCenter2028() {
     });
     return () => controller.abort();
   }, [office]);
+  const analystEnabled = Boolean(API_BASE) && pollLoad === "ready" && publicPolls.length > 0;
+  async function submitAnalystQuestion(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!analystEnabled || analystQuestion.trim().length < 8) return;
+    setAnalystStatus("loading"); setAnalystError(""); setAnalystResult(null);
+    try {
+      const response = await fetch(API_BASE + "/api/analysis/election-brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raceId: office + "_2028", question: analystQuestion.trim() }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload.error === "string" ? payload.error : "Grok analysis is currently unavailable");
+      setAnalystResult(payload); setAnalystStatus("ready");
+    } catch (error) {
+      setAnalystError(error instanceof Error ? error.message : "Unable to contact the Grok analyst");
+      setAnalystStatus("error");
+    }
+  }
   return <div style={{minHeight:"100vh",color:C.ink,background:"radial-gradient(ellipse at 50% -18%, rgba(71,112,159,.22), transparent 50%), "+C.bg,fontFamily:"Inter,ui-sans-serif,system-ui,-apple-system,sans-serif"}}>
     <style>{`
       *{box-sizing:border-box}button:focus-visible,a:focus-visible{outline:2px solid ${C.gold};outline-offset:3px}
@@ -80,6 +103,34 @@ export default function ElectionCenter2028() {
         <Metric label="Verified 2028 polls" value={pollLoad==="ready"?String(publicPolls.length):"—"} detail={pollLoad==="ready"?"Approved public records":pollLoad==="error"?"API unavailable":"Awaiting API status"}/>
         <Metric label={office==="senate"?"Expected regular Senate seats":"Election areas"} value={office==="senate"?String(SENATE_2028_EXPECTED_REGULAR_CONTESTS.length):"3"} detail={office==="senate"?"Class III · state confirmation pending":"President · Senate · House"}/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
+      </section>
+      <section className="ec-card" aria-labelledby="grok-analyst-heading" style={{padding:20,marginBottom:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
+          <div>
+            <div className="ec-eyebrow">Powered by Grok · Evidence-bounded AI</div>
+            <h2 id="grok-analyst-heading" style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Ask the Election Analyst.</h2>
+            <p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:680}}>Grok analyzes only approved, licence-cleared polling records for the selected 2028 election. It distinguishes reported results from interpretation and links its evidence. It does not invent missing polls or forecast results.</p>
+          </div>
+          <span style={{fontSize:9,color:analystEnabled?C.green:C.gold,border:"1px solid "+(analystEnabled?"rgba(121,185,155,.35)":"rgba(227,180,91,.3)"),borderRadius:20,padding:"6px 9px",whiteSpace:"nowrap"}}>{analystEnabled?"EVIDENCE AVAILABLE":"AWAITING VERIFIED POLLS"}</span>
+        </div>
+        <form onSubmit={submitAnalystQuestion} style={{display:"grid",gap:10,marginTop:15}}>
+          <label htmlFor="grok-analyst-question" className="ec-muted" style={{fontSize:10,fontWeight:650}}>Your question about the {selected.label} race</label>
+          <textarea id="grok-analyst-question" value={analystQuestion} onChange={event=>setAnalystQuestion(event.target.value)} maxLength={600} minLength={8} rows={3} placeholder="Example: What do the latest approved polls show, and how comparable are their methods?" disabled={!analystEnabled||analystStatus==="loading"} style={{width:"100%",resize:"vertical",border:"1px solid "+C.line,borderRadius:10,background:C.panel,color:C.ink,padding:12,font:"12px/1.6 Inter,system-ui,sans-serif"}}/>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+            <span className="ec-muted" style={{fontSize:10}}>{analystEnabled?publicPolls.length+" approved public poll record(s) loaded":!API_BASE?"Polling API is not configured.":pollLoad==="loading"?"Checking approved poll records…":pollLoad==="error"?"Polling API could not be reached.":"The analyst activates when approved 2028 polls are available."}</span>
+            <button type="submit" disabled={!analystEnabled||analystStatus==="loading"||analystQuestion.trim().length<8} style={{border:"1px solid rgba(227,180,91,.45)",borderRadius:9,padding:"10px 15px",background:analystEnabled?"rgba(227,180,91,.12)":C.panel2,color:analystEnabled?C.gold:C.faint,fontWeight:650,fontSize:11,cursor:analystEnabled?"pointer":"not-allowed",opacity:analystStatus==="loading"?.7:1}}>{analystStatus==="loading"?"Grok is analyzing…":"Analyze with Grok"}</button>
+          </div>
+        </form>
+        {analystError&&<div role="alert" style={{marginTop:12,padding:11,borderRadius:9,border:"1px solid rgba(227,130,110,.3)",color:"#E9A394",fontSize:11}}>{analystError}</div>}
+        {analystResult&&<div style={{marginTop:16,padding:15,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:10}}><span className="ec-eyebrow">Grok analysis · {analystResult.model}</span><span className="ec-muted" style={{fontSize:9}}>Evidence set: {analystResult.pollCount} polls</span></div>
+          <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{analystResult.answer}</div>
+          <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
+            <div className="ec-eyebrow" style={{marginBottom:7}}>Evidence supplied to Grok</div>
+            {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterId} · {item.pollId} ↗</a>)}
+          </div>
+          <p className="ec-muted" style={{fontSize:9,lineHeight:1.5,margin:"12px 0 0"}}>AI-generated analysis, not an official forecast or election result. Verify the linked poll releases before relying on a conclusion.</p>
+        </div>}
       </section>
       <DataReadiness />
       <section className="ec-card" style={{padding:20,marginBottom:14}}>
