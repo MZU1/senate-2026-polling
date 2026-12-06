@@ -156,8 +156,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, rows);
     }
 
-    // Private review queue. REVIEW_SECRET is separate from INGEST_SECRET and must never
-    // be embedded in the public frontend. Put any admin UI behind a server-side auth proxy.
+    // Private review queue; authenticated reviewer identity is derived from the verified Access JWT.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
       if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
       if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
