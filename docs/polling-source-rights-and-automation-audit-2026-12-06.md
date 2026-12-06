@@ -191,3 +191,50 @@ Official source:
 ## Cross-source implementation rule
 
 Do not change any pollster's ingestion whitelist or create adapters based on this research alone. For every source, record separate decisions for (1) manual fact citation, (2) automated discovery metadata, (3) automated extraction of poll values, (4) storage and retention, (5) public display/republication, and (6) commercial use. A permission for one category must not be silently expanded to the others.
+
+
+---
+
+# Additional source review — TIPP Insights, Saint Anselm College and Susquehanna Polling
+
+**Research date:** 2026-12-06
+
+## TIPP Insights
+
+The official TIPP Insights site exposes a dedicated TIPP Polls archive with dated releases, stable article links and a navigation link to a TIPP Index and Data Store. The archive is useful for source discovery and contains current polling releases. However, the reviewed official pages did not establish an open-data licence or permission for automated extraction, bulk storage, or republication of toplines and crosstabs. The presence of a paid Data Store also means access to public article pages should not be confused with rights to the underlying structured dataset.
+
+**Decision: manual discovery only; no automated ingestion or public database reuse until written permission or an applicable licence is documented.** Ask TIPP to identify the rights holder, permitted feed/API, reuse rights for toplines and crosstabs, historical retention, commercial scope and required attribution.
+
+Official sources:
+- TIPP Insights: https://tippinsights.com/
+- TIPP Polls archive: https://tippinsights.com/tag/tipp-poll/
+
+## Saint Anselm College Survey Center
+
+The official Saint Anselm College page describes quarterly New Hampshire voter polls using web-based interviews targeted at known registered voters, with sampling and weighting based on a proprietary voter demographic model. It says weighted marginals, tables and analysis are publicly posted and that each poll releases a questionnaire, responses and methodology statement. The page lists dated releases, including 2026 federal-race polling.
+
+This is strong methodological provenance and a valuable direct source for New Hampshire Senate coverage. But the page carries the College's copyright notice and no explicit open-data or redistribution licence was identified in the reviewed material. Publicly posted responses and tables do not themselves grant permission for systematic extraction, storage or republication.
+
+**Decision: strong manual discovery candidate; automated extraction and republication remain blocked pending written permission or documented licence.** Request terms covering poll values, weighted tables, questionnaire, response data, archive retention, derived comparisons, attribution and any restrictions from funders or partners.
+
+Official source:
+- Polling and poll data: https://www.anselm.edu/about/offices-centers-institutes/centers-institutes/new-hampshire-institute-politics/programs/polling
+
+## Susquehanna Polling & Research
+
+The official company website describes a research firm conducting public-opinion polling, with in-house call-center execution and multiple collection modes. The reviewed public homepage is primarily a services/marketing page; it did not provide a public poll archive, structured release feed, or a clear polling-data reuse licence. A copyright notice is present.
+
+**Decision: do not build an ingestion adapter from the current public evidence.** First establish whether the firm publishes public election polls on its own channels, identify individual source releases and their sponsors, and request permission for any automated collection or republication. Treat client-commissioned research as potentially confidential unless a specific public release and reuse right are established.
+
+Official source:
+- Company site: https://susquehannapolling.com/
+
+## Updated decisions
+
+| Source | Evidence value | Rights / technical finding | Decision |
+|---|---|---|---|
+| TIPP Insights | Current dated poll archive; data-store link | No public reuse licence or automated ingestion permission identified | **Manual discovery only; permission required** |
+| Saint Anselm College | Detailed methods, questionnaires, weighted tables and response materials | Strong public transparency, but no open-data/republication licence identified | **Manual discovery only; permission required** |
+| Susquehanna Polling & Research | Firm describes in-house public-opinion polling capabilities | No clear public election-poll archive or reuse licence identified in reviewed homepage | **No adapter; investigate direct partnership/source releases first** |
+
+No registry flags or ingestion adapters were changed by this research. The correct result of a rights audit is often to keep a technically attractive source out of automated ingestion until the rights are explicit.
