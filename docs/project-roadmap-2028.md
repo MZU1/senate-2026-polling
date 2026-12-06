@@ -21,7 +21,7 @@ The local browser rehearsal and evidence capture are governed by the [local synt
 
 ## Remaining work estimate
 
-See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the revised local-first critical path and approval boundaries. The target is approximately 2–3.5 focused engineering/review days, depending on local demo rehearsal, live API access and final evidence preparation. External rights-holder response time is not on the critical path when the demo and evaluation remain synthetic-only.
+See [Grok for Builders — remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) for the revised local-first critical path and approval boundaries. The target is approximately 1.5–3 focused engineering/review days. Headless browser screenshots/video now pass in CI; remaining effort is live synthetic Grok proof/evaluation if approved, the narrated walkthrough and final application review. External rights-holder response time is not on the critical path when the demo and evaluation remain synthetic-only.
 
 ## Current work completed in phases 4–5
 
