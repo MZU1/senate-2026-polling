@@ -49,6 +49,7 @@ const allowed = corsHeadersForOrigin("https://election.example", ["https://elect
 assert.equal(allowed["Access-Control-Allow-Origin"], "https://election.example");
 assert.equal(allowed["Access-Control-Allow-Methods"], "GET, POST, OPTIONS");
 assert.equal(allowed["Access-Control-Allow-Credentials"], "true");
+assert.equal(allowed["Access-Control-Allow-Headers"], "Content-Type, Authorization");
 assert.equal(allowed.Vary, "Origin");
 assert.deepEqual(corsHeadersForOrigin("https://attacker.example", ["https://election.example"]), {});
 assert.deepEqual(corsHeadersForOrigin(undefined, ["https://election.example"]), {});
