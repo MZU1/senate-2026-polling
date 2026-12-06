@@ -5,7 +5,7 @@ interface Env {
 
 const HOP_BY_HOP = new Set([
   "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
-  "te", "trailers", "transfer-encoding", "upgrade",
+  "proxy-connection", "te", "trailers", "transfer-encoding", "upgrade",
 ]);
 
 function parseTrustedOrigin(value: string | undefined): URL | null {
@@ -36,7 +36,13 @@ export default {
     const incoming = new URL(request.url);
     const target = new URL(incoming.pathname + incoming.search, origin);
     const headers = new Headers(request.headers);
+    // RFC 9110: Connection may nominate additional hop-by-hop headers.
+    const connectionTokens = (headers.get("connection") ?? "")
+      .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
     for (const header of HOP_BY_HOP) headers.delete(header);
+    for (const header of connectionTokens) headers.delete(header);
+    headers.delete("host");
+    headers.delete("content-length"); // let the runtime frame the forwarded body
     headers.delete("x-origin-verify"); // never trust a client-supplied value
     headers.delete("x-forwarded-host");
     headers.set("x-origin-verify", env.ORIGIN_SHARED_SECRET);
