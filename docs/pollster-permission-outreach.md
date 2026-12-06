@@ -98,3 +98,14 @@ These are public contact routes from the organizations' own websites, checked 6 
 | YouGov | [Public Data License](https://yougov.com/en-us/about/terms/public-data-license) — legal@yougov.com for commercial or AI-related permissions | The licence expressly restricts automated scraping and commercial dataset/AI uses without written consent. |
 
 Do not send requests automatically. The project owner should review the final wording, intended use and sender identity before contacting any organization.
+
+
+## 4. Explicit model-inference wording
+
+The request must distinguish using a permitted poll record as context for a one-off model inference request from training, fine-tuning or developing a model. This project does not need training rights and must not imply that it will train on pollster data. Add the following clarification to the request when Grok inference is intended:
+
+> Separately, may we transmit only the expressly permitted poll-result and methodology fields to xAI's Grok API as context for an individual election-summary request? This is inference-time processing for a requested summary, not model training, fine-tuning or model development. Please confirm whether your permission covers disclosure to this named third-party processor, any required attribution in the prompt or output, provider-side retention restrictions, and whether the permission is limited to non-commercial use. We will not send private permission documents, respondent-level data, full questionnaires or any fields outside the scope you approve.
+
+Do not treat silence, a generic permission for “AI”, or a training-only grant as approval for inference. If the rights holder does not expressly resolve third-party inference, keep `model_input=false`.
+
+For the evidence required before enabling any source, use the [polling rights permission acceptance checklist](polling-rights-permission-acceptance-checklist.md). The checklist is a reviewer gate, not a permission grant.
