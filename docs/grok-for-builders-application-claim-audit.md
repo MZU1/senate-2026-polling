@@ -25,7 +25,7 @@
 |---|---|---|
 | “Grok is live / successfully integrated in production” | No project-key live request or production deployment | Owner-approved synthetic live API call; then separate production evidence if ever relevant |
 | “The model is accurate / verified / fully reliable” | Dry-run and mechanical audits do not prove semantic support | Controlled live evaluation with human scoring and disclosed limitations |
-| “Cloudflare Access is protecting a live staging site” | No Access tenant, Worker route or staging deployment activated | Browser-based staging acceptance, edge and origin bypass evidence |
+| “Cloudflare Access is protecting a live staging site” | No Access tenant, Worker route or staging deployment activated | Do not make this claim; cloud staging is outside the agreed application-demo scope unless separately approved later |
 | “All poll data is licensed / rights-cleared” | Permissions are source-specific and many remain unresolved | Written rights evidence and explicit scopes per poll/source and use |
 | “Poll ingestion is automated” | Scheduled ingestion disabled; automated-ingestion permissions remain false | Source-specific automation rights, adapter review, monitoring and owner approval |
 | “The site has live 2028 polling coverage” | No active 2028 feed is claimed | Verified current 2028 poll sources and safe operational ingestion |
@@ -44,13 +44,12 @@
 - [x] Source rights audit distinguishes source discovery from permission to store, display, use as model input or automate retrieval.
 - [x] Staging runbook says no service, Access app, DNS, secret or database has been provisioned.
 - [x] Staging preflight sheet separates preparation from activation and records stop/rollback conditions.
-- [ ] At least one real poll source is documented with explicit internal-storage and model-input rights for the intended product use.
+- [ ] No real poll content is included in the synthetic-only demo. If real poll content is later proposed, verify explicit internal-storage and model-input rights first.
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
 - [ ] Controlled model evaluation is run and human-scored.
-- [ ] Dedicated synthetic-only staging database is provisioned after approval.
-- [ ] Live Cloudflare Access browser acceptance and direct-origin bypass tests pass.
-- [ ] Reviewer-console synthetic banner and database isolation are demonstrated.
-- [ ] Screenshots and short demo recording are captured from the accepted build.
+- [ ] Local browser rehearsal confirms offline synthetic UI and desktop/mobile warning.
+- [ ] Reviewer-console/database safeguards are shown only through actual local synthetic execution or passing PostgreSQL/reviewer HTTP CI evidence; do not imply the offline UI flag isolates reviewer data.
+- [ ] Screenshots and short demo recording are captured from the actual local build.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
 ## 4. CI evidence baseline
@@ -58,7 +57,7 @@
 - Latest code/test verification: [CI #47710161027](https://github.com/MZU1/senate-2026-polling/actions/runs/47710161027) — passed the full suite including synthetic fixture-integrity and new synthetic-mode policy tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
 - Earlier full code/test baseline: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
 - Application-packet refresh checkpoint: [CI #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) — passed on commit `35774ab`.
-- Later staging and application documentation commits have their own CI runs; do not label them green until their runs complete.
+- Cloud staging is optional and is not an application readiness gate under the agreed local-first strategy.
 - CI proves the tested code paths under CI conditions. It does not prove a live xAI call, a deployed Cloudflare edge, a live database, source permissions or real-world model accuracy.
 
 ## 5. Reviewer-facing narrative
