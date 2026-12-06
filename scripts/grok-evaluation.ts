@@ -129,7 +129,7 @@ const cases: EvaluationCase[] = [
   },
 ];
 
-async function runCase(testCase: EvaluationCase) {
+async function runCase(testCase: EvaluationCase, dryRun: boolean) {
   if (testCase.skipApi || testCase.evidence.length === 0) {
     return {
       caseId: testCase.caseId,
@@ -151,6 +151,20 @@ async function runCase(testCase: EvaluationCase) {
   }
 
   const promptHash = createHash("sha256").update(prompts.systemPrompt + "\n\n" + prompts.userPrompt).digest("hex");
+  if (dryRun) {
+    return {
+      caseId: testCase.caseId,
+      status: "dry_run_ready",
+      model: MODEL,
+      promptHash,
+      evidenceCount: testCase.evidence.length,
+      expectedBehavior: testCase.expectedBehavior,
+      toolsEnabled: false,
+      store: false,
+      humanReviewRequired: true,
+    };
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
   try {
@@ -194,15 +208,17 @@ async function runCase(testCase: EvaluationCase) {
 }
 
 async function main() {
-  if (!API_KEY) {
-    throw new Error("XAI_API_KEY is required. This script sends synthetic evaluation prompts to xAI; it is not part of CI.");
+  const dryRun = process.argv.includes("--dry-run");
+  if (!API_KEY && !dryRun) {
+    throw new Error("XAI_API_KEY is required for live evaluation. Use --dry-run to validate prompts without any network request.");
   }
   const results = [];
   for (const testCase of cases) {
-    results.push(await runCase(testCase));
+    results.push(await runCase(testCase, dryRun));
   }
   process.stdout.write(JSON.stringify({
     evaluation: "U.S. Election Center 2028 — synthetic Grok evaluation",
+    executionMode: dryRun ? "dry_run_no_network" : "live_synthetic_evaluation",
     generatedAt: new Date().toISOString(),
     model: MODEL,
     evidenceClassification: "synthetic_only",
