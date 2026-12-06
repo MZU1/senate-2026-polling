@@ -3,6 +3,7 @@ import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
 import { ELECTION_2028_READINESS, type ElectionReadinessItem } from "../../config/election-readiness";
 import { SENATE_2028_EXPECTED_REGULAR_CONTESTS } from "../../config/senate-2028-regular-contests";
 import { PRESIDENTIAL_PRIMARY_CALENDAR } from "../../config/presidential-primary-calendar";
+import { DEMOCRATIC_EARLY_WINDOW_2028 } from "../../config/democratic-early-window-2028";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
@@ -115,6 +116,21 @@ export default function ElectionCenter2028() {
           </div>
         </aside>
       </section>
+      {office==="president" && <section className="ec-card" style={{padding:20,marginTop:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
+          <div><div className="ec-eyebrow">Party nominating calendar · DNC approved</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Democratic early window.</h2><p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:650}}>A separate party calendar approved by the full DNC on August 15, 2026. These are Democratic nominating-contest dates, not state-certified election dates and not Republican primary dates.</p></div>
+          <span style={{fontSize:9,color:C.blue,border:"1px solid rgba(117,169,216,.3)",borderRadius:20,padding:"6px 9px",whiteSpace:"nowrap"}}>6 DNC-APPROVED CONTESTS</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:9,marginTop:15}} className="ec-primary-grid">
+          {DEMOCRATIC_EARLY_WINDOW_2028.map(contest=><article key={contest.abbreviation} style={{padding:13,border:"1px solid "+C.line,borderRadius:10,background:C.panel,minWidth:0}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span style={{fontSize:12,fontWeight:650}}>{contest.sequence}. {contest.state}</span><span style={{fontSize:9,color:C.blue}}>DNC APPROVED</span></div>
+            <div style={{fontFamily:"Georgia,serif",fontSize:22,marginTop:8,color:C.ink}}>{new Date(contest.date+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})}</div>
+            <div className="ec-muted" style={{fontSize:10,lineHeight:1.5,marginTop:7}}>{contest.notes}</div>
+            <a className="ec-source" href={contest.sourceUrl} target="_blank" rel="noreferrer" style={{display:"inline-block",fontSize:10,marginTop:9}}>Official DNC approval ↗</a>
+          </article>)}
+        </div>
+        <div className="ec-muted" style={{fontSize:10,lineHeight:1.55,marginTop:12}}>State election-office calendars and party implementation are checked separately. No DNC party date is automatically treated as a state-administered primary.</div>
+      </section>}
       {office==="president" && <section className="ec-card" style={{padding:20,marginTop:14}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
           <div><div className="ec-eyebrow">Official election calendar · partial</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Presidential primaries already on the calendar.</h2><p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:650}}>A verified subset of dates published by state election authorities. This is not a complete national calendar; states not shown remain unverified, not unscheduled.</p></div>
