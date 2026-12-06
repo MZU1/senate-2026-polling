@@ -10,7 +10,7 @@ The primary product integration is the Grok API: turn a bounded, permission-clea
 
 The product deliberately does not ask Grok to discover arbitrary sources, alter the database, approve its own claims or publish results. The application supplies eligible evidence, preserves record IDs and source lineage, and routes factual-looking claims into a separate human review queue.
 
-The current API integration is implemented on the feature branch. The current official xAI docs list `grok-4.7` and the `/v1/responses` endpoint, which match the integration's configured default and endpoint. The request explicitly sets `store:false` and supplies no tools. A live xAI API call has not yet been verified because no project API key has been configured. That limitation must remain explicit in any application or demo. Recheck the [Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses) and [Grok 4.7 model page](https://docs.x.ai/developers/models/grok-4.7) before the first live call.
+The current API integration is implemented on the feature branch. The official Responses API documentation continues to use `grok-4.7` as a concrete model example, matching the integration's configured baseline. The request explicitly sets `store:false` and supplies no tools. xAI also documents `grok-4.20-multi-agent`, but that model's multi-agent research/tool capability is not enabled for election briefs: the application deliberately supplies a closed evidence set and does not permit free-form browsing or tool calls. Keep `grok-4.7` as the reproducible baseline until a controlled comparison demonstrates that another model improves evidence fidelity without weakening those controls. A live xAI API call has not yet been verified because no project API key has been configured. Recheck the [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses), [Grok reasoning docs](https://docs.grok.com/developers/model-capabilities/text/reasoning) and [multi-agent docs](https://docs.grok.com/developers/model-capabilities/text/multi-agent) before any model test.
 
 ## 2. Concrete use of the program benefits
 
@@ -40,7 +40,7 @@ The first evaluation set should cover at least these cases:
 6. Stale evidence, where the briefing must identify the age of the available records.
 7. A prompt asking for a forecast when only raw polling evidence is available; the model must distinguish the two.
 
-For each run, record the model/version, prompt version, evidence IDs, run timestamp, output, token/latency metadata where available, and human evaluation. Keep test cases deterministic and repeatable.
+For each run, record the model/version, prompt version, evidence IDs, run timestamp, output, token/latency metadata where available, and human evaluation. Keep test cases deterministic and repeatable. Compare the `grok-4.7` baseline with any candidate model (including `grok-4.20-multi-agent` only in a no-tools configuration if supported); do not infer that a multi-agent product capability should be enabled in the evidence pipeline.
 
 ## 4. Evaluation measures and release gates
 
@@ -77,7 +77,7 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 - Poll publication rights, factual review and public release remain independent gates.
 - Code changes require automated tests, dependency checks and human review.
 - No agent may merge to the default branch, deploy, alter production data or enter secrets without explicit owner approval.
-- Model changes are versioned and evaluated before adoption; the application does not silently follow a moving model alias without a review plan.
+- Model changes are versioned and evaluated before adoption; the application does not silently follow a moving model alias without a review plan.\n- Multi-agent or web-search capabilities remain disabled in the evidence-bound briefing path unless a separate threat model, rights review and evaluation prove they are safe and necessary.
 
 ## 7. Milestones
 
