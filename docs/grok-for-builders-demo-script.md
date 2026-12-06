@@ -11,12 +11,12 @@
 - Do not display API keys, reviewer tokens, private reviewer email addresses, raw payloads or internal secrets.
 - Confirm the current Grok model and API behavior; do not imply a live API test if no project API key has been configured.
 - Make sure every on-screen record has an explicit provenance and rights status.
-- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true so the reviewer console displays the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner.
+- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true so both the election UI and reviewer console display the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner. Confirm it remains visible on every screen and at mobile widths.
 - Keep production and public-release controls untouched.
 
 ## 0:00–0:35 — The problem
 
-**Show:** U.S. Election Center 2028 map and election selector.
+**Show:** U.S. Election Center 2028 map and election selector. If the demo uses fixtures, the persistent synthetic-data banner must be visible before any data is shown. Do not imply that the current build has live 2028 polling.
 
 **Say:**  
 “Election data is scattered across pollsters, state election authorities, candidate filings and party calendars. The hard part is not just summarizing information. It is keeping polls, forecasts, candidate registration, ballot access, source rights and AI-generated interpretation separate. This project makes those distinctions explicit.”
@@ -37,7 +37,7 @@
 **Say:**  
 “Grok is the synthesis layer. It receives a bounded set of eligible evidence records and produces a concise briefing with exact poll references. It is not allowed to browse freely, write to the database, approve its own claims or publish the answer.”
 
-**Demonstrate:** request a briefing for the selected race, then open one cited poll. If the live xAI API is not enabled in staging, use a clearly labelled recorded fixture; do not pretend it is a live model response.
+**Demonstrate:** request a briefing only if an explicitly approved live xAI staging key and Access policy have been configured. Otherwise use a clearly labelled recorded/mock fixture and explain that no live model call is being made. Open one cited synthetic poll and verify the banner remains visible.
 
 ## 2:10–3:10 — Human review gate
 
@@ -87,3 +87,15 @@
 - [Synthetic staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
 - [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md)
+
+
+## Demo safety checklist (complete immediately before recording)
+
+- [ ] Build both election UI and reviewer console with `VITE_SYNTHETIC_REVIEW_MODE=true`.
+- [ ] Confirm the synthetic banner is visible on the election screen, reviewer queue, claim details and narrow/mobile viewport.
+- [ ] Confirm every fixture uses fictional names and reserved `.example` source URLs.
+- [ ] Confirm no live polling feed or real 2028 poll is mixed into the fixture dataset.
+- [ ] Confirm the Grok segment is labelled either LIVE xAI STAGING CALL (only with approved key and recorded evidence) or RECORDED SYNTHETIC FIXTURE.
+- [ ] Confirm no credentials, JWTs, cookies, database URLs, private rights documents or reviewer personal details appear.
+- [ ] Record the exact Git commit, CI run and build flags used for the demo.
+- [ ] Rehearse the full five-minute script once without recording; stop if any screen contradicts the stated status.
