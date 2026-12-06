@@ -15,6 +15,8 @@ async function main() {
   const published = calls[0];
   await store.getPublishedPollsForRace("senate_2028", null, true);
   const allGeographies = calls[1];
+  await store.getModelEligiblePollsForRace("senate_2028", null, true);
+  const modelEligible = calls[2];
   const checks: Array<[string, boolean]> = [
     ["public query filters to explicitly approved records", published.sql.includes("p.review_status = 'approved'")],
     ["public query filters to reuse-cleared licences", published.sql.includes("p.source_license IN ('CC-BY-4.0','public-domain','permission')")],
@@ -25,6 +27,7 @@ async function main() {
     ["race and national geography remain parameterized", published.sql.includes("p.race_id = $1") && published.sql.includes("p.geographic_id IS NOT DISTINCT FROM $2") && published.params[0] === "president_2028" && published.params[1] === null],
     ["public query joins the race registry to preserve election chamber", published.sql.includes("LEFT JOIN races r") && published.sql.includes("r.chamber")],
     ["all-geography query keeps the race filter and uses a parameterized opt-in", allGeographies.sql.includes("p.race_id = $1") && allGeographies.sql.includes("$3::boolean OR p.geographic_id IS NOT DISTINCT FROM $2") && allGeographies.params[0] === "senate_2028" && allGeographies.params[2] === true],
+    ["model evidence query requires model-input rights without requiring public-display rights", modelEligible.sql.includes("rights_scope @> ARRAY['internal_storage','model_input']::text[]") && !modelEligible.sql.includes("rights_scope @> ARRAY['internal_storage','public_display']::text[]")],
   ];
   let failed = false;
   for (const [label, ok] of checks) {
