@@ -101,7 +101,7 @@ A live provider call is a separate action from the offline UI:
 
 ## 7. Evidence bundle checklist
 
-- [ ] Successful headless Chromium browser-acceptance run with screenshots and video artifact, including the reviewer-route offline guard and zero API requests.
+- [x] Successful headless Chromium browser-acceptance run with screenshots and video artifact, including the reviewer-route offline guard and zero API requests: [CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214).
 - [ ] Local desktop screenshot from a manual browser rehearsal, if available.
 - [ ] Local mobile screenshot from a manual browser rehearsal, if available.
 - [ ] Short narrated screen recording from the actual local build.
