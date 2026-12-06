@@ -30,7 +30,7 @@ export interface ElectionAnalystResult {
 export function auditPollCitations(answer: string, evidencePollIds: string[]) {
   const allowed = new Set(evidencePollIds);
   const cited = new Set<string>();
-  for (const match of answer.matchAll(/\[(poll-[A-Za-z0-9_-]+)\]/g)) cited.add(match[1]);
+  for (const match of answer.matchAll(/\[(poll_[A-Fa-f0-9]{8})\]/g)) cited.add(match[1]);
   const validPollIds = [...cited].filter(id => allowed.has(id)).sort();
   const invalidPollIds = [...cited].filter(id => !allowed.has(id)).sort();
   return { validPollIds, invalidPollIds, hasUnverifiedCitations: invalidPollIds.length > 0 };
