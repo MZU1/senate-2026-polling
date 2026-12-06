@@ -64,17 +64,19 @@ export const ELECTION_2028_READINESS: ElectionReadinessItem[] = [
     area: "contest_roster",
     status: "cycle_data_pending",
     requiredEvidence: [
-      "Verified regular-election seat list for the 2028 cycle",
+      "Official U.S. Senate Class III roster for seats with terms expiring January 3, 2029",
+      "State-level confirmation of each expected regular 2028 contest",
       "Separately verified special-election designations and dates",
       "Official state election authority confirmation for each contest",
     ],
     authorities: [
+      { name: "U.S. Senate Class III roster", url: "https://www.senate.gov/senators/Class_III.htm", role: "Official Senate class and term-expiration reference; identifies expected regular seat cycle, not state-certified ballot contests" },
       { name: "Federal Election Commission election dates", url: "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/election-dates/", role: "Federal and state election-date reference" },
       { name: "State election authorities", url: "https://www.usa.gov/voting", role: "Official state contest, filing and ballot information" },
     ],
     reviewedAt: REVIEWED_AT,
     publishable: false,
-    note: "The Senate race roster, including special elections, remains unpopulated pending authoritative cycle verification.",
+    note: "The official Senate Class III roster identifies 34 expected regular seats with terms expiring January 3, 2029. Each state must still confirm its 2028 contest, primary calendar, filing deadlines and ballot certification. Possible special elections in other classes remain separate and unconfirmed."
   },
   {
     id: "senate-2028-primary-calendar",
