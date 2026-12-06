@@ -38,6 +38,8 @@ const modern = rowToPoll({
   provider_source_url: "https://pollingforecast.com/data/123",
   original_source_url: "https://emersoncollegepolling.com/example",
   source_license: "CC-BY-4.0",
+  rights_evidence_url: "https://pollingforecast.com/licence",
+  rights_scope: ["internal_storage", "public_display", "model_input"],
   source_grade: "A",
   source_type: "aggregator_record",
   retrieved_at: "2026-08-04T10:30:00.000Z",
@@ -62,6 +64,7 @@ const legacy = rowToPoll({
 const checks: Array<[string, boolean]> = [
   ["provider and original source are mapped separately", modern.provenance?.providerId === "polling_forecast" && modern.provenance?.originalSourceUrl === baseRow.source_url],
   ["licence and source grade survive the database mapping", modern.provenance?.license === "CC-BY-4.0" && modern.provenance?.sourceGrade === "A"],
+  ["rights evidence and allowed-use scopes survive the database mapping", modern.provenance?.rightsEvidenceUrl === "https://pollingforecast.com/licence" && modern.provenance?.rightsScope?.includes("model_input") === true],
   ["retrieval and parser audit fields survive the mapping", modern.provenance?.retrievedAt === "2026-08-04T10:30:00.000Z" && modern.provenance?.parserVersion === "polling-forecast-v1"],
   ["legacy rows are not silently marked rights-cleared", legacy.provenance?.license === "unknown" && legacy.provenance?.reviewStatus === "legacy_unreviewed"],
   ["sample method and frame survive the database mapping", modern.methodologyDisclosure?.sampleMethod === "non_probability" && modern.methodologyDisclosure?.sampleFrame === "Opt-in online panel"],
