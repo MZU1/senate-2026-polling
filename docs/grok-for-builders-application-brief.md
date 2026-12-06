@@ -107,7 +107,13 @@ Use synthetic or explicitly cleared records in screenshots and demos. Never impl
 - Recheck xAI model/API compatibility and application requirements immediately before submission.
 - Keep production deployment, public launch and live migrations separate from the application process.
 
-## 11. Honest current status
+## 11. Grok for Builders program fit
+
+The project uses the Grok API as its primary model integration for evidence-bounded election briefings. The concrete model-evaluation and feedback workflow is documented in the [Grok for Builders usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md). It covers citation integrity, evidence support, abstention when no eligible polls exist, race isolation, rights isolation, freshness disclosure and version-to-version evaluation.
+
+The plan distinguishes implemented functionality from proposed use of Grok Build, early model access and direct team feedback. It does not claim that every Ultra capability is integrated. The live xAI API call remains unverified until a project API key is configured and a controlled test is run.
+
+## 12. Honest current status
 
 The Grok analysis and human-review architecture is implemented on the feature branch, and the complete CI pipeline now includes passing PostgreSQL, least-privilege, fail-closed HTTP and signed-JWT HTTP integration evidence. The application is not yet a production election service: source rights and 2028 state guidance remain incomplete in places, live xAI API behavior has not been tested with a project API key, staging has not been activated, and the newest CI extensions remain pending until confirmed.
 
