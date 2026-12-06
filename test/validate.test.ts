@@ -15,6 +15,14 @@ const goodPoll: RawPollRecord = {
 
 const cases: Array<[string, RawPollRecord, boolean]> = [
   ["valid poll passes", goodPoll, true],
+  ["synthetic-only responses are not accepted as a human poll", {
+    ...goodPoll,
+    methodologyDisclosure: { sampleMethod: "ai_generated", aiUsed: true, aiTasks: ["generated survey responses"] },
+  }, false],
+  ["mixed human and AI sample requires and accepts explicit disclosure", {
+    ...goodPoll,
+    methodologyDisclosure: { sampleMethod: "mixed", aiUsed: true, humanResponseCount: 650, aiTasks: ["generated responses"], aiOversight: "Reviewed by research team" },
+  }, true],
   ["aggregator record with cleared licence and full lineage passes", {
     ...goodPoll,
     provenance: {
