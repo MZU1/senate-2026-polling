@@ -114,8 +114,8 @@ The recurring GitHub Actions ingestion schedule is currently disabled because th
 
 ### Public provenance and methodology endpoint — implemented 6 December 2026
 
-- `GET /api/polls/details?raceId=...&geographicId=...` returns approved, reuse-cleared poll records with original source URL, pollster/sponsor, field dates, sample/population, margin of error, candidate shares, AAPOR-aligned methodology fields, licence, source grade, review state and correction lineage.
-- Omitting `geographicId` returns the published records across all geographies for that race; pass an empty value for national geography.
+- `GET /api/polls/details?raceId=...` returns approved, reuse-cleared poll records with original source URL, pollster/sponsor, field dates, sample/population, margin of error, candidate shares, AAPOR-aligned methodology fields, licence, source grade, review state and correction lineage.
+- Omit `geographicId` to return all geographies for the race; pass `geographicId=` for national-only records or a geography code (for example `IA`) to filter to one geography. The response includes `geographyScope` (`all`, `national` or `specific`) so an all-geographies result is not confused with national polling.
 - The response is built through a strict public projection. Internal provider identifiers, raw excerpts, parser versions, raw payload hashes and private provider URLs are not exposed.
 - A fixture-backed test verifies attribution and methodology retention and checks that internal ingestion metadata is excluded.
 - The 2028 screen now explains the public disclosure standard, but it remains an honest setup view: the frontend is not yet connected to a live 2028 polling feed.
