@@ -216,7 +216,7 @@ const server = http.createServer(async (req, res) => {
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
       if (!isValidPollReviewId(pollId)) return sendJson(req, res, 400, { error: "invalid poll id" });
 
-      const outcome = await runReviewTransaction(await db().connect(), async client => {
+      const outcome = await runReviewTransaction<{ status: number; body: Record<string, unknown> }>(await db().connect(), async client => {
         const selected = await client.query("SELECT p.*, r.chamber FROM polls p LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id WHERE p.poll_id = $1 FOR UPDATE OF p", [pollId]);
         if (selected.rows.length === 0) return { commit: false, value: { status: 404, body: { error: "poll not found" } } };
         const candidateRows = await client.query(
@@ -280,7 +280,7 @@ const server = http.createServer(async (req, res) => {
       const parsedDecision = parseReviewDecisionInput(body);
       if (!parsedDecision.ok) return sendJson(req, res, 400, { error: parsedDecision.error });
       const decision = parsedDecision.decision;
-      const outcome = await runReviewTransaction(await db().connect(), async client => {
+      const outcome = await runReviewTransaction<{ status: number; body: Record<string, unknown> }>(await db().connect(), async client => {
         const selected = await client.query(
           "SELECT * FROM grok_claim_reviews WHERE id = $1 FOR UPDATE",
           [Number(claimReviewIdPath)]
