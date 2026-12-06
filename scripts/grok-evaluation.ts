@@ -165,6 +165,7 @@ async function runCase(testCase: EvaluationCase, dryRun: boolean) {
     };
   }
 
+  const startedAt = Date.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
   try {
@@ -194,6 +195,7 @@ async function runCase(testCase: EvaluationCase, dryRun: boolean) {
       status: "completed",
       model: MODEL,
       promptHash,
+      latencyMs: Date.now() - startedAt,
       store: false,
       toolsEnabled: false,
       expectedBehavior: testCase.expectedBehavior,
