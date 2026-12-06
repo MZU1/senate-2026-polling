@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health",
+    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities",
     "typecheck": "tsc --noEmit",
     "test:dedupe": "tsx test/dedupe.test.ts",
     "test:emerson": "tsx test/emerson.test.ts",
@@ -27,7 +27,8 @@
     "test:public-poll": "tsx test/public-poll.test.ts",
     "test:election-readiness": "tsx test/election-readiness.test.ts",
     "test:readiness-source-health": "tsx test/readiness-source-health.test.ts",
-    "test:polling-sources": "tsx test/polling-sources.test.ts"
+    "test:polling-sources": "tsx test/polling-sources.test.ts",
+    "test:state-election-authorities": "tsx test/state-election-authorities.test.ts"
   },
   "keywords": [],
   "author": "",
