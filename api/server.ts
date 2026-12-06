@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, rows);
     }
 
-    // Private review queue; currently protected by REVIEW_SECRET. Cloudflare Access integration is not yet wired.
+    // Private review queue; currently protected by Cloudflare Access. Cloudflare Access integration is not yet wired.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
@@ -172,7 +172,7 @@ const server = http.createServer(async (req, res) => {
          GROUP BY p.poll_id, r.chamber ORDER BY p.ingested_at ASC LIMIT $1`,
         [limit]
       );
-      return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows.map(rowToPoll) });
+      return sendJson(req, res, 200, { reviewer: { email: reviewer.email }, pending: rows.map(rowToPoll) });
     }
 
     const reviewPrefix = "/api/admin/polls/";
@@ -219,12 +219,12 @@ const server = http.createServer(async (req, res) => {
         const previousStatus = poll.provenance?.reviewStatus ?? "legacy_unreviewed";
         await client.query("UPDATE polls SET review_status = $2 WHERE poll_id = $1", [pollId, decision.status]);
         await client.query(
-          `INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason)
-           VALUES ($1,$2,$3,$4,$5)`,
-          [pollId, previousStatus, decision.status, REVIEWER_ID, decision.reason.trim()]
+          `INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+          [pollId, previousStatus, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
         );
         await client.query("COMMIT");
-        return sendJson(req, res, 200, { pollId, status: decision.status, reviewedBy: REVIEWER_ID });
+        return sendJson(req, res, 200, { pollId, status: decision.status, reviewedBy: reviewer.email });
       } catch (err) {
         await client.query("ROLLBACK");
         throw err;
@@ -249,7 +249,7 @@ const server = http.createServer(async (req, res) => {
          FROM grok_claim_reviews WHERE status = 'pending' ORDER BY created_at ASC LIMIT $1`,
         [limit]
       );
-      return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows });
+      return sendJson(req, res, 200, { reviewerId: reviewer.email, pending: rows });
     }
 
     const claimReviewPrefix = "/api/admin/grok-claim-reviews/";
@@ -307,18 +307,18 @@ const server = http.createServer(async (req, res) => {
         }
         await client.query(
           `UPDATE grok_claim_reviews
-           SET status = $2, reviewer_id = $3, review_reason = $4, reviewed_at = now()
+           SET status = $2, reviewer_id = $3, review_reason = $4, reviewed_at = now(), reviewer_subject = $5, reviewer_email = $6
            WHERE id = $1`,
-          [claim.id, decision.status, REVIEWER_ID, decision.reason.trim()]
+          [claim.id, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
         );
         await client.query(
           `INSERT INTO grok_claim_review_events
-           (claim_review_id, previous_status, new_status, reviewer_id, reason)
-           VALUES ($1,'pending',$2,$3,$4)`,
-          [claim.id, decision.status, REVIEWER_ID, decision.reason.trim()]
+           (claim_review_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
+           VALUES ($1,'pending',$2,$3,$4,$5,$6)`,
+          [claim.id, decision.status, reviewer.email, decision.reason.trim()]
         );
         await client.query("COMMIT");
-        return sendJson(req, res, 200, { claimReviewId: claim.id, status: decision.status, reviewedBy: REVIEWER_ID });
+        return sendJson(req, res, 200, { claimReviewId: claim.id, status: decision.status, reviewedBy: reviewer.email });
       } catch (err) {
         await client.query("ROLLBACK");
         throw err;
