@@ -110,3 +110,12 @@ The repository has an adapter-based ingestion pipeline, PostgreSQL storage, vali
 The recurring GitHub Actions ingestion schedule is currently disabled because there is no configured deployed API URL or ingestion secret. The workflow can be run manually, but that is not the same as a live automated polling service. The 2028 frontend is currently a safe setup shell and is not yet connected to an active 2028 poll feed.
 
 **Therefore: automated 2028 polling is not live yet.** The next implementation milestone is to introduce provider provenance/licence fields and an approved 2028 race registry, then add a narrowly scoped adapter with fixture-backed tests. The cycle-aware runner now enumerates all database races, while each adapter remains responsible for refusing unsupported cycles. Do not claim that polls update automatically on the public site until the API, database, scheduler and frontend connection have all been deployed and verified end to end.
+
+
+### Public provenance and methodology endpoint — implemented 6 December 2026
+
+- `GET /api/polls/details?raceId=...&geographicId=...` returns approved, reuse-cleared poll records with original source URL, pollster/sponsor, field dates, sample/population, margin of error, candidate shares, AAPOR-aligned methodology fields, licence, source grade, review state and correction lineage.
+- Omitting `geographicId` returns the published records across all geographies for that race; pass an empty value for national geography.
+- The response is built through a strict public projection. Internal provider identifiers, raw excerpts, parser versions, raw payload hashes and private provider URLs are not exposed.
+- A fixture-backed test verifies attribution and methodology retention and checks that internal ingestion metadata is excluded.
+- The 2028 screen now explains the public disclosure standard, but it remains an honest setup view: the frontend is not yet connected to a live 2028 polling feed.
