@@ -43,9 +43,11 @@ This makes the model useful without granting it authority to invent records, sil
 - **Frontend:** React/TypeScript election map and election-center interface.
 - **API:** Node.js HTTP API with separated Grok route, evidence selection, reviewer endpoints and public poll serialization.
 - **Database:** PostgreSQL with migrations and explicit review/audit tables.
-- **Grok integration:** server-side xAI Responses API call; API key stays in server environment; request uses `store:false`; no model tools or browsing are enabled for the briefing request.
+- **Grok integration:** server-side xAI Responses API call; default model `grok-4.7`; API key stays in server environment; request explicitly sends `store:false`; no model tools or browsing are enabled for the briefing request. The current official xAI documentation lists `grok-4.7` and `/v1/responses`; compatibility is checked again before the first live API test.
 - **Reviewer authentication:** Cloudflare Access JWT validation, issuer/audience/signature/time checks, reviewer allowlist and exact HTTPS origin controls.
 - **CI:** automated unit tests, real PostgreSQL 16 integration tests, HTTP integration tests, TypeScript checks, high-severity dependency audits and frontend build.
+
+Official compatibility references checked 2026-12-06: [xAI Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses) and [Grok 4.7 model documentation](https://docs.x.ai/developers/models/grok-4.7). These confirm the documented endpoint and model identifier; they do not substitute for a live API call.
 
 ## 6. Implemented safeguards
 
