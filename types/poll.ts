@@ -72,6 +72,8 @@ export interface PollProvenance {
   reviewStatus: ReviewStatus;
   /** HTTPS link to the exact licence terms or written permission record supporting this use. */
   rightsEvidenceUrl?: string | null;
+  /** Optional public-facing licence/permission URL; never expose the internal evidence link by default. */
+  rightsEvidencePublicUrl?: string | null;
   /** Explicit permitted uses; empty/unknown scopes fail closed for publication and model input. */
   rightsScope?: RightsScope[];
   /** Required when license is permission; ISO date/time the written permission was granted. */
