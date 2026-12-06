@@ -177,7 +177,18 @@ export default function ReviewerConsole() {
               <div style={{background:palette.panel2,borderRadius:9,padding:11}}><div className="rc-muted" style={{fontSize:9}}>RACE · ANALYSIS</div><div style={{fontSize:11,marginTop:5}}>{safeText(item.raceId??item.race_id)} · {safeText(item.analysisId??item.analysis_id)}</div></div>
               <div><div className="rc-muted" style={{fontSize:9}}>CITED POLL IDS</div><div className="rc-pre">{safeText(cited,"None")}</div></div>
               <div><div className="rc-muted" style={{fontSize:9}}>ELIGIBLE CITATIONS</div><div className="rc-pre">{safeText(eligible,"None")}</div></div>
-              <details><summary style={{cursor:"pointer",fontSize:10,color:palette.blue}}>Inspect stored evidence snapshot</summary><pre className="rc-pre">{safeText(evidence)}</pre></details>
+              {Array.isArray(evidence) && evidence.length > 0 && <div style={{display:"grid",gap:7}}>
+                <div className="rc-muted" style={{fontSize:9}}>SOURCE EVIDENCE</div>
+                {evidence.map((entry:any,i:number)=>{
+                  const href = typeof entry?.sourceUrl === "string" && entry.sourceUrl.startsWith("https://") ? entry.sourceUrl : null;
+                  return <div key={entry.pollId??i} style={{padding:10,border:"1px solid "+palette.line,borderRadius:8}}>
+                    <div style={{fontSize:11,fontWeight:650}}>{safeText(entry.pollsterName,"Unknown pollster")} · {safeText(entry.pollId)}</div>
+                    <div className="rc-muted" style={{fontSize:10,marginTop:4}}>Field dates: {safeText([entry.fieldStart,entry.fieldEnd].filter(Boolean).join(" – "))} · n={safeText(entry.sampleSize)} · {safeText(entry.population)}</div>
+                    {href && <a href={href} target="_blank" rel="noreferrer" style={{fontSize:10,display:"inline-block",marginTop:6}}>Open cited poll source ↗</a>}
+                  </div>;
+                })}
+              </div>}
+              <details><summary style={{cursor:"pointer",fontSize:10,color:palette.blue}}>Inspect complete stored evidence snapshot</summary><pre className="rc-pre">{safeText(evidence)}</pre></details>
             </div>}
 
             {source && <div style={{fontSize:10,marginTop:12}}><a href={source} target="_blank" rel="noreferrer">Open original source ↗</a></div>}
