@@ -18,7 +18,6 @@ async function main(): Promise<void> {
         "x-origin-verify": "attacker-forged-value",
         "x-forwarded-host": "attacker.example",
       },
-      body: JSON.stringify({ question: "synthetic" }),
     });
     const response = await worker.fetch(request, {
       API_ORIGIN: "https://private-origin.example.test",
