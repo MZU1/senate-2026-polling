@@ -65,7 +65,7 @@ const REVIEWER_AUTH = createConfiguredReviewerAuthenticator({
   audience: process.env.CF_ACCESS_AUDIENCE ?? "",
   allowedEmails: (process.env.REVIEWER_EMAILS ?? "").split(",").map(value => value.trim()).filter(Boolean),
   allowedOrigins: ALLOWED_ORIGINS,
-  schemaReady: process.env.REVIEWER_SCHEMA_VERSION === "007",
+  schemaReady: process.env.REVIEWER_SCHEMA_VERSION === "008",
 });
 
 if (!INGEST_SECRET) {
