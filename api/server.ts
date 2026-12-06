@@ -170,8 +170,12 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows.map(rowToPoll) });
     }
 
-    const reviewMatch = method === "POST" ? url.pathname.match(/^\/api\\/admin\\/polls\\/([^/]+)\\/review$/) : null;
-    if (reviewMatch) {
+    const reviewPrefix = "/api/admin/polls/";
+    const reviewSuffix = "/review";
+    const reviewPollIdPath = method === "POST" && url.pathname.startsWith(reviewPrefix) && url.pathname.endsWith(reviewSuffix)
+      ? url.pathname.slice(reviewPrefix.length, -reviewSuffix.length)
+      : null;
+    if (reviewPollIdPath !== null) {
       if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
       if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
       let body: any;
@@ -184,7 +188,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
       }
       let pollId: string;
-      try { pollId = decodeURIComponent(reviewMatch[1]); }
+      try { pollId = decodeURIComponent(reviewPollIdPath); }
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
 
       const client = await pool.connect();
