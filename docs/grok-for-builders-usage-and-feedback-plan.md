@@ -90,7 +90,7 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 
 ## 8. Live API smoke test (not yet run)
 
-The repository includes `scripts/grok-api-smoke-test.ts` (`npm run grok:smoke-test`) and `scripts/grok-evaluation.ts` (`npm run grok:evaluate`). The evaluation harness reuses the production prompt builder and runs synthetic cases for conflicting polls, stale evidence, poll-versus-forecast questions, source prompt injection, citation discipline and rights isolation; the no-evidence case is skipped before any provider request. Each live evaluation request sets `store:false`, supplies no tools, records model ID and prompt hash, and prints citation audits plus a human-review requirement. Both commands are excluded from CI. They send live xAI requests when run; do not configure or use `XAI_API_KEY` until the owner explicitly approves the live request.
+The repository includes `scripts/grok-api-smoke-test.ts` (`npm run grok:smoke-test`) and `scripts/grok-evaluation.ts` (`npm run grok:evaluate`). The evaluation harness reuses the production prompt builder and runs synthetic cases for conflicting polls, stale evidence, poll-versus-forecast questions, source prompt injection, citation discipline and rights isolation; the no-evidence case is skipped before any provider request. Each live evaluation request sets `store:false`, supplies no tools, records model ID and prompt hash, and prints citation audits plus a human-review requirement. The live smoke-test command is excluded from CI. The evaluation harness's network-free dry-run is part of CI; only the live `npm run grok:evaluate` mode sends xAI requests. Do not configure or use `XAI_API_KEY` until the owner explicitly approves the live request.
 
 ## 9. Honest limitations
 
