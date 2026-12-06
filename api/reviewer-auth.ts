@@ -40,7 +40,8 @@ export function createConfiguredReviewerAuthenticator(
       }
       const assertion = req.headers["cf-access-jwt-assertion"];
       if (typeof assertion !== "string" || !assertion.trim()) return null;
-      return verify(assertion);
+      try { return await verify(assertion); }
+      catch { return null; }
     },
   };
 }
