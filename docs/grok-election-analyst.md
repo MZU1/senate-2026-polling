@@ -1,6 +1,6 @@
 # Grok Election Analyst — integration design and safety contract
 
-Status: backend service implemented and fixture-tested; not yet connected to a public route or UI.  
+Status: backend service and POST API route implemented; fixture tests added. Frontend panel and live provider verification remain pending.  
 Provider: xAI Responses API.  
 Default model: `grok-4.7` (overridable with `XAI_MODEL`).  
 Credential: server-side `XAI_API_KEY` only.
