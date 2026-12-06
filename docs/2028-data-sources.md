@@ -39,11 +39,13 @@ TIGER/Line files provide geographic boundaries and entity codes; they do not pro
 
 ### State election authorities
 
-State election offices are the primary reference for state-specific candidate filing, ballot access and certified election information. The USAGov voting portal links users to official state election information:
+State election offices are the primary reference for state-specific candidate filing, ballot access and certified election information. Use these directories to locate the relevant authority, then cite the state office itself for the fact being published:
 
-- https://www.usa.gov/voting
+- U.S. Election Assistance Commission state directory: https://www.eac.gov/voters/register-and-vote-in-your-state
+- NASS Can I Vote directory: https://www.nass.org/can-I-vote
+- USAGov voting portal: https://www.usa.gov/voting
 
-Use state sources to verify ballot access and official results, rather than inferring a candidate's ballot status from campaign-finance registration alone.
+The EAC explicitly notes that its state summaries are pulled from state websites and that users should verify timelines with the linked state and local sources. Use state sources to verify ballot access and official results, rather than inferring a candidate's ballot status from campaign-finance registration alone.
 
 ## Polling source rules
 
@@ -77,3 +79,8 @@ The AAPOR Transparency Initiative is a separate voluntary recognition programme 
 - State primary dates and ballot-access deadlines.
 
 A missing value is preferable to a plausible-looking guess. The election catalogue in `config/elections.ts` defines the three offices and their geography levels only; it is not evidence that any race or poll is populated.
+
+
+## Current provider decision register
+
+The maintained source acceptance matrix is at [source-acceptance-matrix.md](source-acceptance-matrix.md). It distinguishes official reference directories from polling providers and records why no third-party provider is currently approved for unattended 2028 ingestion. Recheck provider endpoint, row-level licence, cycle coverage and source lineage before enabling any adapter.
