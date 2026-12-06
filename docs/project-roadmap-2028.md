@@ -11,13 +11,13 @@
 | 1. Product and data foundations | Election/race model, candidate registries, calendars, state readiness and data operations structure | Implemented; continue source verification |
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
-| 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | In progress; unit/adapter tests passing in prior CI; latest CI running |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 006/007, concurrent decisions, stale claims, audit-write rollback and transaction isolation | In progress; PostgreSQL 16 CI integration suite passes; HTTP auth tests added and running |
-| 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Not started; requires controlled staging infrastructure and explicit approval for activation |
-| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, known limitations and application narrative | In progress; technical documentation accumulating |
+| 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback and transaction isolation | In progress; poll transaction tests pass; Grok claim concurrency/eligibility tests added, awaiting CI |
+| 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook prepared; activation requires explicit approval |
+| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
-## Current work completed in phase 4
+## Current work completed in phases 4–5
 
 - Reviewer authentication verifies Cloudflare Access identity server-side and fails closed.
 - Exact HTTPS origin allowlist and JSON-only mutation checks.
@@ -26,16 +26,20 @@
 - Expected policy rejections explicitly roll back; unexpected query/audit failures roll back; client release occurs in all paths.
 - Grok claim approval locks eligible cited poll rows with `FOR SHARE` while rechecking publication/licence eligibility.
 - Transaction lifecycle tests cover commit, expected rollback, audit-event insertion failure and rollback failure/client release.
-- Root and web high-severity dependency audit gates remain part of CI.
+- PostgreSQL 16 integration tests pass in CI for migration execution, poll decision/audit atomicity, rollback after audit constraint failure, concurrent reviewer row locking, stale decision rejection, and append-only audit triggers.
+- HTTP integration tests pass for unauthenticated reviewer queue and mutation requests failing closed before database initialization.
+- Reviewer auth adapter tests cover injected valid/invalid identity, same-origin JSON mutations, invalid origin/content type, insecure origin configuration, and verifier infrastructure failure.
+- Additional PostgreSQL tests now cover concurrent Grok claim approval versus cited-poll revocation and wrong-race/revoked citation rejection; these are awaiting CI confirmation.
+- Staging runbook documents isolated secrets/database, Cloudflare Access policy, origin bypass tests, migrations, rollback, reviewer walkthrough and go/no-go gates. It does not activate staging.
 
 ## Next execution steps
 
-1. Confirm latest CI passes on the active feature branch.
-2. Add an isolated PostgreSQL integration test environment (separate disposable database/schema; never production) and run migrations 006/007 there.
-3. Exercise real SQL behavior: row locks, concurrent/stale decisions, same-race cited-poll eligibility, audit-event atomicity, rollback, and repeat decisions.
-4. Add HTTP-level tests for protected queue/decision routes and ensure unauthenticated requests do not initialize the database pool.
-5. Produce a staging runbook with exact Cloudflare policies, origin bypass tests, secret inventory and rollback checklist.
-6. Assemble the application/demo evidence package, including CI links, architecture, provenance/rights controls and limitations.
+1. Confirm CI for the new Grok claim concurrency and eligibility tests passes.
+2. Add authenticated HTTP route tests through a test-only dependency injection seam, without adding any production bypass.
+3. Review database role privileges and ensure application credentials cannot mutate or disable append-only audit triggers.
+4. Confirm the full CI suite (unit, PostgreSQL, HTTP, TypeScript, dependency audit and frontend build) passes on one commit.
+5. Present the staging runbook for approval before provisioning staging services or entering secrets.
+6. Continue assembling the application/demo evidence package, including CI links, architecture, provenance/rights controls and known limitations.
 
 ## Non-negotiable publication and safety gates
 
