@@ -26,7 +26,8 @@
     "test:publication-store": "tsx test/publication-store.test.ts",
     "test:public-poll": "tsx test/public-poll.test.ts",
     "test:election-readiness": "tsx test/election-readiness.test.ts",
-    "test:readiness-source-health": "tsx test/readiness-source-health.test.ts"
+    "test:readiness-source-health": "tsx test/readiness-source-health.test.ts",
+    "test:polling-sources": "tsx test/polling-sources.test.ts"
   },
   "keywords": [],
   "author": "",
