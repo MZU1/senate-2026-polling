@@ -116,6 +116,8 @@ Grok claim extraction is heuristic. Citation-ID validation proves that a cited I
 
 The [synthetic Grok evaluation scorecard](grok-evaluation-human-review-scorecard-template.md) defines how any future live synthetic responses will be scored by a human; it is a blank rubric, not completed evaluation evidence.
 
+The complete presentation boundary is shown in the [demo architecture and evidence map](grok-for-builders-demo-architecture.md), including the offline browser lane, CI-backed engineering lane and optional live synthetic Grok proof.
+
 ## 9. Local-first demo flow
 
 The actual browser demonstration uses the election interface's offline synthetic mode. It shows the map/race navigation, fictional poll cards, source/evidence concepts and the persistent synthetic-data warning. In this mode the frontend loads bundled fixtures, makes no polling API request and disables the live Grok action. It must not be narrated as a live end-to-end Grok workflow.
