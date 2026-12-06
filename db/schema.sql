@@ -69,6 +69,21 @@ CREATE TABLE polls (
   weighting_note      TEXT,
   data_quality_note   TEXT,
   limitations_note    TEXT,
+  rights_evidence_url TEXT,
+  rights_scope        TEXT[] NOT NULL DEFAULT '{}' CHECK (rights_scope <@ ARRAY[
+    'automated_retrieval','internal_storage','public_display','model_input',
+    'commercial_use','crosstab_use','questionnaire_use'
+  ]::TEXT[]),
+  permission_granted_at TIMESTAMPTZ,
+  CHECK (rights_evidence_url IS NULL OR rights_evidence_url ~ '^https://'),
+  CHECK (
+    source_license <> 'permission'
+    OR (
+      rights_evidence_url IS NOT NULL
+      AND permission_granted_at IS NOT NULL
+      AND rights_scope @> ARRAY['internal_storage']::TEXT[]
+    )
+  ),
   FOREIGN KEY (race_id, geographic_id) REFERENCES races(race_id, geographic_id)
 );
 CREATE INDEX idx_polls_race ON polls (race_id, geographic_id);
