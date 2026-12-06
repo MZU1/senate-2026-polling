@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { auditPollCitations, generateElectionBrief } from "../integrations/grok/election-analyst";
+import { auditClaimCitationCoverage, auditPollCitations, generateElectionBrief } from "../integrations/grok/election-analyst";
 import type { Poll } from "../types/poll";
 
 function poll(overrides: Partial<Poll> = {}): Poll {
@@ -58,7 +58,18 @@ async function main() {
 
   assert.equal(result.model, "grok-4.7");
   assert.equal(result.pollCount, 1);
+  assert.equal(result.claimCitationAudit.coveragePercent, 100);
+  assert.equal(result.claimCitationAudit.hasUncitedClaims, false);
   assert.deepEqual(result.citationAudit, { validPollIds: ["poll_1234abcd"], invalidPollIds: [], hasUnverifiedCitations: false });
+  assert.deepEqual(auditClaimCitationCoverage(
+    "A narrow lead is reported [poll_1234abcd].\\nThe race remains competitive without a source.",
+    ["poll_1234abcd"],
+  ), {
+    checkedSentences: 2, citedSentences: 1,
+    uncitedSentences: ["The race remains competitive without a source."],
+    coveragePercent: 50, hasUncitedClaims: true,
+  });
+  assert.equal(auditClaimCitationCoverage("## Summary\\nSources:\\n- https://example.com", []).checkedSentences, 0);
   assert.deepEqual(auditPollCitations("Lead [poll_1234abcd], but source [poll_deadbeef].", ["poll_1234abcd"]), {
     validPollIds: ["poll_1234abcd"], invalidPollIds: ["poll_deadbeef"], hasUnverifiedCitations: true,
   });
