@@ -61,6 +61,7 @@ async function main(): Promise<void> {
     CF_ACCESS_AUDIENCE: "",
     REVIEWER_EMAILS: "",
     REVIEWER_SCHEMA_VERSION: "",
+    XAI_API_KEY: "",
   });
   child.stdout?.on("data", chunk => { output += chunk.toString(); });
   child.stderr?.on("data", chunk => { output += chunk.toString(); });
@@ -78,7 +79,18 @@ async function main(): Promise<void> {
     });
     assert.equal(decision.status, 503, "review mutation must fail closed when Access and schema config are absent");
     assert.deepEqual(await decision.json(), { error: "review authentication unavailable or unauthorized" });
-    console.log("PASS - unconfigured reviewer HTTP routes fail closed before database initialization");
+
+    const unauthenticatedGrok = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://review.example.test" },
+      body: JSON.stringify({ question: "Summarize the synthetic evidence", raceId: "senate_2028", geographicId: "AZ" }),
+    });
+    assert.equal(unauthenticatedGrok.status, 503,
+      "Grok analysis must fail closed when application-level Access configuration is absent");
+    assert.deepEqual(await unauthenticatedGrok.json(), {
+      error: "Grok analysis authentication unavailable or unauthorized",
+    });
+    console.log("PASS - unconfigured reviewer and Grok HTTP routes fail closed before database initialization");
   } finally {
     await stopServer(child);
   }
@@ -195,6 +207,14 @@ async function main(): Promise<void> {
     });
     assert.equal(noToken.status, 401, "configured reviewer route must reject a missing Access assertion");
 
+    const unauthenticatedGrok = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://review.example.test" },
+      body: JSON.stringify({ question: "Summarize the synthetic evidence", raceId: "senate_2028", geographicId: "AZ" }),
+    });
+    assert.equal(unauthenticatedGrok.status, 401,
+      "configured Grok endpoint must reject requests without a Cloudflare Access assertion");
+
     const validToken = makeToken(issuer);
     if (databasePool) {
       const queue = await fetch(`${baseUrl}/api/admin/review-queue`, {
@@ -227,6 +247,33 @@ async function main(): Promise<void> {
       body: JSON.stringify({ status: "approved", reason: "A valid reason for this review" }),
     });
     assert.equal(wrongOrigin.status, 403, "valid JWT must not bypass the mutation origin allowlist");
+
+    const grokWrongOrigin = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://attacker.example",
+        "cf-access-jwt-assertion": validToken,
+      },
+      body: JSON.stringify({ question: "Summarize the synthetic evidence", raceId: "senate_2028", geographicId: "AZ" }),
+    });
+    assert.equal(grokWrongOrigin.status, 403,
+      "valid Access JWT must not bypass the Grok endpoint mutation Origin allowlist");
+
+    const authenticatedGrokWithoutProviderKey = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://review.example.test",
+        "cf-access-jwt-assertion": validToken,
+      },
+      body: JSON.stringify({ question: "Summarize the synthetic evidence", raceId: "senate_2028", geographicId: "AZ" }),
+    });
+    assert.equal(authenticatedGrokWithoutProviderKey.status, 503,
+      "valid Access identity reaches the route, which safely reports that no xAI key is configured");
+    assert.deepEqual(await authenticatedGrokWithoutProviderKey.json(), {
+      error: "Grok analysis is not configured",
+    });
 
     if (databasePool && scopedDatabaseUrl) {
       const approved = await fetch(`${baseUrl}/api/admin/polls/poll_http_fixture/review`, {
