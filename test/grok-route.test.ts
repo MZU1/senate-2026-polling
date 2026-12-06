@@ -28,7 +28,7 @@ limited = true;
 const throttled = await handleGrokBriefRoute(deps);
 assert.equal(throttled.status, 429); assert.equal((throttled.body as { retryAfterMs: number }).retryAfterMs, 12_000); assert.equal(reads, 0);
 limited = false;
-const noEvidence = await handleGrokBriefRoute({ ...deps, generate: async () => { throw new Error("no_approved_publishable_polls_for_race"); } });
+const noEvidence = await handleGrokBriefRoute({ ...deps, generate: async () => { throw new Error("no_approved_model_eligible_polls_for_race"); } });
 assert.equal(noEvidence.status, 422); assert.match((noEvidence.body as { error: string }).error, /No approved, licence-cleared polls/); assert.equal(reads, 1);
 const ok = await handleGrokBriefRoute(deps);
 assert.equal(ok.status, 200); assert.deepEqual(ok.body, { answer: "A fixture-backed answer." }); assert.equal(reads, 2); assert.equal(generated, 1);
