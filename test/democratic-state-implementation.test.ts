@@ -10,7 +10,7 @@ for(const row of DEMOCRATIC_STATE_IMPLEMENTATION_2028){
  assert.equal(row.publishable,false);
 }
 assert.equal(getDemocraticStateImplementation("nv")?.status,"state_law_date_matches_party_date");
-assert.ok(getDemocraticStateImplementation("NV")?.currentStateLawSummary.includes("October 1–15, 2027"));
+assert.ok(getDemocraticStateImplementation("NV")?.filingOrNoticeMilestones.some(item=>item.includes("October 1–15, 2027")));
 assert.equal(getDemocraticStateImplementation("NH")?.status,"state_law_may_force_earlier_date");
 assert.ok(getDemocraticStateImplementation("NH")?.currentStateLawSummary.includes("Secretary of State"));
 assert.equal(getDemocraticStateImplementation("NM")?.status,"state_law_date_differs_party_process_required");
