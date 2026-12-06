@@ -3,6 +3,8 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import type { Poll } from "../types/poll";
 import { handleGrokBriefRoute } from "../api/grok-route";
+
+async function main() {
 const validBody = { question: "What do these polls suggest?", raceId: "senate_2028", geographicId: "AZ" };
 const fixturePolls: Poll[] = [] as unknown as Poll[];
 let reads = 0, generated = 0, limited = false;
@@ -46,4 +48,6 @@ try {
   assert.equal(response.status, 200); assert.equal(response.headers.get("access-control-allow-origin"), "https://election.example");
   assert.deepEqual(await response.json(), { answer: "A fixture-backed answer." });
 } finally { server.close(); await once(server, "close"); }
-console.log("Grok route integration tests passed");
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
