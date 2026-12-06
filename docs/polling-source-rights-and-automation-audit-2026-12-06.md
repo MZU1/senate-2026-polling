@@ -238,3 +238,45 @@ Official source:
 | Susquehanna Polling & Research | Firm describes in-house public-opinion polling capabilities | No clear public election-poll archive or reuse licence identified in reviewed homepage | **No adapter; investigate direct partnership/source releases first** |
 
 No registry flags or ingestion adapters were changed by this research. The correct result of a rights audit is often to keep a technically attractive source out of automated ingestion until the rights are explicit.
+
+
+---
+
+# Additional source review — EPIC-MRA, Fabrizio Ward and Impact Research
+
+**Research date:** 2026-12-06
+
+## EPIC-MRA
+
+EPIC-MRA appears in third-party poll archives as a source of Michigan Senate and gubernatorial polling. The third-party archive reports several 2026 Michigan releases and links back to original releases, but this is not a licence from EPIC-MRA. During this review, the firm's listed HTTPS homepage failed certificate validation in the discovery source and the underlying site was reached through a non-canonical hosting redirect. The official source's current secure publication/archive path and applicable reuse terms were therefore not established.
+
+**Decision: no adapter and no automated ingestion.** Resolve the official HTTPS domain and certificate issue, identify original release pages and sponsors, and request permission covering extraction, storage and public display. Do not rely on third-party archive rows as original source evidence or reuse authority.
+
+Official/primary-source entry point:
+- EPIC-MRA: https://www.epicmra.com
+
+Discovery reference (not a rights source):
+- Third-party pollster index: https://www.callthemap.com/polls/pollsters/epic-mra
+
+## Fabrizio Ward / Impact Research
+
+Fabrizio Ward's official site describes the firm as an opinion-research and strategy consultancy. Impact Research's official site describes a public-opinion research and consulting firm. Public AARP releases identify Fabrizio Ward and Impact Research as the bipartisan polling team for specific 2026 state polls, illustrating why pollster identity, sponsor and joint-firm attribution must be stored per release rather than inferred from one registry name.
+
+The reviewed firm pages did not establish an open-data licence or an automated extraction/republication permission. AARP's public release pages may have their own publication terms and should be assessed independently; they do not automatically grant general rights to either pollster's underlying data.
+
+**Decision: manual source discovery only; no automated ingestion or bulk republication pending written permission.** Split the current combined registry label into the actual conducting firms on each poll record where appropriate, and record AARP or other commissioning organisations as sponsors, not as pollsters. Ask each relevant rights holder to clarify rights for the exact release and its toplines/crosstabs.
+
+Official sources:
+- Fabrizio Ward: https://fabrizioward.com/
+- Impact Research: https://impactresearch.com/
+- AARP polling archive (example sponsor/release context): https://www.aarp.org/research/topics/life/info-2026/2026-midterm-election-polls.html
+
+## Updated decisions
+
+| Source | Finding | Decision |
+|---|---|---|
+| EPIC-MRA | Potential Michigan race coverage; official HTTPS/archive path and rights not established in this pass | **No adapter; resolve official source and rights first** |
+| Fabrizio Ward | Commercial research firm; public releases can be co-produced with Impact Research and sponsored by AARP | **Manual discovery only; permission and per-release rights review required** |
+| Impact Research | Public-opinion research firm; appears as joint pollster on specific releases | **Manual discovery only; permission and per-release rights review required** |
+
+The pollster registry should not collapse joint polling teams into a single generic label when the source release credits multiple firms. The normalized poll record should preserve each conducting organisation's role and the separate sponsor/client identity.
