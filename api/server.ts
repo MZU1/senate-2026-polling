@@ -32,6 +32,7 @@
 // change — they're already separated from the http-plumbing. See DEPLOYMENT.md.
 // ============================================================================
 import http from "http";
+import { timingSafeEqual } from "crypto";
 import { URL } from "url";
 import { getPool } from "../db/connection";
 import { PostgresPollStore, rowToPoll } from "../db/postgres-store";
@@ -41,9 +42,12 @@ import { POLLSTERS } from "../config/pollsters";
 import type { Poll } from "../types/poll";
 import type { IngestionStatusResponse } from "./contract";
 import { publishedPollSql } from "./publication";
+import { reviewDecisionError } from "./review-policy";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
+const REVIEW_SECRET = process.env.REVIEW_SECRET;
+const REVIEWER_ID = process.env.REVIEWER_ID;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
   .split(",").map(s => s.trim()).filter(Boolean);
 
@@ -52,6 +56,26 @@ if (!INGEST_SECRET) {
 }
 if (ALLOWED_ORIGINS.length === 0) {
   console.warn("[api] WARNING: ALLOWED_ORIGINS is not set — no cross-origin browser requests will be allowed (the map's fetch will fail with a CORS error) until it's set to the map's actual deployed origin, e.g. ALLOWED_ORIGINS=https://your-map-domain.com");
+}
+
+function isReviewAuthorized(req: http.IncomingMessage): boolean {
+  if (!REVIEW_SECRET) return false;
+  const supplied = (req.headers.authorization ?? "").replace(/^Bearer\\s+/i, "");
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(REVIEW_SECRET);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += part.length;
+    if (size > 16_384) throw new Error("request_body_too_large");
+    chunks.push(part);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
 // ---- Poll -> the map's existing row shape (same conversion as the earlier manual pass,
@@ -125,6 +149,78 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && url.pathname === "/api/races") {
       const { rows } = await pool.query(`SELECT race_id AS "raceId", geographic_id AS "geographicId", chamber, election_day AS "electionDay" FROM races ORDER BY geographic_id`);
       return sendJson(req, res, 200, rows);
+    }
+
+    // Private review queue. REVIEW_SECRET is separate from INGEST_SECRET and must never
+    // be embedded in the public frontend. Put any admin UI behind a server-side auth proxy.
+    if (url.pathname === "/api/admin/review-queue" && method === "GET") {
+      if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
+      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
+      const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
+      const { rows } = await pool.query(
+        \`SELECT p.*,
+                COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
+                         FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
+         FROM polls p LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
+         WHERE p.review_status = 'pending'
+         GROUP BY p.poll_id ORDER BY p.ingested_at ASC LIMIT $1\`,
+        [limit]
+      );
+      return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows.map(rowToPoll) });
+    }
+
+    const reviewMatch = method === "POST" ? url.pathname.match(/^\\/api\\/admin\\/polls\\/([^/]+)\\/review$/) : null;
+    if (reviewMatch) {
+      if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
+      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      let body: any;
+      try { body = await readJsonBody(req); }
+      catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
+      }
+      if (!body || !["approved", "rejected"].includes(body.status) || typeof body.reason !== "string") {
+        return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
+      }
+      let pollId: string;
+      try { pollId = decodeURIComponent(reviewMatch[1]); }
+      catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const selected = await client.query("SELECT * FROM polls WHERE poll_id = $1 FOR UPDATE", [pollId]);
+        if (selected.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return sendJson(req, res, 404, { error: "poll not found" });
+        }
+        const candidateRows = await client.query(
+          "SELECT candidate_name AS name, party, share FROM poll_candidates WHERE poll_id = $1 ORDER BY candidate_name",
+          [pollId]
+        );
+        const poll = rowToPoll({ ...selected.rows[0], candidates: candidateRows.rows });
+        const decision = { status: body.status as "approved" | "rejected", reason: body.reason };
+        const policyError = reviewDecisionError(poll, decision);
+        if (policyError) {
+          await client.query("ROLLBACK");
+          return sendJson(req, res, 422, { error: policyError });
+        }
+        const previousStatus = poll.provenance?.reviewStatus ?? "legacy_unreviewed";
+        await client.query("UPDATE polls SET review_status = $2 WHERE poll_id = $1", [pollId, decision.status]);
+        await client.query(
+          \`INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason)
+           VALUES ($1,$2,$3,$4,$5)\`,
+          [pollId, previousStatus, decision.status, REVIEWER_ID, decision.reason.trim()]
+        );
+        await client.query("COMMIT");
+        return sendJson(req, res, 200, { pollId, status: decision.status, reviewedBy: REVIEWER_ID });
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
     }
 
     if (method === "GET" && url.pathname === "/api/polls") {
