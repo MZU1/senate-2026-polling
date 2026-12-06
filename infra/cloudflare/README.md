@@ -43,7 +43,7 @@ of how many API instances sit behind it. It is **not a globally atomic quota**: 
 maintains counters per data centre, and `cf.colo.id` is mandatory for API-created
 rate-limit rules. Requests from one client routed through different PoPs can therefore
 consume separate counters. The edge rule is useful abuse protection, but must not be
-described as a strict global spending cap.
+described as a strict global spending cap or an exact request ceiling. Cloudflare notes that counter updates can lag by a few seconds, allowing excess requests to reach the origin before mitigation takes effect.
 
 The exact 600-second period requires a Cloudflare plan that supports a 10-minute
 counting period (currently Business or Enterprise; Pro supports periods only up to
