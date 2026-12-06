@@ -32,7 +32,7 @@
 ## 4. What is implemented
 
 - Evidence-bounded Grok Responses API integration, with `grok-4.7` as the current default and `store:false` in the request.
-- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.
+- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.\n- Migration 008 stores rights-evidence URLs, explicit permitted-use scopes and permission grant dates; public display and Grok model input have separate gates.
 - Exact citation-ID audit plus sentence-level citation coverage screening.
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
 - Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
@@ -44,7 +44,7 @@
 - No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.\n- The current `grok-4.7` baseline is retained for reproducibility. Newer multi-agent model capability is documented, but is not enabled for evidence-bound election briefs because free-form tools would weaken the bounded-evidence design; model comparison remains an evaluation task.
 - The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
 - Staging has not been activated and no live migrations or production secrets have been applied.
-- Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication.
+- Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication. Existing records without documented rights evidence remain private until backfilled.
 - Some 2028 state ballot-access rules remain provisional pending final official guidance.
 - Claim extraction is heuristic; citation-ID membership is not proof of semantic support.
 - No Grok-generated claim is automatically approved or published.
