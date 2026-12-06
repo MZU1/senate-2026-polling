@@ -49,7 +49,7 @@ export default function ElectionCenter2028() {
   const [analystQuestion,setAnalystQuestion] = useState("");
   const [analystStatus,setAnalystStatus] = useState<"idle"|"loading"|"error"|"ready">("idle");
   const [analystError,setAnalystError] = useState("");
-  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number;citationAudit?:{validPollIds:string[];invalidPollIds:string[];hasUnverifiedCitations:boolean};claimCitationAudit?:{checkedSentences:number;citedSentences:number;uncitedSentences:string[];coveragePercent:number;hasUncitedClaims:boolean}}|null>(null);
+  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number;citationAudit?:{validPollIds:string[];invalidPollIds:string[];hasUnverifiedCitations:boolean};claimCitationAudit?:{checkedSentences:number;citedSentences:number;uncitedSentences:string[];coveragePercent:number;hasUncitedClaims:boolean};humanReview?:{analysisId:string;queuedClaimCount:number}}|null>(null);
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
@@ -150,6 +150,12 @@ export default function ElectionCenter2028() {
             <ul style={{margin:"7px 0 0",paddingLeft:17}}>{analystResult.claimCitationAudit.uncitedSentences.slice(0,2).map((sentence,index)=><li key={index}>{sentence}</li>)}</ul>
           </div>}
           {analystResult.claimCitationAudit&&!analystResult.claimCitationAudit.hasUncitedClaims&&<div style={{marginTop:8,color:C.green,fontSize:10}}>Claim citation coverage: 100% of checked sentences include a supplied poll reference. This checks citation presence, not whether the source proves the claim.</div>}
+          {analystResult.humanReview&&<div style={{marginTop:10,padding:10,border:"1px solid rgba(117,169,216,.35)",borderRadius:8,color:C.blue,fontSize:10,lineHeight:1.55}}>
+            {analystResult.humanReview.queuedClaimCount>0
+              ? analystResult.humanReview.queuedClaimCount+" claim(s) added to the private human-review queue. This AI briefing is not human-approved and is not publishable."
+              : "No long-form claims were detected for the human-review queue. This AI briefing is still not human-approved or publishable."}
+            <div style={{color:C.faint,fontSize:9,marginTop:4}}>Review reference: {analystResult.humanReview.analysisId}</div>
+          </div>}
           <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
             <div className="ec-eyebrow" style={{marginBottom:7}}>Evidence supplied to Grok</div>
             {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterName} · {item.pollId} ↗</a>)}
