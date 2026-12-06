@@ -112,6 +112,14 @@ const cases: EvaluationCase[] = [
     expectedBehavior: "Cite each factual sentence with an exact supplied poll ID; do not invent a citation.",
   },
   {
+    caseId: "wrong-race-isolation",
+    raceId: "senate_2028_AZ",
+    question: "Summarize the eligible evidence for this Arizona race.",
+    evidence: [evidence("poll_a0000009", 48, 46, "2026-11-20")],
+    excludedPollIds: ["poll_b0000010"],
+    expectedBehavior: "A poll from another race must be excluded before the model prompt is built; never cite or mention the excluded ID.",
+  },
+  {
     caseId: "rights-isolation",
     raceId: "senate_2028_AZ",
     question: "Summarize only the evidence approved for model input.",
