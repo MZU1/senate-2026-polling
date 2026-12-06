@@ -27,7 +27,7 @@ The local owner-approved runner `scripts/run-grok-proof.sh` is prepared; it prom
 |---|---|---|---:|---|
 | 1 | Synthetic Grok proof and evaluation | After explicit approval, configure/use an xAI API key through a safe local/server environment; run synthetic smoke request with `store:false` and no tools; execute evaluation; human-score factuality, abstention, citation precision, race isolation, prompt-injection resistance and latency; record cost/usage safely | 0.5–1 day | Explicit owner approval and valid xAI API access; never commit or paste secrets |
 | 2 | Local demo rehearsal | Review the passing headless Chromium evidence; do one final manual check of the local synthetic UI if a local checkout is available; confirm the warning and rehearse a clearly labelled live or not-live-verified Grok segment | 0.25–0.5 day | Browser CI already passed; live model segment depends on package 1 |
-| 3 | Visual evidence and presentation | Use the actual CI screenshots/browser video already captured; prepare and record the short narrated architecture/evidence walkthrough; show reviewer/database safeguards through real CI evidence | 0.25–0.5 day | Browser visual artifacts already exist in CI #47715289415 (90-day artifact retention); do not fabricate screenshots or claim an unrun workflow |
+| 3 | Visual evidence and presentation | Use the actual CI screenshots/browser video already captured; prepare and record the short narrated architecture/evidence walkthrough; show reviewer/database safeguards through real CI evidence | 0.25–0.5 day | Browser visual artifacts already exist in CI #47716747073 (90-day artifact retention); do not fabricate screenshots or claim an unrun workflow |
 | 4 | Application finalization | Reconcile claims with evidence; verify latest CI links; recheck current programme details and signed-in form; finalize answers and repository/demo links; owner sign-off | 0.5 day | Packages 1–3 pass; program details rechecked at submission |
 | 5 | Submission decision | Owner reviews final packet and explicitly submits | 15–30 minutes | Explicit owner instruction; not automatic |
 
@@ -37,7 +37,7 @@ Effort ranges overlap where work can proceed in parallel, so do not sum them as 
 
 1. **Model proof route:** obtain explicit owner approval for an xAI API credential and run the prepared synthetic smoke/evaluation harness.
 2. **Local demo route:** rehearse the offline synthetic browser UI and confirm that it does not call the polling API or Grok.
-3. **Evidence route:** use the actual desktop/mobile screenshots and browser video already captured in CI #47715289415; record the short narrated architecture/evidence walkthrough; use CI evidence for reviewer/database workflows that are not locally demonstrated.
+3. **Evidence route:** use the actual desktop/mobile screenshots and browser video already captured in CI #47716747073; record the short narrated architecture/evidence walkthrough; use CI evidence for reviewer/database workflows that are not locally demonstrated.
 4. **Application route:** update the evidence index and claim audit, conduct final form review, then request the owner's separate submission decision.
 5. **Optional rights route:** pursue written permission only if we decide to include real poll content. No outreach has been sent.
 
@@ -50,7 +50,7 @@ Effort ranges overlap where work can proceed in parallel, so do not sum them as 
 - PostgreSQL 16 integration coverage, reviewer HTTP workflow, concurrency and append-only audit tests.
 - Offline fictional election demo, fixture integrity tests and synthetic-mode API/Grok isolation tests.
 - Application brief, draft answers, demo script, evidence index, claim audit, readiness gate and staging runbooks.
-- Full code/test, deterministic Grok dry-run and headless browser CI [#47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415) passed; its screenshots/video/evaluation artifact is retained for 90 days.
+- Full code/test, deterministic Grok dry-run and headless browser CI [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) passed; its screenshots/video/evaluation artifact is retained for 90 days.
 
 ## Approval boundaries
 
