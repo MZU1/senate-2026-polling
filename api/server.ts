@@ -335,7 +335,7 @@ const server = http.createServer(async (req, res) => {
         clientKey: req.socket.remoteAddress ?? "unknown", origin: req.headers.origin,
         allowedOrigins: ALLOWED_ORIGINS, checkRateLimit: checkGrokRateLimit,
         getPublishedPolls: (raceId, geographicId, allGeographies) =>
-          new PostgresPollStore(db()).getPublishedPollsForRace(raceId, geographicId, allGeographies),
+          new PostgresPollStore(db()).getModelEligiblePollsForRace(raceId, geographicId, allGeographies),
         generate: ({ question, raceId, polls }) => generateElectionBrief({ question, raceId, polls }),
         persistClaims: async ({ raceId, polls, result }) => {
           if (!result || typeof result !== "object" || typeof (result as any).answer !== "string" || !Array.isArray((result as any).evidence)) {
