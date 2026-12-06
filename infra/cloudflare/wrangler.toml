@@ -3,7 +3,15 @@ main = "worker.ts"
 compatibility_date = "2026-12-06"
 workers_dev = false
 
-# Configure the production/staging API hostname route in the Cloudflare dashboard
-# only after the API origin has ORIGIN_GATE_ENABLED=true and the same secret is set.
-# Store ORIGIN_SHARED_SECRET with: wrangler secret put ORIGIN_SHARED_SECRET
-# Set API_ORIGIN with: wrangler secret/var configuration (HTTPS Render origin only).
+# API_ORIGIN is a non-secret binding. Set it to the dedicated HTTPS staging
+# origin in the Cloudflare dashboard or replace this placeholder before deploy.
+[vars]
+API_ORIGIN = "https://replace-with-staging-api-origin.example"
+
+# Wrangler validates that the origin-verification secret exists at deploy time.
+# Set its value out-of-band with: npx wrangler secret put ORIGIN_SHARED_SECRET
+[secrets]
+required = ["ORIGIN_SHARED_SECRET"]
+
+# Configure the Worker route for the dedicated staging API hostname only after
+# the API origin has ORIGIN_GATE_ENABLED=true and the matching secret is stored.
