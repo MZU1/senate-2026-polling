@@ -31,7 +31,7 @@ export default function ElectionCenter2028() {
   const [analystQuestion,setAnalystQuestion] = useState("");
   const [analystStatus,setAnalystStatus] = useState<"idle"|"loading"|"error"|"ready">("idle");
   const [analystError,setAnalystError] = useState("");
-  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number}|null>(null);
+  const [analystResult,setAnalystResult] = useState<{answer:string;model:string;analyzedAt:string;evidence:Array<{pollId:string;sourceUrl:string;pollsterName:string}>;pollCount:number;citationAudit?:{validPollIds:string[];invalidPollIds:string[];hasUnverifiedCitations:boolean}}|null>(null);
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
   useEffect(() => {
@@ -125,6 +125,8 @@ export default function ElectionCenter2028() {
         {analystResult&&<div style={{marginTop:16,padding:15,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:10}}><span className="ec-eyebrow">Grok analysis · {analystResult.model}</span><span className="ec-muted" style={{fontSize:9}}>Evidence set: {analystResult.pollCount} polls</span></div>
           <div style={{whiteSpace:"pre-wrap",fontSize:12,lineHeight:1.75,color:C.ink}}>{analystResult.answer}</div>
+          {analystResult.citationAudit?.hasUnverifiedCitations&&<div role="alert" style={{marginTop:10,padding:10,border:"1px solid rgba(227,130,110,.35)",borderRadius:8,color:"#E9A394",fontSize:10,lineHeight:1.5}}>Citation check: Grok referenced poll ID(s) not present in the supplied evidence: {analystResult.citationAudit.invalidPollIds.join(", ")}. Treat those references as unverified.</div>}
+          {analystResult.citationAudit&&!analystResult.citationAudit.hasUnverifiedCitations&&<div style={{marginTop:10,color:C.green,fontSize:10}}>Citation check passed · {analystResult.citationAudit.validPollIds.length} verified poll ID reference(s) matched the supplied evidence.</div>}
           <div style={{borderTop:"1px solid "+C.line,marginTop:13,paddingTop:10}}>
             <div className="ec-eyebrow" style={{marginBottom:7}}>Evidence supplied to Grok</div>
             {analystResult.evidence.map(item=><a key={item.pollId} className="ec-source" href={item.sourceUrl} target="_blank" rel="noreferrer" style={{display:"block",fontSize:10,padding:"5px 0"}}>{item.pollsterName} · {item.pollId} ↗</a>)}
