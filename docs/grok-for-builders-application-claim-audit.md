@@ -55,7 +55,8 @@
 
 ## 4. CI evidence baseline
 
-- Code/test baseline: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) — passed synthetic fixture-integrity checks, Worker/origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- Latest code/test verification: [CI #47710161027](https://github.com/MZU1/senate-2026-polling/actions/runs/47710161027) — passed the full suite including synthetic fixture-integrity and new synthetic-mode policy tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- Earlier full code/test baseline: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
 - Application-packet refresh checkpoint: [CI #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) — passed on commit `35774ab`.
 - Later staging and application documentation commits have their own CI runs; do not label them green until their runs complete.
 - CI proves the tested code paths under CI conditions. It does not prove a live xAI call, a deployed Cloudflare edge, a live database, source permissions or real-world model accuracy.
