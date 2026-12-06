@@ -10,6 +10,16 @@ assert.deepEqual(valid, {
   ok: true,
   value: { question: "What do these polls suggest?", raceId: "senate_2028", geographicId: "AZ" },
 });
+assert.equal(validateGrokBriefRequest({
+  question: "Compare district polling trends",
+  raceId: "house_2028",
+  geographicId: "CA-12",
+}).ok, true);
+assert.equal(validateGrokBriefRequest({
+  question: "Summarize national polling",
+  raceId: "president_2028",
+  geographicId: "US",
+}).ok, true);
 assert.deepEqual(validateGrokBriefRequest({ question: "  ", raceId: "senate_2028" }), {
   ok: false, error: "question_must_be_8_to_600_characters",
 });
@@ -20,6 +30,9 @@ assert.deepEqual(validateGrokBriefRequest({ question: "What do these polls sugge
   ok: false, error: "invalid geographicId",
 });
 assert.deepEqual(validateGrokBriefRequest({ question: "What do these polls suggest?", raceId: "senate_2028", geographicId: 7 }), {
+  ok: false, error: "invalid geographicId",
+});
+assert.deepEqual(validateGrokBriefRequest({ question: "What do these polls suggest?", raceId: "senate_2028", geographicId: "Arizona-12" }), {
   ok: false, error: "invalid geographicId",
 });
 assert.deepEqual(validateGrokBriefRequest({ question: "x".repeat(601), raceId: "senate_2028" }), {
