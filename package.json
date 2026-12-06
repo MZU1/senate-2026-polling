@@ -48,7 +48,8 @@
     "test:review-decision-input": "tsx test/review-decision-input.test.ts",
     "test:review-route-validation": "tsx test/review-route-validation.test.ts",
     "test:review-postgres": "tsx test/review-postgres.integration.test.ts",
-    "test:review-http": "tsx test/reviewer-http-auth.integration.test.ts"
+    "test:review-http": "tsx test/reviewer-http-auth.integration.test.ts",
+    "grok:smoke-test": "tsx scripts/grok-api-smoke-test.ts"
   },
   "keywords": [],
   "author": "",
