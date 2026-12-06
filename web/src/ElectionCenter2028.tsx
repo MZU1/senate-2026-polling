@@ -9,6 +9,7 @@ import { REPUBLICAN_EARLY_WINDOW_2028, REPUBLICAN_RULE_16_2028_FRAMEWORK } from 
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
+const SYNTHETIC_MODE = String((import.meta as any).env?.VITE_SYNTHETIC_REVIEW_MODE ?? "").toLowerCase() === "true";
 type PublicPoll = { pollId: string; race: { geographicId: string | null }; methodologyDisclosure: { sampleMethod: string | null; sampleFrame: string | null; humanResponseCount: number | null; aiUsed: boolean | null; aiTasks: string[] | null; aiOversight: string | null; weightingNote: string | null; dataQualityNote: string | null; limitationsNote: string | null }; pollsterName: string; sponsor: string | null; recordSourceUrl: string; originalSourceUrl: string; fieldStart: string | null; fieldEnd: string | null; sampleSize: number | null; population: string; candidates: Array<{ name: string; party: string; share: number }>; methodologyNote: string | null; provenance: { license: string; reviewStatus: string; rightsEvidencePublicUrl: string | null; rightsScope: string[] } };
 const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
   { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
@@ -98,6 +99,7 @@ export default function ElectionCenter2028() {
       .ec-muted{color:${C.muted}}.ec-source{color:${C.blue};text-decoration:none}.ec-source:hover{text-decoration:underline}
       @media(max-width:760px){.ec-shell{padding:20px 14px 40px}.ec-tabs{display:grid!important;grid-template-columns:1fr 1fr}.ec-tab{min-width:0}.ec-metrics{grid-template-columns:1fr 1fr!important}.ec-content{grid-template-columns:1fr!important}.ec-heading{font-size:35px!important}}
     `}</style>
+    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC TEST DATA — NOT REAL POLLING · STAGING / DEMO ONLY</div>}
     <div className="ec-shell">
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,paddingBottom:24,borderBottom:"1px solid "+C.line}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
