@@ -1,0 +1,77 @@
+# Grok for Builders — draft application answers
+
+**Status:** internal working draft; not submitted.  
+**Use:** adapt these answers to the actual signed-in application form after the project passes the readiness gate.  
+**Important:** this draft does not claim live production use, user adoption, completed model evaluation or a live xAI API test.
+
+## Project name
+
+U.S. Election Center 2028
+
+## One-line description
+
+An evidence-first U.S. election information platform that uses Grok to summarize verified polling evidence while preserving source rights, citation provenance and mandatory human review.
+
+## Short project description
+
+U.S. Election Center 2028 is being built to make U.S. election information easier to inspect and compare without treating every poll, forecast or online source as equally reliable. The platform organizes poll releases with pollster, sponsor, field dates, sample, methodology, source lineage and explicit reuse rights. Grok receives only a bounded set of approved, rights-cleared poll records and produces a concise election briefing with poll-level citations. A separate review workflow extracts factual-looking claims and requires a human reviewer to approve or reject them before any claim can be treated as approved. The system does not allow Grok to browse freely, alter the source database, approve its own claims or publish results automatically.
+
+## What problem does it solve?
+
+Election information is fragmented across pollster sites, commissioned releases, state election authorities and party calendars. Poll toplines can be difficult to compare because the field dates, populations, modes, sample sizes, sponsors and methodological limitations are often overlooked. Public access to a poll also does not necessarily mean its data may be automatically collected, stored, redistributed or used in AI analysis.
+
+The project is designed to preserve those distinctions and make the evidence behind an election summary inspectable.
+
+## Why use Grok?
+
+Grok is the primary language-model integration for the election-briefing workflow. The application supplies a closed evidence set selected by deterministic code; it does not ask the model to find polls or decide which sources are legally reusable. The model's role is to explain the supplied evidence, surface disagreement and limitations, and attach exact poll citations to factual statements.
+
+The current configured baseline is `grok-4.7`. Requests use the xAI Responses API, set `store:false` and do not enable tools. The project includes a reproducible synthetic evaluation harness and plans to compare model versions only after a controlled evaluation.
+
+## What is technically distinctive?
+
+- **Evidence-bounded model use:** Grok sees only approved records selected for the requested race.
+- **Rights-aware data pipeline:** private rights evidence, explicit use scopes and permission dates are stored separately from source-quality approval.
+- **Separate use gates:** public display requires `public_display`; Grok input requires `model_input`; both require `internal_storage`.
+- **Citation auditing:** poll IDs are checked against the supplied evidence set and factual sentences are screened for citation coverage.
+- **Human review:** Grok claims are stored in a private ledger and rechecked against current same-race poll eligibility before a reviewer can approve them.
+- **Transactional auditability:** poll decisions and claim decisions are written with audit events in database transactions; PostgreSQL integration tests exercise concurrency, rollback and append-only audit controls.
+- **No automatic publication:** model output is explicitly unapproved until human review.
+
+## How will you evaluate Grok?
+
+The synthetic evaluation set covers conflicting polls, stale evidence, poll-versus-forecast confusion, hostile source metadata, citation discipline, wrong-race isolation, rights isolation and abstention when no eligible evidence exists. The live evaluation harness reuses the production prompt builder, records the model ID and prompt hash, sets `store:false`, enables no tools and reports citation audits and latency. Automated citation checks do not prove semantic support; human review is required for every completed answer.
+
+The network-free dry-run is included in CI. The live evaluation has not yet been executed because no project API key has been configured or approved for use.
+
+## What would you like to gain from Grok for Builders?
+
+- Feedback on evidence-bounded reasoning for contradictory and incomplete polling data.
+- Early access to relevant model improvements so the project can run controlled, versioned comparisons.
+- Direct technical feedback on citation reliability, abstention and instruction-injection resistance when source material is untrusted.
+- A practical feedback loop in which reproducible failures and evaluation results can be reported to the xAI team.
+
+## How will you provide feedback to xAI?
+
+The project will maintain a versioned synthetic evaluation set and, once permitted real evidence is available, a rights-cleared evaluation set. Feedback will include model identifier, prompt version/hash, test case, evidence IDs, output, citation audit, latency/token metadata where available and human assessment. Reports will distinguish model failures from source-data, rights or application-filtering failures. No confidential permission documents or unlicensed poll material will be included in evaluation prompts.
+
+## Current implementation status
+
+- Feature branch: `improve/polling-map-quality`.
+- Full CI passes for PostgreSQL 16 integration, scoped rights migration, authenticated reviewer HTTP flow, prompt-injection handling, transaction lifecycle tests, synthetic evaluation dry-run, TypeScript, dependency audits and frontend build.
+- The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
+- Staging and live Cloudflare Access browser acceptance have not been activated.
+- Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
+- Source-specific reuse permissions remain unresolved for several pollsters. At least one real rights-cleared poll evidence example is still required before the application is recommended for submission.
+- No production release or application submission has occurred.
+
+## Useful links
+
+- [Repository branch](https://github.com/MZU1/senate-2026-polling/tree/improve/polling-map-quality)
+- [Application evidence index](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-index.md)
+- [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
+- [Demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md)
+- [Internal readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md)
+- [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md)
+
+**Submission rule:** do not submit until the internal readiness gate passes and the project owner approves the final application answers.
