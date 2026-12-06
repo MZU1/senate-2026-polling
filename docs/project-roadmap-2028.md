@@ -14,7 +14,7 @@
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
 | 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #464 passes with PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, typecheck, audits and frontend build |
 | 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; reviewer-console synthetic-data banner added; authenticated staging rehearsal and activation still require explicit approval |
-| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
+| 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, Grok model evaluation/feedback plan, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
 
 ## Current work completed in phases 4–5
@@ -34,6 +34,7 @@
 - Staging runbook documents isolated secrets/database, Cloudflare Access policy, origin bypass tests, migrations, rollback, reviewer walkthrough and go/no-go gates. It does not activate staging.
 - Synthetic staging acceptance matrix defines fictional poll/claim cases for provenance, licence, same-race eligibility, revocation, reviewer concurrency and audit integrity. No synthetic rows have been inserted into a live/shared database.
 - Reviewer console supports a persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner when VITE_SYNTHETIC_REVIEW_MODE=true; fixture/demo builds must keep this flag enabled.
+- Grok for Builders usage/feedback plan defines a controlled evaluation set and measurable gates for citation-ID integrity, semantic support, abstention, race isolation, rights isolation and freshness. Live API and model-version experiments remain planned until a project key is configured.
 
 ## Next execution steps
 
