@@ -57,6 +57,8 @@ For each run, record the model/version, prompt version, evidence IDs, run timest
 
 The initial numeric goal is zero invalid citation IDs and zero rights-gate bypasses. Semantic support remains a human-reviewed quality measure; it is not reduced to a misleading automated percentage.
 
+The human-review scoring rubric and run worksheet are in the [synthetic Grok evaluation scorecard template](grok-evaluation-human-review-scorecard-template.md). It defines the per-case 0–2 rubric, hard-fail conditions and reporting format. It is a blank template; no scores or live model results are claimed.
+
 ## 5. Feedback loop to the Grok team
 
 For a reproducible issue, prepare a compact report with:
