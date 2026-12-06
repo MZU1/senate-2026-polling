@@ -69,11 +69,11 @@ The following CI runs have completed successfully on the feature branch:
 | Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
 | HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
-| Full verification pipeline including all test suites, PostgreSQL 16, signed-JWT HTTP integration, TypeScript, dependency audits and frontend build | [Run #457](https://github.com/MZU1/senate-2026-polling/actions/runs/47694828655) |
+| Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
-The full CI pipeline in run #457 passes. PostgreSQL tests prove atomic review/audit writes, rollback, concurrent-review serialization, append-only audit history and least-privilege runtime permissions. The HTTP integration test starts the real API server, verifies unconfigured fail-closed behavior, validates a test-signed RS256 Access JWT against an isolated local HTTPS JWKS endpoint, and checks payload and Origin gates. This does not claim that a live Cloudflare Access tenant or browser-based staging environment has been tested.
+The full CI pipeline in run #464 passes. PostgreSQL tests prove atomic review/audit writes, rollback, concurrent-review serialization, append-only audit history and least-privilege runtime permissions. The HTTP integration test starts the real API server, verifies unconfigured fail-closed behavior, validates a test-signed RS256 Access JWT against an isolated local HTTPS JWKS endpoint, reads a synthetic pending poll through the authenticated queue, approves it through the HTTP route, and verifies the resulting status and reviewer identity/audit fields in an isolated PostgreSQL schema. It also checks missing-token, payload and Origin gates. This does not claim that a live Cloudflare Access tenant or browser-based staging environment has been tested.
 
 ## 8. Data rights and factual limitations
 
@@ -99,7 +99,7 @@ Use synthetic or explicitly cleared records in screenshots and demos. Never impl
 
 ## 10. Remaining work before an external application demo
 
-- Complete a controlled authenticated reviewer acceptance walkthrough against a disposable staging database, including two-reviewer concurrency and stale-citation revocation.
+- Complete the live staging-specific acceptance walkthrough: real Cloudflare Access tenant/audience/allowlist/MFA, protected frontend/API, direct-origin bypass, browser flow and two-reviewer concurrency against the disposable staging database.
 - Review database privileges so runtime credentials cannot alter audit history or disable audit triggers.
 - Provision a separate staging environment only after explicit owner approval.
 - Verify Cloudflare Access and direct-origin restrictions in staging.
