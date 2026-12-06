@@ -128,6 +128,7 @@ export default function ElectionCenter2028() {
             </div>
             <div style={{fontFamily:"Georgia,serif",fontSize:23,marginTop:8,color:C.ink}}>{new Date(primary.date+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})}</div>
             <div className="ec-muted" style={{fontSize:10,lineHeight:1.45,marginTop:3}}>{primary.primaryType}</div>
+            <div className="ec-muted" style={{fontSize:10,lineHeight:1.5,marginTop:7}}>{primary.notes}</div>
             <a className="ec-source" href={primary.sourceUrl} target="_blank" rel="noreferrer" style={{display:"inline-block",fontSize:10,marginTop:9}}>Official state source ↗</a>
           </article>)}
         </div>
