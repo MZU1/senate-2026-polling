@@ -38,6 +38,8 @@ try {
     recordVideo: { dir: videoDir.pathname, size: { width: 1440, height: 1000 } },
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(20000);
   const apiRequests = [];
   const pageErrors = [];
   page.on("request", request => {
@@ -46,7 +48,7 @@ try {
   });
   page.on("pageerror", error => pageErrors.push(error.message));
 
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.getByRole("alert").filter({ hasText: "SYNTHETIC TEST DATA — NOT REAL POLLING" }).waitFor();
   await page.getByText("SYNTHETIC · LIVE GROK OFF").waitFor();
   await page.getByText("SYNTHETIC FIXTURES · NOT REAL POLLING").waitFor();
@@ -81,7 +83,7 @@ try {
 
   // The reviewer route shares the demo build flag but must never treat its banner as isolation.
   // In synthetic mode it must disable every reviewer API read/write and explain why.
-  await page.goto(baseUrl + "/review", { waitUntil: "networkidle" });
+  await page.goto(baseUrl + "/review", { waitUntil: "domcontentloaded" });
   await page.getByRole("alert").filter({ hasText: "SYNTHETIC DEMO MODE — REVIEW API DISABLED" }).waitFor();
   await page.getByText("The reviewer API is disabled; no reviewer records are loaded and no decisions can be submitted.").waitFor();
   const refreshButton = page.getByRole("button", { name: "Offline demo · refresh disabled" });
