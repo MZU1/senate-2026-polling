@@ -31,7 +31,7 @@
 
 ## 3. Agreed demonstration scope
 
-The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. The reviewer console is a separate API-backed route; its warning banner is not a data-isolation control, so use CI evidence unless a synthetic-only local reviewer database is independently verified. No public deployment, production domain, production database or cloud staging environment is required for the application. No real poll content will be shown or sent to Grok unless its exact reuse and model-input rights are documented.
+The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. The reviewer console is a separate route; in offline synthetic mode it now skips all reviewer API reads/writes and shows an explicit offline guard. This is not a live database-isolation claim. Use CI evidence for actual reviewer workflow behavior. No public deployment, production domain, production database or cloud staging environment is required for the application. No real poll content will be shown or sent to Grok unless its exact reuse and model-input rights are documented.
 
 ## 4. Technical evidence
 
@@ -71,7 +71,7 @@ The project will be presented through a local browser demo using bundled fiction
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
 - Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
 - Atomic review/audit transactions, PostgreSQL row locking and append-only audit events.
-- Private reviewer API and console; election UI synthetic mode loads bundled fictional poll fixtures offline, skips the polling API and disables live Grok requests. A fixture-integrity test is included in `npm test`; reviewer-console browser demonstration is not part of the offline demo; use passing PostgreSQL/reviewer HTTP CI evidence unless a separate synthetic-only local reviewer database is verified.
+- Private reviewer API and console; election UI synthetic mode loads bundled fictional poll fixtures offline, skips the polling API and disables live Grok requests. A fixture-integrity test is included in `npm test`; reviewer-console offline guard is included in the headless browser acceptance; actual reviewer workflow behavior is supported by passing PostgreSQL/reviewer HTTP CI evidence.
 
 ## 5. What is not yet claimed
 
