@@ -54,6 +54,7 @@ import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from
 import { isValidGrokClaimReviewId, isValidPollReviewId } from "./review-route-validation";
 import { parseReviewDecisionInput } from "./review-decision-input";
 import { runReviewTransaction } from "./review-transaction";
+import { checkTrustedOrigin } from "./origin-gate";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -136,6 +137,16 @@ const MIN_INGEST_INTERVAL_MS = Number(process.env.MIN_INGEST_INTERVAL_MS) || 60_
 const server = http.createServer(async (req, res) => {
   const startedAt = Date.now();
   const { method, url: reqUrl } = req;
+  const url = new URL(reqUrl ?? "/", `http://localhost:${PORT}`);
+  const originGate = checkTrustedOrigin({
+    enabled: process.env.ORIGIN_GATE_ENABLED === "true",
+    configuredSecret: process.env.ORIGIN_GATE_SECRET,
+    suppliedSecret: typeof req.headers["x-origin-verify"] === "string" ? req.headers["x-origin-verify"] : undefined,
+    pathname: url.pathname,
+  });
+  if (!originGate.allowed) {
+    return sendJson(req, res, originGate.status, { error: originGate.error });
+  }
 
   if (method === "OPTIONS") {
     res.writeHead(204, corsHeaders(req));
@@ -143,7 +154,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const url = new URL(reqUrl ?? "/", `http://localhost:${PORT}`);
   res.on("finish", () => {
     console.log(`[api] ${method} ${url.pathname} -> ${res.statusCode} (${Date.now() - startedAt}ms)`);
   });
