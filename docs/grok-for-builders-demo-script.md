@@ -23,30 +23,30 @@
 
 ## 0:35–1:15 — Traceable evidence
 
-**Show:** one sample Senate race and its poll evidence panel.
+**Show:** one synthetic Senate race and its fictional poll evidence card. Keep the persistent synthetic-data warning visible.
 
 **Say:**  
 “Every poll is a structured record with its source, field dates, sample and methodology details, retrieval provenance, source licence and independent review status. Public availability is not treated as permission to republish. If rights are unknown, the record stays out of the public evidence set.”
 
-**Demonstrate:** open a poll source link and point to its provenance/rights status. If the rights evidence is confidential, show the reviewer-only link inside the protected console but do not expose or record the private document URL in a public demo. Use only a record cleared for this demonstration.
+**Demonstrate:** inspect the fixture's fictional pollster, field dates, methodology and reserved `.example` source URL. Explain how the production evidence model keeps provenance, source rights and human review separate. Do not imply this fixture is a real poll or has real-world reuse permission.
 
 ## 1:15–2:10 — Grok briefing
 
-**Show:** Grok election briefing interface.
+**Show:** the Grok integration architecture and evaluation evidence alongside the offline election UI. The current synthetic browser mode intentionally disables live Grok requests.
 
 **Say:**  
 “Grok is the synthesis layer. It receives a bounded set of eligible evidence records and produces a concise briefing with exact poll references. It is not allowed to browse freely, write to the database, approve its own claims or publish the answer.”
 
-**Demonstrate:** request a briefing only if an explicitly approved xAI API key has been configured for a controlled synthetic test. A cloud staging key or Access tenant is not required for the API proof itself; use the approved local/server test path without exposing the key. Otherwise use a clearly labelled recorded/mock fixture and explain that no live model call is being made. Open one cited synthetic poll and verify the banner remains visible.
+**Demonstrate:** show the Grok request path in the repository and the network-free evaluation dry-run. If a separate live synthetic API test has been approved and completed, show its real output and model ID as a distinct, clearly labelled segment. Otherwise say plainly that the provider call has not yet been live-verified; do not insert a mock answer as though it came from Grok.
 
 ## 2:10–3:10 — Human review gate
 
-**Show:** the private pending Grok claim review workflow only if it can be run safely with synthetic records in the local environment. Otherwise show the passing DB-backed reviewer HTTP/PostgreSQL CI evidence and state plainly that the browser console has not been rehearsed locally.
+**Show:** the reviewer workflow's passing DB-backed HTTP/PostgreSQL CI evidence. The offline election UI does not connect to the private reviewer console. Do not show actual reviewer records or simulate a decision in the browser demo.
 
 **Say:**  
 “Generated factual claims enter a separate private queue. A reviewer sees the exact claim, the evidence snapshot and the poll IDs. The claim is not approved just because Grok supplied a citation.”
 
-**Demonstrate:** if a local synthetic reviewer workflow is available, inspect a claim, open the cited poll, and reject or approve with a meaningful reason. Otherwise show the integration-test result proving authenticated queue access, approval persistence and audit reason; do not simulate a live reviewer action.
+**Demonstrate:** show the actual passing integration-test result proving authenticated queue access, approval persistence and audit reason. Explain that this is automated integration evidence, not a live browser reviewer walkthrough.
 
 ## 3:10–4:00 — Database integrity
 
@@ -62,7 +62,7 @@
 **Show:** project roadmap and source-rights status, plus the explicit local-first/no-public-launch scope.
 
 **Say:**  
-“We are intentionally not claiming that every 2028 poll or state filing rule is already verified. Some sources remain discovery-only pending permission, and state-specific candidate-access records remain non-publishable until official guidance is confirmed. The next step is controlled staging acceptance, followed by the application package. Production launch is a separate decision.”
+“We are intentionally not claiming that every 2028 poll or state filing rule is already verified. Some sources remain discovery-only pending permission, and state-specific candidate-access records remain non-publishable until official guidance is confirmed. The next step is to finish the local demonstration, evaluate the Grok integration and finalize the application package. A public launch or production environment is a separate decision after any programme response.”
 
 ## 4:40–5:00 — Why Grok for Builders
 
@@ -93,13 +93,13 @@
 
 ## Demo safety checklist (complete immediately before recording)
 
-- [ ] Build both election UI and reviewer console with `VITE_SYNTHETIC_REVIEW_MODE=true`.
-- [ ] Confirm the synthetic banner is visible on the election screen, reviewer queue, claim details and narrow/mobile viewport.
+- [ ] Build the election UI with `VITE_SYNTHETIC_REVIEW_MODE=true` and confirm the warning is visible at desktop and mobile widths.
+- [ ] Do not treat the reviewer console's synthetic banner as data isolation. Unless a separate synthetic-only local reviewer database is configured and verified, use CI evidence for reviewer workflow claims and do not show reviewer records in the browser recording.
 - [ ] Confirm every fixture uses fictional names and reserved `.example` source URLs.
 - [ ] Confirm the election UI synthetic build makes no polling API request and disables live Grok requests.
-- [ ] Confirm the reviewer console is connected only to the isolated synthetic staging database, never production.
+- [ ] Confirm the recording contains no reviewer-console data unless a separate disposable synthetic-only local database has been independently verified.
 - [ ] Confirm no live polling feed or real 2028 poll is mixed into the fixture dataset.
-- [ ] Confirm the Grok segment is labelled either LIVE xAI STAGING CALL (only with approved key and recorded evidence) or RECORDED SYNTHETIC FIXTURE.
+- [ ] Confirm the Grok segment is labelled either LIVE SYNTHETIC xAI TEST (only after owner approval and recorded evidence) or IMPLEMENTED — NOT LIVE-VERIFIED.
 - [ ] Confirm no credentials, JWTs, cookies, database URLs, private rights documents or reviewer personal details appear.
 - [ ] Record the exact Git commit, CI run and build flags used for the demo.
 - [ ] Rehearse the full five-minute script once without recording; stop if any screen contradicts the stated status.
