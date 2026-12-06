@@ -69,9 +69,10 @@ The following CI runs have completed successfully on the feature branch:
 | Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
 | HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
+| Full verification pipeline including all test suites, PostgreSQL 16, HTTP fail-closed tests, TypeScript, dependency audits and frontend build | [Run #435](https://github.com/MZU1/senate-2026-polling/actions/runs/47689961739) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
-Additional PostgreSQL tests now verify that a least-privilege runtime role cannot alter audit history or disable audit triggers. The full HTTP suite is being kept focused on fail-closed unauthenticated behavior; signed JWT validation remains covered by the dedicated verifier tests.
+The full CI pipeline in run #435 passes, including PostgreSQL tests proving a least-privilege runtime role cannot alter audit history or disable audit triggers. HTTP integration tests verify fail-closed behavior before database initialization; signed JWT validation is covered by dedicated verifier tests.
 
 ## 8. Data rights and factual limitations
 
