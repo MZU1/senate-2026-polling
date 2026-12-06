@@ -58,10 +58,11 @@ Run from an external test client after staging is explicitly activated:
 - Missing or unapproved Origin on mutation: 403.
 - HTTP origin, wildcard origin, or origin containing a path: configuration rejected / mutation denied.
 - Non-JSON mutation: 403.
-- Direct request to the API host bypassing the frontend: still requires valid Access identity.
-- Direct origin IP/host bypassing Cloudflare: network-level restriction must block it; application JWT validation remains an independent control.
-- Unauthenticated queue and decision requests must not initialize a database pool.
-- Rate-limit responses must be observed and logged without leaking tokens or claims.
+- Direct request to the API host bypassing the frontend: still requires valid Access identity for reviewer routes and the Grok analysis route.
+- `POST /api/analysis/election-brief` without a valid staging Access session must be denied at the Cloudflare edge before reaching the application or incurring an xAI request.
+- Direct origin IP/host bypassing Cloudflare: network-level restriction must block it. The reviewer routes additionally validate JWTs in the application; the Grok analysis route currently relies on the staging edge policy, so origin lockdown is mandatory.
+- Unauthenticated reviewer queue and decision requests must not initialize a database pool.
+- Rate-limit responses must be observed and logged without leaking tokens or claims. Add a shared edge/API-gateway limit for Grok requests; the current process-local limiter is not sufficient across multiple instances.
 
 Do not assume CORS or a hidden UI is an access-control boundary.
 
