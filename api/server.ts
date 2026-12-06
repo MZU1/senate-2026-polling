@@ -151,12 +151,16 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 200, { ok: true });
     }
 
-    const pool = getPool();
+    // Defer database-pool creation until a route actually needs data. In particular,
+    // protected reviewer endpoints authenticate before touching database configuration.
 
     if (method === "GET" && url.pathname === "/api/races") {
-      const { rows } = await pool.query(`SELECT race_id AS "raceId", geographic_id AS "geographicId", chamber, election_day AS "electionDay" FROM races ORDER BY geographic_id`);
+      const { rows } = await db().query(`SELECT race_id AS "raceId", geographic_id AS "geographicId", chamber, election_day AS "electionDay" FROM races ORDER BY geographic_id`);
       return sendJson(req, res, 200, rows);
     }
+
+    let requestPool: ReturnType<typeof getPool> | null = null;
+    const db = () => requestPool ?? (requestPool = getPool());
 
     // Private review queue; all four review endpoints require verified Cloudflare Access identity.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
@@ -167,7 +171,7 @@ const server = http.createServer(async (req, res) => {
       if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
-      const { rows } = await pool.query(
+      const { rows } = await db().query(
         `SELECT p.*, ps.name AS pollster_name,
                 COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
@@ -210,7 +214,7 @@ const server = http.createServer(async (req, res) => {
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
       if (!isValidPollReviewId(pollId)) return sendJson(req, res, 400, { error: "invalid poll id" });
 
-      const client = await pool.connect();
+      const client = await db().connect();
       try {
         await client.query("BEGIN");
         const selected = await client.query("SELECT p.*, r.chamber FROM polls p LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id WHERE p.poll_id = $1 FOR UPDATE OF p", [pollId]);
@@ -256,7 +260,7 @@ const server = http.createServer(async (req, res) => {
       if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
-      const { rows } = await pool.query(
+      const { rows } = await db().query(
         `SELECT id, analysis_id AS "analysisId", race_id AS "raceId", claim_index AS "claimIndex",
                 claim_text AS "claimText", cited_poll_ids AS "citedPollIds",
                 eligible_cited_poll_ids AS "eligibleCitedPollIds", evidence_snapshot AS "evidenceSnapshot",
@@ -288,7 +292,7 @@ const server = http.createServer(async (req, res) => {
       if (!body || !["approved", "rejected"].includes(body.status) || typeof body.reason !== "string") {
         return sendJson(req, res, 400, { error: "status must be approved or rejected and reason must be text" });
       }
-      const client = await pool.connect();
+      const client = await db().connect();
       try {
         await client.query("BEGIN");
         const selected = await client.query(
@@ -357,7 +361,7 @@ const server = http.createServer(async (req, res) => {
         clientKey: req.socket.remoteAddress ?? "unknown", origin: req.headers.origin,
         allowedOrigins: ALLOWED_ORIGINS, checkRateLimit: checkGrokRateLimit,
         getPublishedPolls: (raceId, geographicId, allGeographies) =>
-          new PostgresPollStore(pool).getPublishedPollsForRace(raceId, geographicId, allGeographies),
+          new PostgresPollStore(db()).getPublishedPollsForRace(raceId, geographicId, allGeographies),
         generate: ({ question, raceId, polls }) => generateElectionBrief({ question, raceId, polls }),
         persistClaims: async ({ raceId, polls, result }) => {
           if (!result || typeof result !== "object" || typeof (result as any).answer !== "string" || !Array.isArray((result as any).evidence)) {
@@ -369,7 +373,7 @@ const server = http.createServer(async (req, res) => {
           const claims = extractGrokClaimReviewItems((result as any).answer, evidenceIds);
           const analysisId = randomUUID();
           const byId = new Map(polls.map(poll => [poll.pollId, poll]));
-          const client = await pool.connect();
+          const client = await db().connect();
           try {
             await client.query("BEGIN");
             for (const claim of claims) {
@@ -423,9 +427,9 @@ const server = http.createServer(async (req, res) => {
       // Omit geographicId to retrieve every geography for this race; pass an empty
       // value to select national-only records, or a code such as "IA" for one geography.
       const allGeographies = geographicId === null;
-      const store = new PostgresPollStore(pool);
+      const store = new PostgresPollStore(db());
       const polls = await store.getPublishedPollsForRace(raceId, geographicId || null, allGeographies);
-      const { rows: pollsterRows } = await pool.query("SELECT id, name FROM pollsters");
+      const { rows: pollsterRows } = await db().query("SELECT id, name FROM pollsters");
       const nameById = new Map(pollsterRows.map((r: any) => [r.id, r.name]));
       return sendJson(req, res, 200, {
         raceId,
@@ -442,9 +446,9 @@ const server = http.createServer(async (req, res) => {
       const raceId = url.searchParams.get("raceId") ?? "senate_2026";
       const geographicId = url.searchParams.get("geographicId");
       if (!geographicId) return sendJson(req, res, 400, { error: "geographicId query param is required" });
-      const store = new PostgresPollStore(pool);
+      const store = new PostgresPollStore(db());
       const polls = await store.getPublishedPollsForRace(raceId, geographicId);
-      const { rows: pollsterRows } = await pool.query(`SELECT id, name FROM pollsters`);
+      const { rows: pollsterRows } = await db().query(`SELECT id, name FROM pollsters`);
       const nameById = new Map(pollsterRows.map((r: any) => [r.id, r.name]));
       const displayNames: Record<string, string> = { emerson: "Emerson College" }; // matches the map's existing short-form convention
       const rows = polls
@@ -458,7 +462,7 @@ const server = http.createServer(async (req, res) => {
     // lazily per click), so 11 separate round trips would be worse than one query grouped here.
     if (method === "GET" && url.pathname === "/api/polls/emerson") {
       const raceId = url.searchParams.get("raceId") ?? "senate_2026";
-      const { rows: emersonRows } = await pool.query(
+      const { rows: emersonRows } = await db().query(
         `SELECT p.*,
                 COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
@@ -482,7 +486,7 @@ const server = http.createServer(async (req, res) => {
       const raceId = url.searchParams.get("raceId") ?? "senate_2026";
       const geographicId = url.searchParams.get("geographicId");
       if (!geographicId) return sendJson(req, res, 400, { error: "geographicId query param is required" });
-      const store = new PostgresPollStore(pool);
+      const store = new PostgresPollStore(db());
       const polls = await store.getPublishedPollsForRace(raceId, geographicId);
       const avg = weightedPollingAverage(polls);
       return sendJson(req, res, 200, { raceId, geographicId, average: avg });
@@ -499,30 +503,30 @@ const server = http.createServer(async (req, res) => {
       const checkedAt = new Date().toISOString();
       try {
         const [totals, recentRuns, lastByPollster, failCount, recentFailures, pollCount] = await Promise.all([
-          pool.query(
+          db().query(
             `SELECT COALESCE(SUM(fetched),0)::int AS fetched, COALESCE(SUM(accepted),0)::int AS accepted,
                     COALESCE(SUM(duplicates),0)::int AS duplicates, COALESCE(SUM(rejected),0)::int AS rejected
              FROM ingestion_runs WHERE race_id = $1 AND run_at > now() - interval '24 hours'`,
             [raceId]
           ),
-          pool.query(
+          db().query(
             `SELECT pollster_id AS "pollsterId", geographic_id AS "geographicId", run_at AS "runAt",
                     fetched, accepted, duplicates, rejected
              FROM ingestion_runs WHERE race_id = $1 ORDER BY run_at DESC LIMIT 15`,
             [raceId]
           ),
-          pool.query(
+          db().query(
             `SELECT DISTINCT ON (pollster_id) pollster_id AS "pollsterId", run_at AS "lastRunAt",
                     accepted AS "lastRunAccepted", rejected AS "lastRunFailures"
              FROM ingestion_runs WHERE race_id = $1 ORDER BY pollster_id, run_at DESC`,
             [raceId]
           ),
-          pool.query(`SELECT COUNT(*)::int AS n FROM ingestion_failures WHERE occurred_at > now() - interval '24 hours'`),
-          pool.query(
+          db().query(`SELECT COUNT(*)::int AS n FROM ingestion_failures WHERE occurred_at > now() - interval '24 hours'`),
+          db().query(
             `SELECT pollster_id AS "pollsterId", source_url AS "sourceUrl", reason, detail, occurred_at AS "occurredAt"
              FROM ingestion_failures ORDER BY occurred_at DESC LIMIT 10`
           ),
-          pool.query(`SELECT COUNT(*)::int AS n FROM polls WHERE race_id = $1`, [raceId]),
+          db().query(`SELECT COUNT(*)::int AS n FROM polls WHERE race_id = $1`, [raceId]),
         ]);
 
         const lastByPollsterMap = new Map(lastByPollster.rows.map((r: any) => [r.pollsterId, r]));
