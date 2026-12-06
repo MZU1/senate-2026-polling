@@ -114,30 +114,23 @@ Several pollsters and state ballot-access processes remain manual/discovery-only
 
 Grok claim extraction is heuristic. Citation-ID validation proves that a cited ID belongs to the supplied evidence set; it does not prove that the sentence is semantically supported by that poll. Human reviewers must inspect the evidence snapshot and source.
 
-## 9. Demo flow
+## 9. Local-first demo flow
 
-A short application demo should show:
-1. Select an election race in the map.
-2. Inspect a poll record with source, field dates, sample/methodology and rights status.
-3. Request a Grok election briefing built from eligible evidence.
-4. Open an exact poll citation from the generated answer.
-5. Show the generated claims entering a private, pending review queue.
-6. Review a claim, inspect its cited source snapshot, and approve/reject with a reason.
-7. Demonstrate that stale, wrong-race or no-longer-eligible citations cannot be approved.
-8. Show that a claim remains non-publishable until human review and the independent source gates pass.
+The actual browser demonstration uses the election interface's offline synthetic mode. It shows the map/race navigation, fictional poll cards, source/evidence concepts and the persistent synthetic-data warning. In this mode the frontend loads bundled fixtures, makes no polling API request and disables the live Grok action. It must not be narrated as a live end-to-end Grok workflow.
 
-Use synthetic or explicitly cleared records in screenshots and demos. Never imply that a pending or rights-uncleared record is publicly usable.
+The Grok and reviewer capabilities are presented as separate engineering evidence: show the implemented server-side Grok request/evidence-selection architecture, the network-free evaluation dry-run, and the passing PostgreSQL plus authenticated reviewer HTTP integration tests. If the owner separately approves a live xAI API test, show its actual synthetic-only result as a distinct segment. Do not invent a response, simulate a reviewer decision or imply the private reviewer console has an offline synthetic database.
+
+Use only fictional fixtures in the browser demo. Never imply that a pending or rights-uncleared real poll is publicly usable.
 
 ## 10. Remaining work before an external application demo
 
-- Complete the live staging-specific acceptance walkthrough: real Cloudflare Access tenant/audience/allowlist/MFA, protected frontend/API, direct-origin bypass, browser flow and two-reviewer concurrency against the disposable staging database.
-- Review database privileges so runtime credentials cannot alter audit history or disable audit triggers.
-- Provision a separate staging environment only after explicit owner approval, following the [staging preflight execution sheet](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md).
-- Verify Cloudflare Access and direct-origin restrictions in staging.
-- Prepare a concise screen-recorded demo and screenshots using cleared data.
+- Rehearse the local offline synthetic UI and verify desktop/mobile presentation, warning visibility and network isolation.
+- Capture actual screenshots and a short recording from the running local build.
+- Present reviewer/database safeguards through the passing PostgreSQL and signed-JWT reviewer HTTP CI evidence unless a synthetic-only reviewer workflow is separately run locally. The current reviewer console banner is not a data-isolation mechanism.
 - Recheck xAI model/API compatibility and application requirements immediately before submission.
-- Run the opt-in synthetic API smoke test (`npm run grok:smoke-test`) only after the owner has approved configuring and using `XAI_API_KEY`.
-- Keep production deployment, public launch and live migrations separate from the application process.
+- Run the opt-in synthetic API smoke test and controlled evaluation only after the owner has approved configuring and using `XAI_API_KEY`.
+- Complete the human-scored evaluation and application claim/form review.
+- Keep cloud staging, production deployment, public launch and live migrations separate from the application process; none is required for this local-first demo.
 
 ## 11. Grok for Builders program fit
 
