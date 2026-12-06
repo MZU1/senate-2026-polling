@@ -38,7 +38,7 @@ The project will be presented through a local browser demo using bundled fiction
 ## 4. Technical evidence
 
 - [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
-- [Headless Chromium synthetic demo acceptance](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214) — passed against the actual Vite dev server: 1440px desktop and 390px mobile, zero horizontal overflow, zero polling/analyst/reviewer API requests and zero uncaught browser errors. The workflow artifact contains desktop/mobile screenshots, reviewer offline-guard screenshot, browser video and network-free Grok evaluation dry-run JSON.
+- [Latest full CI plus headless Chromium synthetic demo acceptance](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415) — passed against the actual Vite dev server: 1440px desktop and 390px mobile, zero horizontal overflow, zero polling/analyst/reviewer API requests and zero uncaught browser errors. The workflow artifact is retained for 90 days and contains desktop/mobile screenshots, reviewer offline-guard screenshot, browser video and network-free Grok evaluation dry-run JSON.
 - [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
 - [Rights-scope integration CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865) — passed the full test suite, PostgreSQL 16 migrations 004/006/007/008, rights-evidence checks, reviewer HTTP integration, TypeScript, dependency audits and frontend build.
 - [Prompt-injection and model-rights CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015) — passed after adding adversarial source-metadata handling, private-rights-document isolation and explicit model-input scope checks.
@@ -94,7 +94,7 @@ The project will be presented through a local browser demo using bundled fiction
 - [ ] Recheck current program details and model/API compatibility.
 - [ ] Decide whether to configure a project xAI API key for a controlled live test; never paste or commit the key.
 - [ ] If a live API test is approved, run only against synthetic or explicitly cleared evidence and record the exact model/version.
-- [x] Headless Chromium screenshots and browser video captured in [CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214); retrieve the `local-synthetic-demo-browser-evidence` artifact.
+- [x] Headless Chromium screenshots and browser video captured in [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415); retrieve the `local-synthetic-demo-browser-evidence` artifact.
 - [ ] Prepare a short narrated architecture/evidence walkthrough with the synthetic-data banner visible.
 - [ ] Verify all CI links point to successful runs on the latest relevant commits.
 - [ ] Keep submission separate from merge, deployment and public launch.
