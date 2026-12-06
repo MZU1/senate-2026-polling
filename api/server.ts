@@ -322,8 +322,16 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, outcome.status, outcome.body);
     }
 
-    // Grok analysis route delegates policy to a dependency-injected, fixture-tested handler.
+    // Grok analysis is a billable, private staging capability. Authenticate the
+    // Cloudflare Access assertion in the application before reading the body, touching
+    // PostgreSQL, or invoking xAI. CORS and edge policy are defence in depth, not auth.
     if (method === "POST" && url.pathname === "/api/analysis/election-brief") {
+      const grokCaller = await REVIEWER_AUTH.authenticate(req, true);
+      if (!grokCaller) {
+        return sendJson(req, res,
+          reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, true, ALLOWED_ORIGINS),
+          { error: "Grok analysis authentication unavailable or unauthorized" });
+      }
       let body: unknown;
       try { body = await readJsonBody(req); }
       catch (err) {
@@ -332,7 +340,7 @@ const server = http.createServer(async (req, res) => {
       }
       const result = await handleGrokBriefRoute({
         body, apiKeyConfigured: !!process.env.XAI_API_KEY,
-        clientKey: req.socket.remoteAddress ?? "unknown", origin: req.headers.origin,
+        clientKey: `${grokCaller.subject}:${req.socket.remoteAddress ?? "unknown"}`, origin: req.headers.origin,
         allowedOrigins: ALLOWED_ORIGINS, checkRateLimit: checkGrokRateLimit,
         getPublishedPolls: (raceId, geographicId, allGeographies) =>
           new PostgresPollStore(db()).getModelEligiblePollsForRace(raceId, geographicId, allGeographies),
