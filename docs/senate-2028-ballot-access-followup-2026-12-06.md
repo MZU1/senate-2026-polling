@@ -18,15 +18,19 @@ Sources:
 - [Utah Code §20A-9-403, current 2026 text](https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html)
 - [Utah Office of the Lieutenant Governor — 2026 Candidate Manual](https://vote.utah.gov/wp-content/uploads/2026/01/2026-Candidate-Manual.pdf)
 
-### Wisconsin — 2,000–4,000 signatures; June 1 deadline; party nomination papers only
+### Wisconsin — separate party and independent routes; 2,000–4,000 signatures; June 1 deadline
 
-Wis. Stat. §8.15(1) sets June 1 at 5 p.m. as the filing deadline preceding the partisan primary. June 1, 2028 is a Thursday, so no weekend adjustment is implicated by the raw date. Under §8.15(6)(a), statewide candidates including U.S. Senate require at least 2,000 and no more than 4,000 electors. The statute says the U.S. Senate nomination papers are filed with the Wisconsin Elections Commission. §8.15(7) bars a candidate who files as a recognized political-party candidate from also filing as an independent for the same office in that election.
+Wis. Stat. §8.15 governs partisan-primary candidates. Under §8.15(6)(a), U.S. Senate candidates require between 2,000 and 4,000 electors' signatures; papers are filed with the Wisconsin Elections Commission. Section 8.15(7) bars a candidate who files as a recognized political-party candidate from also filing as an independent for the same office in that election.
 
-The reviewed statutory text is the 2025 compilation and should be checked against the official Wisconsin Legislature/WEC 2028 materials before candidate-facing publication. The 2,000–4,000 signature range is a statutory range, not a claim that every candidate must file exactly 2,000. No filing fee is inferred from this section. Write-in requirements remain a separate verification task.
+Wis. Stat. §8.20 separately allows independent nominations for any office voted on at a general election. Section 8.20(4) applies the same signature range as §8.15(6), so an independent U.S. Senate candidate also faces the 2,000–4,000 statewide-office range. Section 8.20(8)(a) allows circulation from April 15 and sets the ordinary independent filing deadline at 5 p.m. June 1 preceding the partisan primary. June 1, 2028 is a Thursday, so no weekend adjustment is implicated by the raw date. The independent nomination papers must also be accompanied by a declaration of candidacy; §8.20(7) directs federal/state papers to the Commission.
+
+The reviewed statutory text is the 2025 compilation and should be checked against the official Wisconsin Legislature/WEC 2028 materials before candidate-facing publication. The 2,000–4,000 signature range is a statutory range, not a claim that every candidate must file exactly 2,000. No filing fee is inferred from these provisions. Write-in requirements remain a separate verification task.
 
 Sources:
 - [Wis. Stat. §8.15 (2025 compilation)](https://law.justia.com/codes/wisconsin/chapter-8/section-8-15/)
+- [Wis. Stat. §8.20 (2025 compilation)](https://law.justia.com/codes/wisconsin/chapter-8/section-8-20/)
 - [Wisconsin Elections Commission](https://elections.wi.gov/)
+- [Wisconsin local clerk candidate ballot-access manual referencing §§8.15, 8.20](https://www.superiorwi.gov/DocumentCenter/View/16775/Candidacy-Information-Packet-2027-updated?bidId=)
 
 ### Hawaii — 25 signatures for U.S. Senate; first Tuesday in June filing deadline; 2025 filing-method reform
 
@@ -64,7 +68,7 @@ Sources:
 ## Operational follow-ups
 
 1. Obtain the 2028 Utah candidate manual and verify the current Part 5 unaffiliated filing dates and federal Senate fee from the salary rule.
-2. Obtain the 2028 Wisconsin WEC candidate packet and verify write-in requirements, filing forms and any changes to Wis. Stat. §8.15.
+2. Obtain the 2028 Wisconsin WEC candidate packet and verify write-in requirements, filing forms and any changes to Wis. Stat. §§8.15 and 8.20.
 3. Obtain Hawaii's 2028 proclamation and candidate packet; verify the current §12-6 fee schedule and any 2026 amendments before populating fee or write-in fields.
 4. Monitor New York's 2028 political calendar and calculate Senate-specific petition requirements only from the legally correct denominator and district distribution rules.
 5. Obtain California's 2028 statewide candidate guide and recalculate fees/signature-in-lieu values from the correct salary schedule.
