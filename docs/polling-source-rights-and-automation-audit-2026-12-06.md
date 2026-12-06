@@ -501,3 +501,80 @@ Official sources:
 | HPU Poll | Official SRC page, release archive and YouGov panel lineage | Manual only; 2026 poll not 2028; no open-data licence found |
 
 All entries remain blocked from scheduled ingestion. No adapter, source approval or publication permission was added.
+
+
+---
+
+# Additional source review — SurveyUSA, Susquehanna Polling & Research and Data for Progress
+
+**Research date:** 2026-12-06  
+**Scope:** Official public-facing pages and reuse terms. This is an operational screen, not legal advice.
+
+## SurveyUSA
+
+### Discovery and methodology
+
+SurveyUSA's official data page links to a public polling archive and crosstabs dating from 2002 to the present. The archive is a useful direct-source discovery route. Individual result pages may carry client/commissioner information and additional attribution language.
+
+### Reuse terms — important public-domain exception
+
+SurveyUSA's current Terms & Conditions contain two provisions that must be read together:
+
+- The general permitted-use section says the websites are for personal, non-commercial use and restricts copying, distribution, publication and derivative use without prior written permission, except where expressly provided.
+- A separate section expressly states that opinion-poll results appearing on the websites are deemed public domain and may be republished, provided attribution is given both to SurveyUSA and to the organization that commissioned the survey.
+
+The public-domain clause is a meaningful exception for the poll results themselves. It does **not** automatically establish that every associated asset is reusable: page text, logos, charts, PDF layout, question wording, client materials and third-party material may have separate rights. The archive's own result pages also carry attribution language requiring credit to SurveyUSA.
+
+### Decision
+
+**Conditional manual results-use candidate.** For a specific result that appears on SurveyUSA's own public archive, the published terms support republication of the poll result with dual attribution to SurveyUSA and the commissioning organization. Keep the underlying source page and exact attribution with each record.
+
+**Scheduled ingestion remains disabled** until SurveyUSA confirms in writing that automated retrieval, structured extraction, historical storage and repeated display of the poll-result fields are acceptable under its terms. Do not copy logos, page prose, graphics, full crosstabs or questionnaire assets under the poll-results carve-out without checking their separate status. Where a poll is commissioned, preserve the client/commissioner identity and check for third-party restrictions.
+
+Official sources:
+- Terms & Conditions: https://www.surveyusa.com/terms-and-conditions
+- Public data/archive overview: https://www.surveyusa.com/data
+- Poll history archive: https://results.surveyusa.com/PollHistory.aspx
+- Example result/attribution page: https://results.surveyusa.com/client/contract.aspx
+
+## Susquehanna Polling & Research
+
+### Discovery and methodology
+
+The official website identifies Susquehanna Polling & Research, Inc. and its Bartlett Group name, describes public-opinion polling and other research services, and outlines sample-frame design, survey modes and in-house execution. The inspected site does not provide a public polling archive, documented public API/RSS, or a release-level methodology/results repository in the reviewed pages.
+
+The privacy policy describes personal-information handling and SMS survey messaging; it is not a data-reuse licence. The site carries a general copyright notice.
+
+### Decision
+
+**Manual contact/discovery only.** No automated source adapter or ingestion is approved. Request release-specific methodology, client/commissioner lineage, publication terms and written permission for any systematic collection or republication. Do not infer reuse rights from the fact that the firm describes public-opinion polling services.
+
+Official sources:
+- Official website: https://susquehannapolling.com/
+- Privacy policy: https://susquehannapolling.com/privacy-policy/
+
+## Data for Progress
+
+### Discovery and methodology
+
+Data for Progress maintains an official polling archive with dated releases and an extensive methodology page. The methodology page describes weekly national surveys, SMS text-to-web and web-panel recruitment, voter-file sampling, quotas, weighting, respondent-quality checks and release-specific modes. Each poll's methodology statement remains necessary; do not apply a generic method label to every survey.
+
+Its public-facing mission and work explicitly serve progressive organizations and movement groups. This is relevant sponsor/organizational context, not a reason to discard a poll. The application should disclose pollster identity, sponsor/commissioner, target population, sample frame, mode and weighting separately.
+
+### Rights decision
+
+No explicit open-data, Creative Commons or general commercial redistribution licence was identified in the official pages reviewed for this pass. Public availability of the poll archive and methodology disclosures does not by itself grant permission for systematic extraction, storage or republication.
+
+**Manual discovery only pending written permission.** Do not enable scheduled ingestion, copy full report text or crosstabs, or add the source to a public redistribution path until the rights holder confirms the permitted fields, storage, display, attribution, retention and commercial scope.
+
+Official sources:
+- Official polling archive/home: https://www.dataforprogress.org/
+- Methodology: https://www.dataforprogress.org/our-methodology
+
+## Registry and automation implications
+
+- Keep `automatedIngestionAllowed=false` for SurveyUSA, Susquehanna and Data for Progress until the specific automated retrieval/storage/display scope is confirmed.
+- SurveyUSA's poll-results public-domain clause may support carefully attributed manual republication of the actual poll results appearing on its site; it is not a blanket licence for all page assets or proof that scheduled scraping is permitted.
+- Susquehanna remains manual because no suitable public archive/API and no reuse permission were verified.
+- Data for Progress remains manual because methodology transparency is strong but a general reuse licence was not found.
+- Continue to record sponsor/commissioner and pollster separately; organizational alignment must be transparent and must not be used as a substitute for methodological evaluation.
