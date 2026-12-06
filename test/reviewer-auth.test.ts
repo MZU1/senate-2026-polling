@@ -27,6 +27,12 @@ async function main() {
   }, "allowlisted same-origin JSON mutation passes the auth adapter");
   assert.equal(await auth.authenticate(req({}), false), null, "missing Access assertion rejected");
   assert.equal(await auth.authenticate(req({ "cf-access-jwt-assertion": "bad.jwt.token" }), false), null, "invalid assertion rejected");
+  const verifierFailure = createConfiguredReviewerAuthenticator({
+    teamDomain: "team.cloudflareaccess.com", audience: "aud", allowedEmails: ["reviewer@example.com"],
+    allowedOrigins: ["https://review.example.com"], schemaReady: true,
+  }, { verifyAccessToken: async () => { throw new Error("JWKS temporarily unavailable"); } });
+  assert.equal(await verifierFailure.authenticate(req({ "cf-access-jwt-assertion": "valid-looking-token" }), false), null,
+    "verification infrastructure errors fail closed instead of escaping as server errors");
   assert.equal(await auth.authenticate(req({ "cf-access-jwt-assertion": "bad.jwt.token", origin: "https://evil.example", "content-type": "application/json" }), true), null, "unexpected origin rejected");
   assert.equal(await auth.authenticate(req({ "cf-access-jwt-assertion": "bad.jwt.token", origin: "https://review.example.com", "content-type": "text/plain" }), true), null, "non-JSON mutation rejected");
   assert.equal(reviewerAuthFailureStatus(false, req({}), false, []), 503);
