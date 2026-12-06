@@ -21,7 +21,7 @@
 
 ## 3. Technical evidence
 
-- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.\n- [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
@@ -39,7 +39,7 @@
 
 ## 5. What is not yet claimed
 
-- No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.
+- No live xAI API call has been verified with a project API key. An opt-in synthetic smoke test is available as `npm run grok:smoke-test`; it sends one minimal request with `store:false` and no tools, and must only be run after an API key is configured and the owner approves the API call.\n- The current `grok-4.7` baseline is retained for reproducibility. Newer multi-agent model capability is documented, but is not enabled for evidence-bound election briefs because free-form tools would weaken the bounded-evidence design; model comparison remains an evaluation task.
 - The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
 - Staging has not been activated and no live migrations or production secrets have been applied.
 - Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication.
