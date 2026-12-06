@@ -12,7 +12,7 @@
 | 2. Poll sourcing and rights | Poll ingestion controls, provenance, source registry, rights/licence audit and publication gates | Core controls implemented; many pollsters remain manual/discovery-only pending permission |
 | 3. Grok analysis and human review | Evidence-limited Grok briefs, claim extraction, private poll/claim queues, reviewer console and append-only audit model | Implemented on branch; no auto-publication |
 | 4. Security and automated verification | Cloudflare Access JWT validation, reviewer allowlist, HTTPS origin controls, rate limits, payload validation, transaction lifecycle, CI security gates | Core implementation and CI gates passing; staging controls still to verify |
-| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #441 passes on the latest demo-script commit (tests, PostgreSQL 16, HTTP, typecheck, audits and frontend build) |
+| 5. Database integration testing | Isolated PostgreSQL schema, migrations 004/006/007, concurrent decisions, stale claims, audit-write rollback, least-privilege runtime role and HTTP fail-closed tests | Core suite complete; full CI run #457 passes with PostgreSQL 16, signed-JWT HTTP integration, typecheck, audits and frontend build |
 | 6. Controlled staging | Cloudflare Access policy, protected frontend/API, direct-origin bypass checks, staging migrations and two-reviewer acceptance | Runbook and synthetic acceptance matrix prepared; reviewer-console synthetic-data banner added; authenticated staging rehearsal and activation still require explicit approval |
 | 7. Application/demo package | Architecture and security documentation, reproducible CI evidence, source rights summary, demo flow, known limitations and application narrative | In progress; roadmap and staging runbook prepared |
 | 8. Production release | Production secrets, migrations, deployment, public launch and monitoring | Blocked pending explicit user approval |
@@ -27,22 +27,22 @@
 - Grok claim approval locks eligible cited poll rows with `FOR SHARE` while rechecking publication/licence eligibility.
 - Transaction lifecycle tests cover commit, expected rollback, audit-event insertion failure and rollback failure/client release.
 - PostgreSQL 16 integration tests pass in CI for migration execution, poll decision/audit atomicity, rollback after audit constraint failure, concurrent reviewer row locking, stale decision rejection, and append-only audit triggers.
-- HTTP integration tests pass for unauthenticated reviewer queue and mutation requests failing closed before database initialization.
+- HTTP integration tests pass for unconfigured reviewer fail-closed behavior and configured signed-JWT verification through the actual API server, using an isolated local HTTPS JWKS test server; payload validation and mutation Origin restrictions are also checked.
 - Reviewer auth adapter tests cover injected valid/invalid identity, same-origin JSON mutations, invalid origin/content type, insecure origin configuration, and verifier infrastructure failure.
 - PostgreSQL tests for concurrent Grok claim approval versus cited-poll revocation and wrong-race/revoked citation rejection pass in CI run #421.
-- A least-privilege runtime PostgreSQL role test now verifies that application credentials cannot alter audit history or disable audit triggers. Cloudflare Access JWT signature and claims are covered by verifier unit tests; HTTP integration tests verify fail-closed behavior before database initialization.
+- A least-privilege runtime PostgreSQL role test verifies that application credentials cannot alter audit history or disable audit triggers. Dedicated verifier tests cover JWT claims/signature, and the HTTP integration test now exercises a valid signed JWT through the actual server using a local test JWKS endpoint.
 - Staging runbook documents isolated secrets/database, Cloudflare Access policy, origin bypass tests, migrations, rollback, reviewer walkthrough and go/no-go gates. It does not activate staging.
 - Synthetic staging acceptance matrix defines fictional poll/claim cases for provenance, licence, same-race eligibility, revocation, reviewer concurrency and audit integrity. No synthetic rows have been inserted into a live/shared database.
 - Reviewer console supports a persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner when VITE_SYNTHETIC_REVIEW_MODE=true; fixture/demo builds must keep this flag enabled.
 
 ## Next execution steps
 
-1. Preserve phase 5 evidence: full CI run #435 passes, including PostgreSQL, least-privilege runtime role and HTTP fail-closed tests.
-2. Prepare a disposable staging acceptance walkthrough for the fully authenticated reviewer flow, without activating staging before explicit approval.
-3. Confirm runtime database credentials cannot mutate audit history or disable append-only triggers; reserve DDL and trigger ownership for a separate migration role.
-4. Confirm the full CI suite (unit, PostgreSQL, HTTP, TypeScript, dependency audit and frontend build) passes on one commit.
-5. Present the staging runbook for approval before provisioning staging services or entering secrets.
-6. Continue assembling the application/demo evidence package, including CI links, architecture, provenance/rights controls and known limitations.
+1. Preserve phase 5 evidence: full CI run #457 passes, including PostgreSQL, least-privilege runtime role, signed-JWT HTTP integration, TypeScript, dependency audits and frontend build.
+2. Complete a disposable staging acceptance walkthrough for the fully authenticated reviewer flow, including two-reviewer concurrency and stale-citation revocation.
+3. Verify the actual Cloudflare Access tenant, audience, allowlist, MFA and direct-origin restrictions in staging; the local JWKS test is not a substitute for this live configuration check.
+4. Present the staging runbook and acceptance matrix for approval before provisioning staging services or entering secrets.
+5. Finish the application/demo evidence package, including CI links, architecture, provenance/rights controls and known limitations.
+6. Keep application submission separate from production deployment; do not wait for production phase 8 to prepare the application.
 
 ## Non-negotiable publication and safety gates
 
