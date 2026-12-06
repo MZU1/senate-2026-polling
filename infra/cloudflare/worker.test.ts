@@ -17,6 +17,9 @@ async function main(): Promise<void> {
         "content-type": "application/json",
         "x-origin-verify": "attacker-forged-value",
         "x-forwarded-host": "attacker.example",
+        "connection": "keep-alive, x-private-hop",
+        "x-private-hop": "must-not-reach-origin",
+        "proxy-connection": "keep-alive",
       },
     });
     const response = await worker.fetch(request, {
@@ -31,6 +34,9 @@ async function main(): Promise<void> {
     assert.equal(new URL(captured.url).search, "?x=1");
     assert.equal(captured.headers.get("x-origin-verify"), secret, "Worker must overwrite forged client header");
     assert.equal(captured.headers.get("x-forwarded-host"), "api-staging.example.test");
+    assert.equal(captured.headers.get("x-private-hop"), null, "Connection-nominated headers must be stripped");
+    assert.equal(captured.headers.get("proxy-connection"), null, "proxy hop-by-hop headers must be stripped");
+    assert.equal(captured.headers.get("connection"), null, "Connection must not reach the origin");
     assert.equal(captured.headers.get("server"), null, "Worker must not expose upstream server header");
 
     const httpOrigin = await worker.fetch(new Request("https://api-staging.example.test/health"), {
