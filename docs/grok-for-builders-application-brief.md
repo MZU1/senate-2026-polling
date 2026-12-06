@@ -1,0 +1,113 @@
+# Grok for Builders — application brief (working draft)
+
+**Project:** U.S. Election Center 2028  
+**Repository:** `MZU1/senate-2026-polling`  
+**Working branch:** `improve/polling-map-quality`  
+**Status:** internal preparation draft; not submitted. Product claims below distinguish implemented code, automated evidence, and work still pending.
+
+## 1. One-sentence description
+
+U.S. Election Center 2028 is an evidence-first election intelligence platform that combines structured U.S. election and candidate-access data with Grok-generated, source-cited analysis and a human review gate before claims can be treated as approved.
+
+## 2. Problem
+
+Election information is fragmented across state election authorities, candidate filings, pollster releases, party delegate rules and election calendars. A fluent AI summary can obscure important distinctions: a poll is not a forecast, campaign-finance registration is not ballot access, a publicly reachable page is not a reuse licence, and an AI-generated factual claim is not verified simply because it contains a citation.
+
+The project is designed around those distinctions rather than treating all available information as interchangeable.
+
+## 3. What the system does
+
+- Maintains structured election/race, Senate contest, candidate-access, FEC candidate and presidential-primary calendar data.
+- Tracks source provenance, retrieval dates, methodology and rights status separately from factual review.
+- Uses Grok to draft election briefings from a bounded set of eligible public polling evidence.
+- Adds exact poll-record references to the generated analysis and validates citation IDs against the evidence set supplied to the model.
+- Extracts factual-looking claims into a private review ledger.
+- Requires a reviewer to approve or reject claims with a reason; approval rechecks that cited polls are still approved, licence-cleared and from the same race.
+- Keeps AI-generated claims and poll records out of public publication until their separate gates pass.
+
+## 4. Why Grok is a meaningful part of the product
+
+Grok is used as the analysis layer, not as the source of truth or a publishing authority. It can synthesize a bounded election evidence set into a readable briefing, while the application preserves the exact source records and a separate human decision trail.
+
+The design deliberately separates:
+1. model-generated interpretation;
+2. evidence and citation integrity;
+3. human review of the claim;
+4. source reuse permission; and
+5. public publication.
+
+This makes the model useful without granting it authority to invent records, silently change election data, approve its own claims, or publish unsupported statements.
+
+## 5. Technical architecture
+
+- **Frontend:** React/TypeScript election map and election-center interface.
+- **API:** Node.js HTTP API with separated Grok route, evidence selection, reviewer endpoints and public poll serialization.
+- **Database:** PostgreSQL with migrations and explicit review/audit tables.
+- **Grok integration:** server-side xAI Responses API call; API key stays in server environment; request uses `store:false`; no model tools or browsing are enabled for the briefing request.
+- **Reviewer authentication:** Cloudflare Access JWT validation, issuer/audience/signature/time checks, reviewer allowlist and exact HTTPS origin controls.
+- **CI:** automated unit tests, real PostgreSQL 16 integration tests, HTTP integration tests, TypeScript checks, high-severity dependency audits and frontend build.
+
+## 6. Implemented safeguards
+
+- Only evidence records passing the current approval and licence gate are eligible for public poll serialization.
+- The Grok evidence selector limits the number of records and checks pollster approval, HTTPS source domain and reuse status.
+- Unknown, restricted or unresolved rights statuses are excluded from the analysis evidence set.
+- Grok claim approval requires citations in the supplied evidence set and rechecks current same-race poll eligibility in PostgreSQL.
+- Poll decisions and audit events are written in a single transaction.
+- Concurrent reviewers are serialized with row locks; stale decisions are rejected.
+- Audit event tables have append-only triggers.
+- Reviewer identity is stored using the verified Cloudflare Access subject and email.
+- Unauthenticated reviewer requests fail closed; authenticated HTTP route tests use a test-only JWKS stub, not a production authentication bypass.
+- No automatic publication of Grok-generated claims exists.
+
+## 7. Verification evidence
+
+The following CI runs have completed successfully on the feature branch:
+
+| Evidence | CI run |
+|---|---|
+| Real PostgreSQL 16 integration suite for migrations, atomic poll review, rollback, concurrent reviewers and append-only audit events | [Run #417](https://github.com/MZU1/senate-2026-polling/actions/runs/47688434239) |
+| HTTP reviewer routes fail closed without valid authentication | [Run #419](https://github.com/MZU1/senate-2026-polling/actions/runs/47688684786) |
+| Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
+| Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
+
+Additional tests are currently being added for least-privilege database runtime roles and signed Cloudflare Access JWTs through the HTTP server. Do not mark those as passed until their CI runs complete successfully.
+
+## 8. Data rights and factual limitations
+
+The project does not assume that a publicly accessible poll, PDF, RSS feed, REST endpoint or third-party compilation can be republished. Source discovery, source quality, provenance completeness, licence permission and human approval are separate gates.
+
+Several pollsters and state ballot-access processes remain manual/discovery-only pending explicit reuse permission or final official 2028 guidance. Records with unresolved rights or ballot-access status remain non-publishable. FEC candidate registration is treated as federal campaign-finance information, not proof of state ballot access.
+
+Grok claim extraction is heuristic. Citation-ID validation proves that a cited ID belongs to the supplied evidence set; it does not prove that the sentence is semantically supported by that poll. Human reviewers must inspect the evidence snapshot and source.
+
+## 9. Demo flow
+
+A short application demo should show:
+1. Select an election race in the map.
+2. Inspect a poll record with source, field dates, sample/methodology and rights status.
+3. Request a Grok election briefing built from eligible evidence.
+4. Open an exact poll citation from the generated answer.
+5. Show the generated claims entering a private, pending review queue.
+6. Review a claim, inspect its cited source snapshot, and approve/reject with a reason.
+7. Demonstrate that stale, wrong-race or no-longer-eligible citations cannot be approved.
+8. Show that a claim remains non-publishable until human review and the independent source gates pass.
+
+Use synthetic or explicitly cleared records in screenshots and demos. Never imply that a pending or rights-uncleared record is publicly usable.
+
+## 10. Remaining work before an external application demo
+
+- Complete and verify the current CI extensions for database least privilege and signed-JWT HTTP integration.
+- Add a controlled authenticated reviewer acceptance test against a disposable database.
+- Review database privileges so runtime credentials cannot alter audit history or disable audit triggers.
+- Provision a separate staging environment only after explicit owner approval.
+- Verify Cloudflare Access and direct-origin restrictions in staging.
+- Prepare a concise screen-recorded demo and screenshots using cleared data.
+- Recheck xAI model/API compatibility and application requirements immediately before submission.
+- Keep production deployment, public launch and live migrations separate from the application process.
+
+## 11. Honest current status
+
+The Grok analysis and human-review architecture is implemented on the feature branch, and several important security/database behaviors have passing CI evidence. The application is not yet a production election service: source rights and 2028 state guidance remain incomplete in places, live xAI API behavior has not been tested with a project API key, staging has not been activated, and the newest CI extensions remain pending until confirmed.
+
+The strongest application narrative is the engineering approach: Grok-assisted synthesis with traceable evidence, explicit rights gates, independent human review and reproducible technical tests—not a claim that every 2028 election record is already complete or publishable.
