@@ -59,6 +59,16 @@ CREATE TABLE polls (
   parser_version      TEXT,
   review_status       TEXT NOT NULL DEFAULT 'legacy_unreviewed' CHECK (review_status IN ('pending','approved','rejected','legacy_unreviewed')),
   supersedes_poll_id  TEXT REFERENCES polls(poll_id),
+  -- AAPOR-aligned methodology disclosures; nullable means not disclosed/verified.
+  sample_method       TEXT CHECK (sample_method IN ('probability','non_probability','ai_generated','mixed','unknown')),
+  sample_frame        TEXT,
+  human_response_count INTEGER CHECK (human_response_count IS NULL OR human_response_count >= 0),
+  ai_used             BOOLEAN,
+  ai_tasks            TEXT[],
+  ai_oversight        TEXT,
+  weighting_note      TEXT,
+  data_quality_note   TEXT,
+  limitations_note    TEXT,
   FOREIGN KEY (race_id, geographic_id) REFERENCES races(race_id, geographic_id)
 );
 CREATE INDEX idx_polls_race ON polls (race_id, geographic_id);
