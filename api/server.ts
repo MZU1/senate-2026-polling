@@ -45,6 +45,7 @@ import { publishedPollSql } from "./publication";
 import { reviewDecisionError } from "./review-policy";
 import { toPublicPollRecord } from "./public-poll";
 import { generateElectionBrief } from "../integrations/grok/election-analyst";
+import { createInMemoryRateLimiter } from "./rate-limit";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -123,9 +124,7 @@ function sendJson(req: http.IncomingMessage, res: http.ServerResponse, status: n
 // ---- Minimal in-memory rate limit for the ingest endpoint: even with the bearer-token
 // check, this keeps one leaked/misused secret from being able to hammer Emerson's site by
 // spamming this endpoint. Not distributed-safe (fine — this runs as one process). ----
-const grokRequestWindows = new Map<string, { startedAt: number; count: number }>();
-const GROK_REQUEST_LIMIT = 3;
-const GROK_REQUEST_WINDOW_MS = 10 * 60_000;
+const checkGrokRateLimit = createInMemoryRateLimiter({ limit: 3, windowMs: 10 * 60_000, maxKeys: 10_000 });
 
 let lastIngestAt = 0;
 const MIN_INGEST_INTERVAL_MS = Number(process.env.MIN_INGEST_INTERVAL_MS) || 60_000;
@@ -241,17 +240,6 @@ const server = http.createServer(async (req, res) => {
     if (method === "POST" && url.pathname === "/api/analysis/election-brief") {
       if (!process.env.XAI_API_KEY) return sendJson(req, res, 503, { error: "Grok analysis is not configured" });
 
-      const clientKey = req.socket.remoteAddress ?? "unknown";
-      const now = Date.now();
-      const windowState = grokRequestWindows.get(clientKey);
-      if (!windowState || now - windowState.startedAt >= GROK_REQUEST_WINDOW_MS) {
-        grokRequestWindows.set(clientKey, { startedAt: now, count: 1 });
-      } else if (windowState.count >= GROK_REQUEST_LIMIT) {
-        return sendJson(req, res, 429, { error: "Grok analysis rate limit reached", retryAfterMs: GROK_REQUEST_WINDOW_MS - (now - windowState.startedAt) });
-      } else {
-        windowState.count += 1;
-      }
-
       let body: any;
       try { body = await readJsonBody(req); }
       catch (err) {
@@ -265,6 +253,15 @@ const server = http.createServer(async (req, res) => {
       const geographicId = body.geographicId == null ? null : body.geographicId;
       if (geographicId !== null && (typeof geographicId !== "string" || !/^[A-Z0-9-]{2,8}$/i.test(geographicId))) {
         return sendJson(req, res, 400, { error: "invalid geographicId" });
+      }
+      if (!/^[a-z0-9_-]{3,80}$/i.test(body.raceId)) return sendJson(req, res, 400, { error: "invalid_race_id" });
+      if (body.question.trim().length < 8 || body.question.length > 600) {
+        return sendJson(req, res, 400, { error: "question_must_be_8_to_600_characters" });
+      }
+
+      const retryAfterMs = checkGrokRateLimit(req.socket.remoteAddress ?? "unknown");
+      if (retryAfterMs !== null) {
+        return sendJson(req, res, 429, { error: "Grok analysis rate limit reached", retryAfterMs });
       }
 
       try {
