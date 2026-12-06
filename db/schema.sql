@@ -70,12 +70,14 @@ CREATE TABLE polls (
   data_quality_note   TEXT,
   limitations_note    TEXT,
   rights_evidence_url TEXT,
+  rights_evidence_public_url TEXT,
   rights_scope        TEXT[] NOT NULL DEFAULT '{}' CHECK (rights_scope <@ ARRAY[
     'automated_retrieval','internal_storage','public_display','model_input',
     'commercial_use','crosstab_use','questionnaire_use'
   ]::TEXT[]),
   permission_granted_at TIMESTAMPTZ,
   CHECK (rights_evidence_url IS NULL OR rights_evidence_url ~ '^https://'),
+  CHECK (rights_evidence_public_url IS NULL OR rights_evidence_public_url ~ '^https://'),
   CHECK (
     source_license <> 'permission'
     OR (
