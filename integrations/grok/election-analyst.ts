@@ -1,4 +1,5 @@
 import type { Poll } from "../../types/poll";
+import { getPollster, isOfficialDomain } from "../../config/pollsters";
 
 const XAI_RESPONSES_URL = "https://api.x.ai/v1/responses";
 const DEFAULT_MODEL = "grok-4.7";
@@ -37,17 +38,20 @@ function cleanText(value: unknown, maxLength: number): string | null {
 
 function isPublishable(poll: Poll, raceId: string): boolean {
   const provenance = poll.provenance;
+  const pollster = getPollster(poll.pollsterId);
   return poll.race.raceId === raceId
+    && pollster?.approved === true
     && provenance?.reviewStatus === "approved"
     && ALLOWED_LICENSES.has(provenance.license)
-    && /^https:\/\//i.test(poll.sourceUrl);
+    && /^https:\/\//i.test(provenance.originalSourceUrl)
+    && isOfficialDomain(poll.pollsterId, provenance.originalSourceUrl);
 }
 
 function toEvidenceRecord(poll: Poll) {
   return {
     pollId: poll.pollId,
-    pollsterId: poll.pollsterId,
-    sourceUrl: poll.sourceUrl,
+    pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
+    sourceUrl: poll.provenance!.originalSourceUrl,
     sponsor: cleanText(poll.sponsor, 160),
     fieldStart: poll.fieldStart,
     fieldEnd: poll.fieldEnd,
