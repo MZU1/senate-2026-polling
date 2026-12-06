@@ -12,7 +12,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 ## Implemented request flow
 
 1. The Election Center panel submits a question and selected 2028 race to `POST /api/analysis/election-brief`.
-2. The API checks that the xAI key is configured, applies a best-effort per-IP in-memory limit (3 requests per 10 minutes), validates the request body, and queries the published-poll store for that race.
+2. The API checks that the xAI key is configured, parses and validates the bounded request body (question length, race ID and geography), applies a best-effort per-IP in-memory limit (3 requests per 10 minutes), and queries the published-poll store for that race.
 3. The data layer selects only approved records with explicitly permitted publication licences.
 4. The analyst service applies a second allowlist check: race must match, pollster must be approved, review status must be approved, licence must be CC-BY-4.0, public domain or permission, and the original source URL must use HTTPS and match the pollster's official domain.
 5. Only bounded public evidence fields are sent to xAI. Raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
@@ -31,7 +31,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 - The model is prohibited from inventing missing poll data, candidate names, dates, sample sizes, margins of error or vote shares.
 - The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
 - Model output remains AI-generated analysis; source polls remain the factual record.
-- **Known limitation:** the current IP rate limiter is process-local and best-effort, not a distributed abuse-control system. A production deployment should add an edge/API-gateway rate limit and monitoring. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
+- The process-local rate limiter now expires stale client keys and caps its key map at 10,000 entries to avoid unbounded memory growth. It remains best-effort and is not distributed-safe; proxy deployments may also see a shared socket IP unless trusted proxy handling is explicitly configured. Add an edge/API-gateway rate limit and monitoring before public exposure. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
 - Citation audit: the backend extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request. It returns valid and invalid IDs separately; any unmatched poll reference is flagged as unverified. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
 - The UI is disabled until the configured polling API returns approved public records. A successful CI run is not proof of a live xAI request or live 2028 poll availability.
 
@@ -53,7 +53,7 @@ npm run test:grok-analyst
 npm run typecheck
 ```
 
-The tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation and provider rate-limit handling. These are fixture tests; they do not call xAI.
+The tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. The bounded in-memory API limiter has isolated tests for quotas, window resets, client isolation and key expiry. These are fixture tests; they do not call xAI.
 
 ## Official provider references
 
@@ -64,7 +64,7 @@ The tests mock the provider response and verify the Responses API request contra
 ## Next steps
 
 1. Add server-route integration tests for request validation, per-IP limiting, CORS behavior, and no-evidence responses.
-2. Render the returned citation audit visibly in the UI and make verified poll citations clickable.
+2. Make verified poll citations clickable and add a semantic-support review step; ID matching alone does not verify that a source supports a claim.
 3. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
 4. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
 5. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
