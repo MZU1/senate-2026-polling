@@ -44,6 +44,7 @@ import type { IngestionStatusResponse } from "./contract";
 import { publishedPollSql } from "./publication";
 import { reviewDecisionError } from "./review-policy";
 import { toPublicPollRecord } from "./public-poll";
+import { generateElectionBrief } from "../integrations/grok/election-analyst";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -122,6 +123,10 @@ function sendJson(req: http.IncomingMessage, res: http.ServerResponse, status: n
 // ---- Minimal in-memory rate limit for the ingest endpoint: even with the bearer-token
 // check, this keeps one leaked/misused secret from being able to hammer Emerson's site by
 // spamming this endpoint. Not distributed-safe (fine — this runs as one process). ----
+const grokRequestWindows = new Map<string, { startedAt: number; count: number }>();
+const GROK_REQUEST_LIMIT = 3;
+const GROK_REQUEST_WINDOW_MS = 10 * 60_000;
+
 let lastIngestAt = 0;
 const MIN_INGEST_INTERVAL_MS = Number(process.env.MIN_INGEST_INTERVAL_MS) || 60_000;
 
@@ -227,6 +232,59 @@ const server = http.createServer(async (req, res) => {
         throw err;
       } finally {
         client.release();
+      }
+    }
+
+    // Grok analysis is server-side only and receives approved/licence-cleared poll records.
+    // The in-memory IP limit is a best-effort guard; production deployments should add an
+    // edge/API gateway rate limit as well. No xAI key is ever sent to the browser.
+    if (method === "POST" && url.pathname === "/api/analysis/election-brief") {
+      if (!process.env.XAI_API_KEY) return sendJson(req, res, 503, { error: "Grok analysis is not configured" });
+
+      const clientKey = req.socket.remoteAddress ?? "unknown";
+      const now = Date.now();
+      const windowState = grokRequestWindows.get(clientKey);
+      if (!windowState || now - windowState.startedAt >= GROK_REQUEST_WINDOW_MS) {
+        grokRequestWindows.set(clientKey, { startedAt: now, count: 1 });
+      } else if (windowState.count >= GROK_REQUEST_LIMIT) {
+        return sendJson(req, res, 429, { error: "Grok analysis rate limit reached", retryAfterMs: GROK_REQUEST_WINDOW_MS - (now - windowState.startedAt) });
+      } else {
+        windowState.count += 1;
+      }
+
+      let body: any;
+      try { body = await readJsonBody(req); }
+      catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return sendJson(req, res, 400, { error: message === "request_body_too_large" ? "request body too large" : "invalid JSON body" });
+      }
+
+      if (!body || typeof body.question !== "string" || typeof body.raceId !== "string") {
+        return sendJson(req, res, 400, { error: "question and raceId are required" });
+      }
+      const geographicId = body.geographicId == null ? null : body.geographicId;
+      if (geographicId !== null && (typeof geographicId !== "string" || !/^[A-Z0-9-]{2,8}$/i.test(geographicId))) {
+        return sendJson(req, res, 400, { error: "invalid geographicId" });
+      }
+
+      try {
+        const store = new PostgresPollStore(pool);
+        const polls = await store.getPublishedPollsForRace(body.raceId, geographicId, geographicId === null);
+        const result = await generateElectionBrief({ question: body.question, raceId: body.raceId, polls });
+        return sendJson(req, res, 200, result);
+      } catch (err) {
+        const code = err instanceof Error ? err.message : "";
+        if (code === "question_must_be_8_to_600_characters" || code === "invalid_race_id") {
+          return sendJson(req, res, 400, { error: code });
+        }
+        if (code === "no_approved_publishable_polls_for_race") {
+          return sendJson(req, res, 422, { error: "No approved, licence-cleared polls are available for this race yet." });
+        }
+        if (code === "grok_api_not_configured") return sendJson(req, res, 503, { error: "Grok analysis is not configured" });
+        if (code === "grok_rate_limited") return sendJson(req, res, 429, { error: "Grok provider rate limit reached" });
+        if (code === "grok_request_timeout") return sendJson(req, res, 504, { error: "Grok analysis timed out" });
+        console.error("[api] Grok Election Analyst request failed:", code || "unknown");
+        return sendJson(req, res, 502, { error: "Grok analysis provider error" });
       }
     }
 
