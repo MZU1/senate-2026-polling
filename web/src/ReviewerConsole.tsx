@@ -60,6 +60,14 @@ export default function ReviewerConsole() {
     } finally { setLoading(false); }
   }, []);
 
+  useEffect(() => {
+    document.title = "Private Review Desk · U.S. Election Center";
+    let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
+    robots.content = "noindex, nofollow, noarchive";
+    return () => { document.title = "U.S. Election Center — 2028"; };
+  }, []);
+
   useEffect(() => { void refresh(); }, [refresh]);
 
   const items = queues[kind];
