@@ -10,11 +10,11 @@ U.S. Election Center 2028
 
 ## One-line description
 
-An evidence-first U.S. election information platform that uses Grok to summarize verified polling evidence while preserving source rights, citation provenance and mandatory human review.
+An evidence-first U.S. election information platform with an implemented Grok integration for source-cited analysis, while preserving source rights, citation provenance and mandatory human review.
 
 ## Short project description
 
-U.S. Election Center 2028 is being built to make U.S. election information easier to inspect and compare without treating every poll, forecast or online source as equally reliable. The platform organizes poll releases with pollster, sponsor, field dates, sample, methodology, source lineage and explicit reuse rights. Grok receives only a bounded set of approved, rights-cleared poll records and produces a concise election briefing with poll-level citations. A separate review workflow extracts factual-looking claims and requires a human reviewer to approve or reject them before any claim can be treated as approved. The system does not allow Grok to browse freely, alter the source database, approve its own claims or publish results automatically.
+U.S. Election Center 2028 is being built to make U.S. election information easier to inspect and compare without treating every poll, forecast or online source as equally reliable. The platform organizes poll releases with pollster, sponsor, field dates, sample, methodology, source lineage and explicit reuse rights. The server-side Grok integration is implemented to send only a bounded set of eligible evidence records and request a concise election briefing with poll-level citations. The provider call has not yet been live-verified with a project API key. A separate review workflow extracts factual-looking claims and requires a human reviewer to approve or reject them before any claim can be treated as approved. The system does not allow Grok to browse freely, alter the source database, approve its own claims or publish results automatically.
 
 ## What problem does it solve?
 
