@@ -51,8 +51,12 @@ if (!connectionString) {
 
       // Permission-labelled records must carry evidence, a grant date and storage scope.
       await assert.rejects(
+        pool.query("INSERT INTO polls (poll_id, source_license) VALUES ('poll_cc_by_invalid', 'CC-BY-4.0')"),
+        /polls_reusable_rights_evidence_check/
+      );
+      await assert.rejects(
         pool.query("INSERT INTO polls (poll_id, source_license) VALUES ('poll_permission_invalid', 'permission')"),
-        /polls_permission_evidence_check/
+        /polls_(permission_evidence|reusable_rights_evidence)_check/
       );
       await pool.query(
         "INSERT INTO polls (poll_id, source_license, rights_evidence_url, rights_scope, permission_granted_at) VALUES ('poll_permission_valid', 'permission', 'https://rights.example/permission.pdf', ARRAY['internal_storage'], now())"
