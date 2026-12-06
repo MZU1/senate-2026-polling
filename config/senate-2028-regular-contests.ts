@@ -5,6 +5,8 @@
  * January 3, 2029. State authorities must still confirm each 2028 contest and
  * its calendar. This list contains no candidate or party forecasts.
  */
+import { getStateElectionAuthority } from "./state-election-authorities";
+
 export interface Senate2028ExpectedRegularContest {
   state: string;
   stateAbbreviation: string;
@@ -201,7 +203,7 @@ export const SENATE_2028_EXPECTED_REGULAR_CONTESTS: Senate2028ExpectedRegularCon
     termExpiration: "2029-01-03",
     expectedGeneralElectionDate: "2028-11-07",
     senateClassSourceUrl: "https://www.senate.gov/senators/Class_III.htm",
-    stateAuthorityUrl: seat.stateAuthorityUrl,
+    stateAuthorityUrl: getStateElectionAuthority(seat.abbreviation)?.url ?? seat.stateAuthorityUrl,
     status: "expected_state_confirmation_pending",
     publishable: false,
     notes: "Expected regular Class III seat based on the official Senate roster. State confirmation, primary date, filing deadline, candidate roster and ballot certification remain pending. Special elections are tracked separately.",
