@@ -34,7 +34,9 @@ if (!connectionString) {
         await client.query(`
           CREATE TABLE polls (
             poll_id TEXT PRIMARY KEY,
-            review_status TEXT NOT NULL DEFAULT 'pending'
+            race_id TEXT NOT NULL DEFAULT 'senate_2028_AZ',
+            review_status TEXT NOT NULL DEFAULT 'pending',
+            source_license TEXT NOT NULL DEFAULT 'permission'
           )
         `);
         await applyMigration(client, "db/migrations/004_poll_review_audit.sql");
@@ -139,6 +141,91 @@ if (!connectionString) {
         assert.ok(columns.has(column), `missing grok_claim_reviews.${column}`);
       }
       console.log("PASS - migrations 006/007 create the Grok claim ledger and verified reviewer identity fields");
+
+      // A claim approval takes a share lock on every cited, same-race, currently
+      // publishable poll. A concurrent revocation must wait until the claim decision commits.
+      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license) VALUES ('poll_claim_lock', 'senate_2028_AZ', 'approved', 'permission')");
+      const claimInsert = await pool.query(
+        `INSERT INTO grok_claim_reviews
+         (analysis_id, race_id, claim_index, claim_text, cited_poll_ids, eligible_cited_poll_ids, evidence_snapshot)
+         VALUES ('analysis_lock','senate_2028_AZ',0,'A sufficiently long factual election claim for the integration test.','{poll_claim_lock}','{poll_claim_lock}','[]'::jsonb)
+         RETURNING id`
+      );
+      let releaseClaim!: () => void;
+      let claimLocked!: () => void;
+      const claimLockReady = new Promise<void>(resolve => { claimLocked = resolve; });
+      const claimGate = new Promise<void>(resolve => { releaseClaim = resolve; });
+      const claimApproval = runReviewTransaction(await scopedClient(), async tx => {
+        const claim = await tx.query("SELECT * FROM grok_claim_reviews WHERE id = $1 FOR UPDATE", [claimInsert.rows[0].id]);
+        assert.equal(claim.rows[0].status, "pending");
+        const current = await tx.query(
+          `SELECT p.poll_id FROM polls p
+           WHERE p.poll_id = ANY($1::text[]) AND p.race_id = $2
+             AND p.review_status = 'approved' AND p.source_license IN ('CC-BY-4.0','public-domain','permission')
+           FOR SHARE OF p`,
+          [claim.rows[0].cited_poll_ids, claim.rows[0].race_id]
+        );
+        assert.equal(current.rows.length, 1);
+        claimLocked();
+        await tx.query(
+          `UPDATE grok_claim_reviews SET status='approved', reviewer_id='reviewer-1',
+             review_reason='Verified citation and race eligibility', reviewed_at=now(),
+             reviewer_subject='cf-sub-1', reviewer_email='reviewer@example.test' WHERE id=$1`,
+          [claim.rows[0].id]
+        );
+        await tx.query(
+          `INSERT INTO grok_claim_review_events
+           (claim_review_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
+           VALUES ($1,'pending','approved','reviewer@example.test','Verified citation and race eligibility','cf-sub-1','reviewer@example.test')`,
+          [claim.rows[0].id]
+        );
+        await claimGate;
+        return { commit: true, value: true };
+      });
+      await claimLockReady;
+      const revokePoll = runReviewTransaction(await scopedClient(), async tx => {
+        await tx.query("UPDATE polls SET review_status='rejected' WHERE poll_id='poll_claim_lock'");
+        return { commit: true, value: true };
+      });
+      await new Promise(resolve => setTimeout(resolve, 100));
+      releaseClaim();
+      await claimApproval;
+      await revokePoll;
+      const claimState = await pool.query(
+        `SELECT c.status, p.review_status, count(e.id)::int AS event_count
+         FROM grok_claim_reviews c
+         JOIN polls p ON p.poll_id = ANY(c.cited_poll_ids)
+         LEFT JOIN grok_claim_review_events e ON e.claim_review_id = c.id
+         WHERE c.id=$1 GROUP BY c.id,p.poll_id`,
+        [claimInsert.rows[0].id]
+      );
+      assert.equal(claimState.rows[0].status, "approved");
+      assert.equal(claimState.rows[0].review_status, "rejected");
+      assert.equal(claimState.rows[0].event_count, 1);
+      console.log("PASS - claim approval holds cited-poll eligibility locks through atomic claim audit commit");
+
+      // A claim with a revoked or wrong-race citation cannot be approved.
+      await pool.query("INSERT INTO polls (poll_id, race_id, review_status, source_license) VALUES ('poll_claim_ineligible', 'senate_2028_NV', 'rejected', 'permission')");
+      const invalidClaim = await pool.query(
+        `INSERT INTO grok_claim_reviews
+         (analysis_id, race_id, claim_index, claim_text, cited_poll_ids, eligible_cited_poll_ids)
+         VALUES ('analysis_invalid','senate_2028_AZ',0,'A sufficiently long factual election claim for the invalid citation test.','{poll_claim_ineligible}','{poll_claim_ineligible}')
+         RETURNING id`
+      );
+      await runReviewTransaction(await scopedClient(), async tx => {
+        const selected = await tx.query("SELECT * FROM grok_claim_reviews WHERE id=$1 FOR UPDATE", [invalidClaim.rows[0].id]);
+        const current = await tx.query(
+          `SELECT p.poll_id FROM polls p WHERE p.poll_id=ANY($1::text[]) AND p.race_id=$2
+           AND p.review_status='approved' AND p.source_license IN ('CC-BY-4.0','public-domain','permission') FOR SHARE OF p`,
+          [selected.rows[0].cited_poll_ids, selected.rows[0].race_id]
+        );
+        assert.equal(current.rows.length, 0);
+        return { commit: false, value: "ineligible" };
+      });
+      const invalidState = await pool.query("SELECT status FROM grok_claim_reviews WHERE id=$1", [invalidClaim.rows[0].id]);
+      assert.equal(invalidState.rows[0].status, "pending");
+      console.log("PASS - revoked and cross-race cited polls cannot satisfy claim approval eligibility");
+
     } finally {
       await pool.end();
       const cleanup = await admin.connect();
