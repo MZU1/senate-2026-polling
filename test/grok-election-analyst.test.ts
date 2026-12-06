@@ -25,6 +25,8 @@ function poll(overrides: Partial<Poll> = {}): Poll {
       providerSourceUrl: "https://emersoncollegepolling.com/polls/az",
       originalSourceUrl: "https://emersoncollegepolling.com/polls/az",
       license: "CC-BY-4.0",
+      rightsEvidenceUrl: "https://emersoncollegepolling.com/terms",
+      rightsScope: ["internal_storage", "model_input"],
       sourceGrade: "A",
       sourceType: "direct_pollster_release",
       retrievedAt: "2026-10-04T13:00:00Z",
@@ -113,7 +115,27 @@ async function main() {
   await assert.rejects(
     () => generateElectionBrief(
       { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
+        provenance: { ...poll().provenance!, rightsScope: ["internal_storage"] },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
         provenance: { ...poll().provenance!, originalSourceUrl: "https://unrelated.example/polls/az" },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_publishable_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
+      { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
+        provenance: { ...poll().provenance!, license: "permission", permissionGrantedAt: null },
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
