@@ -25,6 +25,7 @@ for (const [adapterId] of Object.entries(ADAPTERS)) {
 }
 
 assert.equal(getPollster("emerson")?.adapterId, "emerson");
+assert.equal(getPollster("fox_news")?.approved, false, "Fox News ingestion stays blocked until written reuse permission is obtained");
 assert.equal(isOfficialDomain("emerson", "https://emersoncollegepolling.com/iowa-2026-poll/"), true);
 assert.equal(isOfficialDomain("emerson", "https://www.emersoncollegepolling.com/poll/"), true);
 assert.equal(isOfficialDomain("emerson", "https://emersoncollegepolling.com.attacker.example/poll/"), false);
