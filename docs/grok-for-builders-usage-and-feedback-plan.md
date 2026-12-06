@@ -10,7 +10,7 @@ The primary product integration is the Grok API: turn a bounded, permission-clea
 
 The product deliberately does not ask Grok to discover arbitrary sources, alter the database, approve its own claims or publish results. The application supplies eligible evidence, preserves record IDs and source lineage, and routes factual-looking claims into a separate human review queue.
 
-The current API integration is implemented on the feature branch. A live xAI API call has not yet been verified because no project API key has been configured. That limitation must remain explicit in any application or demo.
+The current API integration is implemented on the feature branch. The current official xAI docs list `grok-4.7` and the `/v1/responses` endpoint, which match the integration's configured default and endpoint. The request explicitly sets `store:false` and supplies no tools. A live xAI API call has not yet been verified because no project API key has been configured. That limitation must remain explicit in any application or demo. Recheck the [Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses) and [Grok 4.7 model page](https://docs.x.ai/developers/models/grok-4.7) before the first live call.
 
 ## 2. Concrete use of the program benefits
 
