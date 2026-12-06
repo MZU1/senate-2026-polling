@@ -101,6 +101,18 @@ This batch adds statutory route and signature baselines, calculated date offsets
 
 All five records remain non-publishable.
 
+## Additional three-state research batch — Dec 6, 2026
+
+A separate memo now documents Illinois, Georgia and Nevada:
+- [Illinois, Georgia and Nevada legal research memo](senate-2028-ballot-access-il-ga-nv-2026-12-06.md)
+
+Key findings:
+- Illinois statutory filing windows cross Sunday/Memorial Day in 2027–2028; 10 ILCS 5/1-6 extends the affected endpoints, so the operational dates must be checked against the 2028 SBE calendar.
+- Georgia's version of O.C.G.A. §21-2-132 effective Jan 1, 2028 creates a different independent/political-body notice and petition timetable. The separate 0.25% pauper's-affidavit signature petition is a fee-waiver route, not the 1% independent ballot-access petition.
+- Nevada's 1% independent Senate petition denominator is the 2022 election for this Class III seat; the fixed 250-signature statewide alternative is also in the statute. Nevada prohibits write-in voting.
+
+All three records remain non-publishable.
+
 ## Publication gate
 
 All 34 Airtable records remain `Publishable = false`. A record must not become publishable solely because a statutory date can be calculated. Publication requires a current official state election authority source, the controlling statute/rule, the applicable federal-office route, the correct denominator/fee where relevant, and the 2028 cycle-specific operational instructions. Actual candidate names and ballot status require official filing/certification evidence.
