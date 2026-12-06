@@ -1,6 +1,6 @@
 # Automated polling data: source audit and implementation plan
 
-**Audit date:** 5 December 2026  
+**Audit date:** 6 December 2026  
 **Scope:** 2028 presidential, U.S. Senate and U.S. House polling  
 **Status:** source discovery completed; no third-party feed is yet approved for production ingestion.
 
@@ -24,14 +24,39 @@ The report also describes Polling Forecast endpoints and wider cycle coverage, b
 
 | Source | Machine-readable access | What the audit confirmed | 2028 suitability |
 |---|---|---|---|
-| [Polling Forecast](https://pollingforecast.com/us/data) | Public JSON API, no key; documented 10-minute cache and 120 requests/minute ceiling | The documented polls endpoint is explicitly the **2026 cycle**. Its 2028 item is an early Electoral College projection, not a 2028 poll feed. Each row carries source grade and licence information; Wikipedia-derived rows are CC BY-SA 4.0. | Do not import its 2026 poll feed into 2028. Re-audit when a dedicated 2028 polling dataset is published. |
+| [Polling Forecast](https://pollingforecast.com/us/data) | Public CSV/JSON downloads and API; no key reported | Its current data page describes the 2026 polls dataset separately from a **2028 Electoral College early projection**. A separate research note claims its internal database includes polls from the 2028 cycle, but this is not equivalent to a documented, downloadable 2028 poll endpoint with a verified row-level fixture. The 2026 polls table mixes direct-release/commissioned rows with Wikipedia-derived CC BY-SA 4.0 rows. | **No-go for automated 2028 ingestion for now.** Require the exact 2028 poll endpoint, real sample rows, row-level licence/source grade and terms to be independently reproduced before writing an adapter. Never ingest the early Electoral College projection as polls. |
 | [ElectionsUSA](https://electionsusa.org/data) | Public CSV/JSON downloads and static JSON endpoints; descriptive User-Agent requested | It publishes limited 2028 presidential matchup and primary endpoints. The inspected matchup endpoint exposed pollster, sponsor, field dates, sample/population, candidate shares and original source URLs; its published CSV labels the inspected rows `source_type=wikipedia`. The compilation is CC BY 4.0, while Wikipedia-derived rows are CC BY-SA 4.0. The feed also exposes a weighted average/trend, which is not raw poll data. | Discovery and cross-checking only for now. Do not ingest its averages or trust every row automatically. A presidential-only adapter may be considered after verifying each underlying poll against its original release, preserving the row-level CC BY-SA attribution/share-alike requirements and resolving candidate matchup semantics. No equivalent verified Senate/House feed was found. |
 | [Decision Labs](https://decisionlabs.ai/docs/api) | Public JSON API and OpenAPI 3.1; documented rate limits | The documented bulk poll export is for the 2026 cycle. Underlying source data remains subject to original licences. | Not a 2028 polling source at present. |
-| [FiveThirtyEight archive](https://github.com/fivethirtyeight/data) | Public historical CSV archive | Useful for historical research and pollster-performance analysis; it is not a live feed. | Historical data only. Never treat it as current 2028 polling. |
+| [FiveThirtyEight poll data](https://github.com/fivethirtyeight/data/blob/master/polls/README.md) | Publicly documented CSV URLs for presidential, Senate, House and other poll categories | The README documents current and historical CSV locations, but it does not by itself establish an explicit reuse licence or a verified, complete 2028 poll dataset. | **No-go as a production adapter** until current CSV content, cycle coverage, source lineage and reuse terms are verified. Useful historical research candidate. |
 | [YouGov](https://yougov.com/en-us/topics/topic/Elections) | Public reports; no confirmed open polling API in this audit | Its public-data terms and anti-automation restrictions need to be respected; do not scrape it without written permission. | Manual/source-link workflow only unless permission or a documented licensed feed is obtained. |
+| [PollResults.org](https://pollresults.org/api/) | Public API documented for president, Senate and other poll categories | The API describes itself as synced from The New York Times and says its access is free for non-commercial use under CC BY 4.0. This is a third-party service's description, not a verified NYT direct licence or a commercial redistribution grant. | **No-go for this project's production data layer** until commercial use, source terms, attribution obligations and the exact poll-level provenance are clarified in writing. |
 | Direct pollster releases | Usually HTML, PDF or press releases rather than stable feeds | Availability, automation permissions and reuse terms vary by pollster. Some providers explicitly restrict automated access or redistribution. | Build individual adapters only after source-specific terms and robots rules are checked. |
 
 The endpoints and terms above were checked on 5 December 2026. The ElectionsUSA sample endpoint reported 20 total underlying polls (7 included in its weighted average) as of 5 December 2026; this is a source inventory, not a count of verified 2028 election polls for our product. The sample records included original source links, but the inspected CSV rows were marked `wikipedia`, and the API response did not supply all fields our normalized poll model expects (notably a consistently structured margin of error). A public URL is not, by itself, evidence that the underlying poll figures may be republished. Keep a dated source/terms review with each production connector.
+
+## 6 December 2026 — primary-source verification update
+
+### Census / House geography
+
+The Census Bureau's 2026 TIGER/Line page says that the 2026 files were released on October 14, 2026 and represent legal boundaries as of January 1, 2026. The congressional-district products are explicitly for the 120th Congress (CD120), not the 121st Congress elected in 2028. The Bureau's current congressional-district page describes the 120th Congress products and says district boundaries are collected from state liaisons for each new Congress.
+
+**Decision:** keep the House map in setup state. Do not silently use CD120 as the definitive 2028 district layer. Revisit the Census page when the Bureau publishes the 121st Congress product set; verify state-submitted plans and preserve vintage, download URL, retrieval date and checksum. For historical 2026 display, use the corrected November 10, 2026 files, not the original release.
+
+### AAPOR / methodology disclosure
+
+AAPOR's official Standards and Ethics page identifies its Code as **revised June 2026**. It states that participants/respondents are human beings; AI-generated, inferred or modelled responses are not research participants and must be identified as AI-created. Its disclosure section requires information about sampling method and frame (including opt-in/non-probability and AI-generated samples), human response counts, study limitations, and disclosure of AI tasks and human oversight when AI is used for data collection or processing.
+
+AAPOR's Transparency Initiative is a separate voluntary disclosure programme. AAPOR explicitly says it does not judge the approach, quality or rigor of methods being disclosed. Therefore, the product must not use TI membership as a pollster quality score or quality certification.
+
+**Implementation implication:** extend poll metadata and the public poll detail view to capture AI involvement, sample type/frame, human response count, AI task and oversight where reported. Missing values remain explicitly unknown; these are disclosures to retain from source methodology, not values we infer.
+
+### NYT / third-party API lead
+
+A third-party API called PollResults.org documents president-cycle endpoints and says its data is synced from The New York Times, while also stating that its service is provided for free on a non-commercial basis under CC BY 4.0. This does **not** establish an unrestricted commercial reuse grant from the NYT or PollResults.org. It is not approved for production ingestion. The direct NYT data source and terms remain unverified in this audit; do not describe PollResults.org as an official NYT API.
+
+### Decision
+
+No external aggregator has passed the full production gate as of this update. Continue with primary pollster releases and manually reviewed, fixture-backed records. Do not enable a scheduled third-party feed based only on an accessible endpoint or a provider's own licence summary.
 
 ## Production acceptance rules
 
