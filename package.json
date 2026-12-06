@@ -44,6 +44,7 @@
     "test:grok-route": "tsx test/grok-route.test.ts",
     "test:cloudflare-access": "tsx test/cloudflare-access.test.ts",
     "test:reviewer-auth": "tsx test/reviewer-auth.test.ts",
+    "test:review-transaction": "tsx test/review-transaction.test.ts",
     "test:review-decision-input": "tsx test/review-decision-input.test.ts",
     "test:review-route-validation": "tsx test/review-route-validation.test.ts"
   },
