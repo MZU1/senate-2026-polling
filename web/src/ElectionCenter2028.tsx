@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
+const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
+type PublicPoll = { pollId: string; pollsterName: string; sponsor: string | null; recordSourceUrl: string; originalSourceUrl: string; fieldStart: string | null; fieldEnd: string | null; sampleSize: number | null; population: string; candidates: Array<{ name: string; party: string; share: number }>; methodologyNote: string | null; provenance: { license: string; reviewStatus: string } };
 const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
   { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
   { id:"senate", label:"U.S. Senate", short:"SENATE", note:"State contests with a confirmed seat up" },
@@ -17,8 +19,27 @@ const sources = [
 export default function ElectionCenter2028() {
   const [office,setOffice] = useState<ElectionOffice>("president");
   const [showNotes,setShowNotes] = useState(false);
+  const [publicPolls,setPublicPolls] = useState<PublicPoll[]>([]);
+  const [pollLoad,setPollLoad] = useState("unconfigured");
+  const [pollError,setPollError] = useState("");
   const selected = useMemo(() => offices.find(x=>x.id===office)!,[office]);
   const election = ELECTIONS_2028.find(x=>x.office===office)!;
+  useEffect(() => {
+    if (!API_BASE) { setPublicPolls([]); setPollLoad("unconfigured"); return; }
+    const controller = new AbortController();
+    setPollLoad("loading"); setPollError(""); setPublicPolls([]);
+    const endpoint = API_BASE + "/api/polls/details?raceId=" + encodeURIComponent(office + "_2028");
+    fetch(endpoint, { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error("Polling API returned HTTP " + response.status);
+      return response.json();
+    }).then(payload => {
+      if (!Array.isArray(payload.polls)) throw new Error("Polling API response did not contain a polls list");
+      setPublicPolls(payload.polls as PublicPoll[]); setPollLoad("ready");
+    }).catch(error => {
+      if (error?.name !== "AbortError") { setPollLoad("error"); setPollError(error instanceof Error ? error.message : "Unable to load public poll records"); }
+    });
+    return () => controller.abort();
+  }, [office]);
   return <div style={{minHeight:"100vh",color:C.ink,background:"radial-gradient(ellipse at 50% -18%, rgba(71,112,159,.22), transparent 50%), "+C.bg,fontFamily:"Inter,ui-sans-serif,system-ui,-apple-system,sans-serif"}}>
     <style>{`
       *{box-sizing:border-box}button:focus-visible,a:focus-visible{outline:2px solid ${C.gold};outline-offset:3px}
@@ -89,6 +110,25 @@ export default function ElectionCenter2028() {
             {sources.map(source=><a key={source.name} className="ec-source" href={source.url} target="_blank" rel="noreferrer" style={{display:"block",padding:"9px 0",borderTop:"1px solid "+C.line}}><div style={{fontSize:12,fontWeight:650}}>{source.name} ↗</div><div className="ec-muted" style={{fontSize:10,marginTop:3}}>{source.detail}</div></a>)}
           </div>
         </aside>
+      </section>
+      <section className="ec-card" style={{padding:20,marginTop:14}}>
+        <div className="ec-eyebrow">Verified public polling</div>
+        <h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Published poll records</h2>
+        <p className="ec-muted" style={{fontSize:12,lineHeight:1.6,margin:"0 0 14px"}}>Records are fetched from the public API across all geographies for the selected 2028 race. Only approved, reuse-cleared records are returned.</p>
+        {pollLoad==="loading" ? <div className="ec-muted" style={{fontSize:12}}>Checking the public polling record…</div> : null}
+        {pollLoad==="unconfigured" ? <div className="ec-muted" style={{fontSize:12}}>Polling API not connected. Set VITE_POLLING_API_BASE at build time to enable verified records.</div> : null}
+        {pollLoad==="error" ? <div style={{fontSize:12,color:"#E3B45B"}}>Public polling data temporarily unavailable: {pollError}. Data is not assumed to be zero.</div> : null}
+        {pollLoad==="ready" && publicPolls.length===0 ? <div className="ec-muted" style={{fontSize:12}}>No approved 2028 poll records are currently available for this race.</div> : null}
+        {pollLoad==="ready" && publicPolls.length>0 ? <div style={{display:"grid",gap:10}}>
+          <div style={{fontSize:11,color:C.green}}>{publicPolls.length} approved records · all geographies</div>
+          {publicPolls.map(poll=><article key={poll.pollId} style={{padding:14,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
+            <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b style={{fontSize:13}}>{poll.pollsterName}{poll.sponsor ? " · sponsored by "+poll.sponsor : ""}</b><span style={{fontSize:10,color:C.green}}>APPROVED · {poll.provenance.license}</span></div>
+            <div className="ec-muted" style={{fontSize:11,marginTop:5}}>{poll.fieldStart || "Field dates undisclosed"}{poll.fieldEnd && poll.fieldEnd!==poll.fieldStart ? " – "+poll.fieldEnd : ""} · {poll.sampleSize!==null ? "n="+poll.sampleSize.toLocaleString() : "Sample not disclosed"} · {poll.population}</div>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>{poll.candidates.map(candidate=><span key={candidate.name} style={{fontSize:11,padding:"6px 9px",borderRadius:7,background:C.panel2}}>{candidate.name}: <b>{candidate.share}%</b></span>)}</div>
+            {poll.methodologyNote ? <p className="ec-muted" style={{fontSize:11,lineHeight:1.5,margin:"9px 0 0"}}>{poll.methodologyNote}</p> : null}
+            <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10,fontSize:10}}><a className="ec-source" href={poll.originalSourceUrl} target="_blank" rel="noreferrer">Original poll release ↗</a><a className="ec-source" href={poll.recordSourceUrl} target="_blank" rel="noreferrer">Data record ↗</a></div>
+          </article>)}
+        </div> : null}
       </section>
       <section className="ec-card" style={{padding:20,marginTop:14}}>
         <div className="ec-eyebrow">Public record standard</div>
