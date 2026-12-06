@@ -358,3 +358,76 @@ Official source:
 | Susquehanna | Client deliverables restricted absent written agreement; no public poll data licence | **No adapter; direct permission required** |
 
 No source has been granted automated-ingestion permission by this addendum. Registry rights gates remain closed.
+
+
+---
+
+# Additional source verification — NYT/Siena, EPIC-MRA and Impact Research
+
+**Research date:** 2026-12-06
+
+## New York Times / Siena Research Institute
+
+### NYT content rights
+
+The New York Times Terms of Service, last updated March 3, 2025, explicitly include RSS feeds and APIs within the covered Services. They state that content is for personal, non-commercial use; copying or storing content for other than personal use requires prior written permission. Section 4 prohibits, without prior written consent, automated data mining/scraping/collection, caching or archiving, and use of NYT content to develop or operate AI/ML systems, including grounding or retrieval-augmented generation. NYT's permissions guidance says prior written permission is generally required to use NYT content, with limited exceptions; headlines may be linked to NYT articles.
+
+**Decision: hard block on automated extraction, storage and republication of NYT poll content absent express written permission.** Do not ingest NYT pages, article text, charts, graphics, toplines or crosstabs into the polling database. A headline/link-only reference may be used for source discovery subject to the applicable linking terms, but it is not a poll data record. Do not feed NYT content into Grok or other AI systems without explicit permission.
+
+Official sources:
+- NYT Terms of Service: https://help.nytimes.com/115014893428-Terms-of-Service/version/2?kb_language=en_US
+- NYT permissions guidance: https://help.nytimes.com/4402896184468-Permissions/115014891408-Obtaining-and-using-Times-content
+
+### Siena source and fieldwork lineage
+
+The current Siena Research Institute page says SRI conducts the Siena New York Poll and regional/statewide/national surveys. It also reports that in 2026 SRI entered a strategic integration with ReconMR, combining SRI's research expertise with ReconMR's multimodal data collection capabilities. SRI's current public pages include dated 2026 polls and methodology material. This is a material provenance update: the registry's single label "Siena College Research Institute (NYT/Siena)" is not enough to represent the separate roles of the institution conducting/designing a survey, the fieldwork/data-collection provider, and the commissioning/publishing partner.
+
+For every NYT/Siena release, the record must separately identify:
+- Pollster / research institute credited in the release (Siena Research Institute)
+- Fieldwork/data collection provider where stated (ReconMR, or other named provider for that specific release)
+- Commissioning/publishing partner (The New York Times where applicable)
+- Sponsor/client where separately named
+- The original release URL and any NYT-hosted derivative page
+
+The fact that Siena publicly posts its own releases does not grant rights to the NYT's separately published material, and the NYT terms do not automatically determine rights in an independent Siena-hosted release. Each exact release must be reviewed against the terms of the hosting site, the credited rights holder, client/sponsor conditions and any third-party fieldwork agreements.
+
+**Decision: Siena-hosted releases remain manual discovery/review only pending release-specific reuse permission or a clear licence. NYT-hosted content is blocked as above.** No adapter or automated collection is approved.
+
+Official sources:
+- Siena Research Institute — About: https://sri.siena.edu/about-us/
+- Siena Research Institute — Data Collection and Analysis: https://sri.siena.edu/data-collection-and-analysis/
+- Siena public archive: https://sri.siena.edu/
+
+## EPIC-MRA — source path correction
+
+The earlier note that EPIC-MRA's official secure publication path was not established was too broad. Search discovery now identifies the official press room at https://epicmra.com/pressroom.htm and a 2026 survey archive with dated press releases and frequency-report PDFs. A direct content fetch of the press-room page was not successful in this pass, so the exact current page contents and all release-level terms remain to be verified. The official company page describes EPIC-MRA as a Michigan-based survey research firm.
+
+This improves technical discovery but does not establish a reuse licence. Several releases identify media organisations that commissioned questions or surveys; client/sponsor rights must be preserved per release.
+
+**Decision: official archive discovery candidate; no automated ingestion or republication until terms and exact release rights are confirmed.** Do not rely on third-party poll archives as evidence of permission.
+
+Official sources:
+- EPIC-MRA company page: https://epicmra.com/company.htm
+- EPIC-MRA press room: https://epicmra.com/pressroom.htm
+
+## Impact Research — joint pollster attribution
+
+Impact Research's official April 9, 2025 announcement confirms a joint polling partnership with Republican pollster Fabrizio, Lee & Associates for the Wall Street Journal's national polling. The post links to the WSJ poll releases. This confirms that the registry should not collapse the two firms into one generic source label. A release record should capture each conducting firm and the commissioning/publishing partner separately.
+
+No explicit open-data or automated extraction licence was found in the reviewed Impact Research pages. A publicly linked PDF or partner announcement does not authorize bulk extraction or republication.
+
+**Decision: manual source discovery only; rights review required for each release and rights holder.**
+
+Official source:
+- Impact Research announcement: https://impactresearch.com/2025/04/09/impact-research-partners-on-wall-street-journal-poll
+
+## Updated decisions
+
+| Source | New evidence | Decision |
+|---|---|---|
+| New York Times | Terms expressly prohibit automated scraping, archiving and AI use without written consent; prior permission generally required for content reuse | **Hard block pending written permission** |
+| Siena Research Institute | Current archive and methodology; 2026 strategic integration with ReconMR creates additional fieldwork lineage | **Manual review only; model roles per release** |
+| EPIC-MRA | Official press room and dated 2026 release archive discovered; exact terms not verified | **Manual discovery only; no automated use** |
+| Impact Research | Officially confirms joint WSJ polling with Fabrizio, Lee & Associates | **Manual discovery only; separate pollster/sponsor roles** |
+
+No registry flags or ingestion adapters were changed by this research.
