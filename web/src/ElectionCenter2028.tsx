@@ -4,6 +4,7 @@ import { ELECTION_2028_READINESS, type ElectionReadinessItem } from "../../confi
 import { SENATE_2028_EXPECTED_REGULAR_CONTESTS } from "../../config/senate-2028-regular-contests";
 import { PRESIDENTIAL_PRIMARY_CALENDAR } from "../../config/presidential-primary-calendar";
 import { DEMOCRATIC_EARLY_WINDOW_2028 } from "../../config/democratic-early-window-2028";
+import { REPUBLICAN_EARLY_WINDOW_2028, REPUBLICAN_RULE_16_2028_FRAMEWORK } from "../../config/republican-early-window-2028";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
@@ -130,6 +131,22 @@ export default function ElectionCenter2028() {
           </article>)}
         </div>
         <div className="ec-muted" style={{fontSize:10,lineHeight:1.55,marginTop:12}}>State election-office calendars and party implementation are checked separately. No DNC party date is automatically treated as a state-administered primary.</div>
+      </section>}
+      {office==="president" && <section className="ec-card" style={{padding:20,marginTop:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
+          <div><div className="ec-eyebrow">Party nominating calendar · RNC framework</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Republican early-state order.</h2><p className="ec-muted" style={{fontSize:11,lineHeight:1.6,margin:0,maxWidth:650}}>The RNC approved the sequence on September 10, 2026. Exact 2028 contest dates have not been announced in the cited source and are intentionally not estimated.</p></div>
+          <span style={{fontSize:9,color:C.blue,border:"1px solid rgba(117,169,216,.3)",borderRadius:20,padding:"6px 9px",whiteSpace:"nowrap"}}>ORDER APPROVED · DATES TBD</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:9,marginTop:15}} className="ec-primary-grid">
+          {REPUBLICAN_EARLY_WINDOW_2028.map(state=><article key={state.abbreviation} style={{padding:13,border:"1px solid "+C.line,borderRadius:10,background:C.panel,minWidth:0}}>
+            <div style={{fontSize:9,color:C.blue}}>SEQUENCE {state.sequence}</div>
+            <div style={{fontSize:13,fontWeight:650,marginTop:6}}>{state.state}</div>
+            <div style={{fontFamily:"Georgia,serif",fontSize:18,marginTop:8,color:C.ink}}>Date TBD</div>
+            <div className="ec-muted" style={{fontSize:10,lineHeight:1.5,marginTop:6}}>Earliest under current Rule 16: Jan 1, 2028</div>
+          </article>)}
+        </div>
+        <div className="ec-muted" style={{fontSize:10,lineHeight:1.6,marginTop:12}}>Current Rule 16: other states may not hold delegate processes before March 1; processes before March 15 must use proportional allocation. State-party delegate rules are due to the RNC by October 1, 2027. These are current 2024-convention rules and must be rechecked for amendments.</div>
+        <div style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:10,marginTop:9}}><a className="ec-source" href={REPUBLICAN_EARLY_WINDOW_2028[0].orderSourceUrl} target="_blank" rel="noreferrer">Iowa GOP announcement ↗</a><a className="ec-source" href={REPUBLICAN_RULE_16_2028_FRAMEWORK.sourceUrl} target="_blank" rel="noreferrer">RNC Rule 16 ↗</a></div>
       </section>}
       {office==="president" && <section className="ec-card" style={{padding:20,marginTop:14}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
