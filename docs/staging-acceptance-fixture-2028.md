@@ -70,6 +70,8 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - Demo script distinguishes a live xAI response from a recorded/mock fixture.
 - No screenshot contains credentials, cookies, JWTs, database URLs, private reviewer email addresses or internal payloads.
 - CI links are presented as automated test evidence, not proof of a live provider call, live data feed or deployed staging environment.
+- The staging Cloudflare Access policy denies unauthenticated calls to the Grok analysis endpoint; a valid session reaches the application only through the protected origin.
+- Shared edge/API-gateway rate limiting is active for Grok analysis; the process-local limiter is treated only as defence in depth.
 
 ## 4. Required test evidence
 
