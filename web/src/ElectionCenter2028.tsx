@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
 import { ELECTION_2028_READINESS, type ElectionReadinessItem } from "../../config/election-readiness";
+import { SENATE_2028_EXPECTED_REGULAR_CONTESTS } from "../../config/senate-2028-regular-contests";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
@@ -73,7 +74,7 @@ export default function ElectionCenter2028() {
       </section>
       <section className="ec-metrics" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}}>
         <Metric label="Verified 2028 polls" value={pollLoad==="ready"?String(publicPolls.length):"—"} detail={pollLoad==="ready"?"Approved public records":pollLoad==="error"?"API unavailable":"Awaiting API status"}/>
-        <Metric label="Election areas" value="3" detail="President · Senate · House"/>
+        <Metric label={office==="senate"?"Expected regular Senate seats":"Election areas"} value={office==="senate"?String(SENATE_2028_EXPECTED_REGULAR_CONTESTS.length):"3"} detail={office==="senate"?"Class III · state confirmation pending":"President · Senate · House"}/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
       </section>
       <DataReadiness />
@@ -99,7 +100,7 @@ export default function ElectionCenter2028() {
           <div style={{minHeight:190,display:"grid",placeItems:"center",textAlign:"center",padding:20,border:"1px dashed rgba(145,160,183,.28)",borderRadius:12,background:"radial-gradient(ellipse at center,rgba(71,112,159,.10),transparent 68%)"}}>
             <div><div style={{width:46,height:46,margin:"0 auto 13px",borderRadius:14,display:"grid",placeItems:"center",background:C.panel2,color:C.gold,fontSize:21}}>⌖</div>
               <div style={{fontSize:14,fontWeight:650}}>Verified race map in preparation</div>
-              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"The 2026 Census geography is for the 120th Congress (CD120), not the 2028 House. District boundaries will be added only after the appropriate 121st Congress geography and state plans are confirmed.":office==="senate"?"State contests will appear when the 2028 seat roster, including special elections, is verified.":"National and state polling views will appear when qualifying public polls are available."}</p>
+              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"The 2026 Census geography is for the 120th Congress (CD120), not the 2028 House. District boundaries will be added only after the appropriate 121st Congress geography and state plans are confirmed.":office==="senate"?"34 expected regular Class III seats are identified. Each state’s 2028 contest, primary calendar and ballot certification still require confirmation; special elections are tracked separately.":"National and state polling views will appear when qualifying public polls are available."}</p>
             </div>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,marginTop:14,color:C.faint,fontSize:10}}><span>Geography: {election.geography==="congressional_district"?"Congressional district":"State + national"}</span><span>Election day: {election.electionDay}</span></div>
