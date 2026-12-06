@@ -47,6 +47,9 @@ export function validatePoll(raw: RawPollRecord, raceExists: RaceExistsFn): Vali
     if (!isHttpsEvidenceUrl(p.rightsEvidenceUrl) || !hasRightsEvidence(p.license, p.rightsEvidenceUrl, p.rightsScope, p.permissionGrantedAt)) {
       return fail("rights_evidence_incomplete", "Allowed licence requires an HTTPS rights-evidence URL and explicit internal_storage scope; permission records also require permissionGrantedAt");
     }
+    if (p.rightsEvidencePublicUrl != null && !isHttpsEvidenceUrl(p.rightsEvidencePublicUrl)) {
+      return fail("invalid_public_rights_evidence_url", "Public rights evidence URL must use HTTPS");
+    }
     if (p.sourceGrade === "unknown") {
       return fail("source_grade_missing");
     }
