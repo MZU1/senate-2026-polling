@@ -97,3 +97,20 @@ The additive migration `db/migrations/007_verified_reviewer_identity.sql` adds n
 - `ALLOWED_ORIGINS`: exact browser origin allowlist; state-changing browser requests must be same-origin and JSON
 
 No access tokens, private keys or shared secrets belong in frontend environment variables or browser storage.
+
+## Implementation update — Access authentication wired into API
+
+The four private review endpoints in `api/server.ts` now call the server-side reviewer authenticator and no longer accept the legacy `REVIEW_SECRET` bearer credential:
+
+- `GET /api/admin/review-queue`
+- `POST /api/admin/polls/:pollId/review`
+- `GET /api/admin/grok-claim-reviews`
+- `POST /api/admin/grok-claim-reviews/:id/review`
+
+The adapter reads the Cloudflare Access assertion from `Cf-Access-Jwt-Assertion`, verifies it through the RS256/JWKS verifier, and derives the audit identity from the verified `sub` and `email` claims. Mutations additionally require an exact allowlisted `Origin` and an `application/json` content type. The poll and Grok claim audit writes now store reviewer subject and email in the additive migration 007 columns; the legacy reviewer label is populated with the verified email for compatibility.
+
+**Fail-closed activation gate:** all review endpoints remain unavailable unless `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, `REVIEWER_EMAILS`, a non-empty `ALLOWED_ORIGINS`, and `REVIEWER_SCHEMA_VERSION=007` are configured. The last setting must only be enabled after migration 007 has been applied and verified on the target database. No migration has been applied by this work.
+
+Unit tests cover the adapter configuration gate, missing/invalid Access assertions, unexpected mutation origins, and non-JSON mutation requests. The underlying JWT verifier has its separate signature/issuer/audience/expiry/allowlist tests. Full end-to-end HTTP and database integration tests are still required before enabling the endpoints.
+
+The reviewer-facing UI remains unbuilt. Cloudflare Access policy, hostname protection, origin-side bypass prevention, deployment secrets, database migration and staging identity tests remain operational tasks. No production service was configured or deployed.
