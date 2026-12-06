@@ -166,6 +166,9 @@ export function getPollster(id: string): PollsterConfig | undefined {
 export function isApproved(id: string): boolean {
   return getPollster(id)?.approved === true;
 }
+export function isAutomatedIngestionAllowed(id: string): boolean {
+  return getPollster(id)?.automatedIngestionAllowed === true;
+}
 /** Domain check tolerates subdomains (e.g. "today.yougov.com" matches domain "yougov.com"). */
 export function isOfficialDomain(pollsterId: string, url: string): boolean {
   const pollster = getPollster(pollsterId);
