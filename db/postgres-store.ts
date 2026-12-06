@@ -26,6 +26,23 @@ export class PostgresPollStore implements PollStore {
     return rows.map(rowToPoll);
   }
 
+  /** Public-facing query: pending, rejected, legacy, unknown-rights and share-alike rows are excluded. */
+  async getPublishedPollsForRace(raceId: RaceId, geographicId: string | null): Promise<Poll[]> {
+    const { rows } = await this.pool.query(
+      `SELECT p.*,
+              COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
+                       FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
+       FROM polls p
+       LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
+       WHERE p.race_id = $1 AND p.geographic_id IS NOT DISTINCT FROM $2
+         AND p.review_status = 'approved'
+         AND p.source_license IN ('CC-BY-4.0','public-domain','permission')
+       GROUP BY p.poll_id`,
+      [raceId, geographicId]
+    );
+    return rows.map(rowToPoll);
+  }
+
   async savePoll(poll: Poll): Promise<void> {
     const client = await this.pool.connect();
     try {
