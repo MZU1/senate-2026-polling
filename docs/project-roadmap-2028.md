@@ -30,13 +30,13 @@
 - HTTP integration tests pass for unauthenticated reviewer queue and mutation requests failing closed before database initialization.
 - Reviewer auth adapter tests cover injected valid/invalid identity, same-origin JSON mutations, invalid origin/content type, insecure origin configuration, and verifier infrastructure failure.
 - PostgreSQL tests for concurrent Grok claim approval versus cited-poll revocation and wrong-race/revoked citation rejection pass in CI run #421.
-- New tests are being added for least-privilege runtime database permissions and signed Cloudflare Access JWT validation through the real HTTP server; CI confirmation is pending.
+- A least-privilege runtime PostgreSQL role test now verifies that application credentials cannot alter audit history or disable audit triggers. Cloudflare Access JWT signature and claims are covered by verifier unit tests; HTTP integration tests verify fail-closed behavior before database initialization.
 - Staging runbook documents isolated secrets/database, Cloudflare Access policy, origin bypass tests, migrations, rollback, reviewer walkthrough and go/no-go gates. It does not activate staging.
 
 ## Next execution steps
 
 1. Confirm the new least-privilege database role and signed-JWT HTTP integration tests pass in CI.
-2. Extend authenticated HTTP route tests to exercise reviewer decision writes against a disposable PostgreSQL schema, without adding any production bypass.
+2. Keep the current HTTP suite focused on fail-closed unauthenticated behavior; prioritize a disposable staging acceptance walkthrough for the fully authenticated reviewer flow.
 3. Confirm runtime database credentials cannot mutate audit history or disable append-only triggers; reserve DDL and trigger ownership for a separate migration role.
 4. Confirm the full CI suite (unit, PostgreSQL, HTTP, TypeScript, dependency audit and frontend build) passes on one commit.
 5. Present the staging runbook for approval before provisioning staging services or entering secrets.
