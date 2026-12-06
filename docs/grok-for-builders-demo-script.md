@@ -9,7 +9,7 @@
 - Prefer the local synthetic demo. Do not create or deploy a cloud staging environment solely for the application.
 - Use synthetic poll records or records with documented reuse permission.
 - Do not display API keys, reviewer tokens, private reviewer email addresses, raw payloads or internal secrets.
-- If a live synthetic model segment is approved, use the [manual synthetic Grok API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml); do not paste credentials into the recording environment.
+- If a live synthetic model segment is approved, use `bash scripts/run-grok-proof.sh smoke` or `bash scripts/run-grok-proof.sh evaluate`; do not paste credentials into the recording environment.
 - Confirm the current Grok model and API behavior. The UI's offline synthetic mode does not call Grok; show a live Grok response only after a separately approved synthetic API test. Otherwise label any example as a mock/recorded fixture.
 - Make sure every on-screen record has an explicit provenance and rights status.
 - For a local fixture-based demo, run `cd web && VITE_SYNTHETIC_REVIEW_MODE=true npm run dev`; for a static fixture build, run `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `web`. This selects bundled, offline fictional poll fixtures, skips the polling API entirely and disables live Grok requests; it is not merely a banner. The pure mode-policy tests are included in the root `npm test` suite. The reviewer console currently needs a separate API/database workflow; do not imply it is covered by the offline UI mode. If it is not run locally, present the actual passing HTTP/PostgreSQL CI evidence for the reviewer workflow instead. Confirm the synthetic warning is visible at desktop and mobile widths.
