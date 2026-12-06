@@ -48,6 +48,7 @@ assert.deepEqual(validateGrokBriefRequest([]), {
 const allowed = corsHeadersForOrigin("https://election.example", ["https://election.example"]);
 assert.equal(allowed["Access-Control-Allow-Origin"], "https://election.example");
 assert.equal(allowed["Access-Control-Allow-Methods"], "GET, POST, OPTIONS");
+assert.equal(allowed["Access-Control-Allow-Credentials"], "true");
 assert.equal(allowed.Vary, "Origin");
 assert.deepEqual(corsHeadersForOrigin("https://attacker.example", ["https://election.example"]), {});
 assert.deepEqual(corsHeadersForOrigin(undefined, ["https://election.example"]), {});
