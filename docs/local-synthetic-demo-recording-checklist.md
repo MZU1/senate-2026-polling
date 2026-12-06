@@ -1,7 +1,7 @@
 # Local synthetic demo — rehearsal and recording checklist
 
 **Project:** U.S. Election Center 2028  
-**Status:** preparation checklist; no recording or browser acceptance is claimed yet  
+**Status:** headless Chromium browser acceptance passed in CI #47714962214; manual narrated walkthrough remains open  
 **Scope:** local-only, fictional fixtures; no public deployment or cloud staging required
 
 ## Purpose
@@ -21,18 +21,18 @@ Create a short, reproducible product demonstration for the Grok for Builders app
 
 ## 2. Browser acceptance — desktop and mobile
 
-The CI workflow now runs a pinned headless Chromium acceptance script against the actual Vite dev server in offline synthetic mode. It checks the warning, synthetic poll labels, disabled Grok action, race-tab interaction, absence of `/api/` requests, uncaught browser errors and horizontal overflow at desktop/mobile widths. It saves desktop/mobile screenshots, a short browser video and the network-free Grok evaluation dry-run JSON as the `local-synthetic-demo-browser-evidence` workflow artifact. This is automated CI browser evidence, not a manual desktop recording.
+The CI workflow runs a pinned headless Chromium acceptance script against the actual Vite dev server in offline synthetic mode. This passed in [CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214): desktop 1440×1000 with a 1440px document width; mobile 390×844 with a 390px document width; zero API requests and zero uncaught browser errors. The test verifies the warning, synthetic poll labels, disabled Grok action, Senate tab interaction and reviewer-route offline guard. The workflow artifact contains desktop/mobile screenshots, a reviewer offline-guard screenshot and a short browser video. This is automated CI browser evidence, not a manual narrated recording.
 
 For both desktop and a mobile viewport:
 
-- [ ] Landing view renders without console errors.
-- [ ] Synthetic-data warning remains visible and legible.
+- [x] Landing/election view renders without uncaught browser errors in CI.
+- [x] Synthetic-data warning remains visible at tested desktop and mobile widths.
 - [ ] Election selector and map/navigation controls remain usable.
-- [ ] Selecting a state/race updates the visible synthetic context correctly.
-- [ ] Poll cards retain their synthetic fixture labels.
+- [x] Selecting the Senate race updates the visible synthetic context correctly in CI.
+- [x] Poll cards retain their synthetic fixture labels in CI.
 - [ ] No real polling, forecast or candidate result is implied.
 - [ ] Grok panel clearly indicates that live Grok requests are disabled in offline synthetic mode.
-- [ ] No unexpected polling API request is made.
+- [x] No polling, analyst or reviewer API request is made in CI.
 - [ ] Layout has no clipped critical text, overlapping controls or horizontal overflow.
 
 Record browser, viewport dimensions, commit SHA and date for the evidence log.
@@ -71,11 +71,11 @@ Preferred order:
 
 Store only non-secret evidence in the application packet:
 
-- [ ] Desktop screenshot of the landing/election view with synthetic banner visible.
-- [ ] Desktop screenshot of a synthetic poll card/detail view.
-- [ ] Mobile screenshot with banner visible and no layout defects.
-- [ ] Screenshot of Grok panel clearly showing offline/disabled status, unless showing a separately verified live test.
-- [ ] Screenshot of the reviewer route's offline guard; no reviewer records or personal data should be present.
+- [x] Desktop screenshot of the election view with synthetic banner visible (CI artifact).
+- [x] Desktop screenshot of synthetic poll cards (CI artifact).
+- [x] Mobile screenshot with banner visible and no horizontal overflow (CI artifact).
+- [x] Screenshot of Grok panel clearly showing offline/disabled status (CI artifact).
+- [x] Screenshot of the reviewer route's offline guard; no reviewer records or personal data are loaded (CI artifact).
 - [ ] Short screen recording (target 4–5 minutes) with the full narrated product/architecture/evidence walkthrough. The CI browser video is supplementary and does not replace the narrated recording.
 - [ ] Commit SHA, date, browser/version and viewport dimensions.
 - [ ] Links to the exact CI runs being shown.
