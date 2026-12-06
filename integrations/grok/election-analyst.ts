@@ -18,7 +18,7 @@ export interface ElectionAnalystResult {
   model: string;
   answer: string;
   analyzedAt: string;
-  evidence: Array<{ pollId: string; sourceUrl: string; pollsterId: string }>;
+  evidence: Array<{ pollId: string; sourceUrl: string; pollsterName: string }>;
   pollCount: number;
 }
 
@@ -175,8 +175,8 @@ export async function generateElectionBrief(
       analyzedAt: new Date().toISOString(),
       evidence: polls.map(poll => ({
         pollId: poll.pollId,
-        sourceUrl: poll.sourceUrl,
-        pollsterId: poll.pollsterId,
+        sourceUrl: poll.provenance!.originalSourceUrl,
+        pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
       })),
       pollCount: polls.length,
     };
