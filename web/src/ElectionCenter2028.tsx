@@ -90,6 +90,24 @@ export default function ElectionCenter2028() {
           </div>
         </aside>
       </section>
+      <section className="ec-card" style={{padding:20,marginTop:14}}>
+        <div className="ec-eyebrow">Public record standard</div>
+        <h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 5px"}}>Every published poll carries its evidence.</h2>
+        <p className="ec-muted" style={{fontSize:12,lineHeight:1.65,margin:"0 0 15px",maxWidth:760}}>The public record is designed to show the original pollster release alongside the data, with methodology disclosures and reuse terms. A field that the pollster has not disclosed stays marked as not disclosed; it is never guessed.</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10}} className="ec-metrics">
+          {[
+            ["SOURCE & ATTRIBUTION","Original release · sponsor · source link","Visitors can trace a number back to its publisher."],
+            ["FIELDWORK & SAMPLE","Dates · sample size · population · margin of error","Only values stated in the source are displayed."],
+            ["METHOD & AI DISCLOSURE","Sample frame · human response count · AI use","AI-generated responses are never passed off as human polling."],
+            ["WEIGHTING & LIMITATIONS","Weighting notes · data quality · limitations","Important caveats remain attached to the record."],
+            ["REUSE & REVIEW","Licence · source grade · review status","Only approved, reuse-cleared records enter public views."],
+            ["CORRECTIONS","Superseded record reference","Corrections preserve lineage instead of silently overwriting history."]
+          ].map(([label,title,detail])=><div key={label} style={{padding:13,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
+            <div className="ec-eyebrow">{label}</div><div style={{fontSize:12,fontWeight:650,marginTop:8}}>{title}</div><div className="ec-muted" style={{fontSize:11,lineHeight:1.55,marginTop:5}}>{detail}</div>
+          </div>)}
+        </div>
+        <div style={{fontSize:10,color:C.faint,marginTop:12}}>No live 2028 poll records are connected to this screen yet. This panel describes the publication standard, not current poll results.</div>
+      </section>
       <footer style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10,borderTop:"1px solid "+C.line,marginTop:25,paddingTop:17,color:C.faint,fontSize:10}}>
         <span>U.S. Election Center · 2028 cycle</span><button onClick={()=>setShowNotes(v=>!v)} style={{background:"none",border:0,color:C.blue,cursor:"pointer",padding:4}}>{showNotes?"Hide":"View"} data notes</button><span>2026 cycle retained separately as historical data</span>
       </footer>
