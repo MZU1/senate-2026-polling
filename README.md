@@ -27,6 +27,7 @@ Key controls:
 6. Private permission documents remain behind the protected reviewer console. Only an explicitly public evidence URL may be exposed publicly or included as model context.
 7. Claim approval is a separate human decision. There is no automatic publication.
 8. Poll and claim review decisions are transactional and audited; PostgreSQL integration tests exercise concurrency and rollback behavior.
+9. Both private reviewer routes and the billable Grok analysis endpoint validate Cloudflare Access JWTs server-side. Grok authentication runs before body parsing, database access and provider calls; exact HTTPS Origin checks are enforced for mutations.
 
 ## Current data and automation limitations
 
