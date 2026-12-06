@@ -156,7 +156,7 @@ export async function generateElectionBrief(
     .filter(poll => isPublishable(poll, request.raceId))
     .slice(0, MAX_POLLS);
 
-  if (polls.length === 0) throw new Error("no_approved_publishable_polls_for_race");
+  if (polls.length === 0) throw new Error("no_approved_model_eligible_polls_for_race");
 
   const apiKey = options.apiKey ?? process.env.XAI_API_KEY;
   if (!apiKey) throw new Error("grok_api_not_configured");
