@@ -91,7 +91,8 @@ The project will be presented through a local browser demo using bundled fiction
 - [ ] Recheck current program details and model/API compatibility.
 - [ ] Decide whether to configure a project xAI API key for a controlled live test; never paste or commit the key.
 - [ ] If a live API test is approved, run only against synthetic or explicitly cleared evidence and record the exact model/version.
-- [ ] Prepare actual local screenshots and a short recording with the synthetic-data banner visible.
+- [ ] Verify the new headless Chromium browser-acceptance run and retrieve its desktop/mobile screenshots and browser-video artifact.
+- [ ] Prepare a short narrated recording with the synthetic-data banner visible.
 - [ ] Verify all CI links point to successful runs on the latest relevant commits.
 - [ ] Keep submission separate from merge, deployment and public launch.
 
