@@ -308,7 +308,7 @@ const server = http.createServer(async (req, res) => {
           `UPDATE grok_claim_reviews
            SET status = $2, reviewer_id = $3, review_reason = $4, reviewed_at = now()
            WHERE id = $1`,
-          [claim.id, decision.status, REVIEWER_ID, decision.reason.trim()]
+          [claim.id, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
         );
         await client.query(
           `INSERT INTO grok_claim_review_events
