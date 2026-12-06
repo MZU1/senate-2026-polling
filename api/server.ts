@@ -162,9 +162,11 @@ const server = http.createServer(async (req, res) => {
         `SELECT p.*,
                 COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
-         FROM polls p LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
+         FROM polls p
+         LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
+         LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
          WHERE p.review_status = 'pending'
-         GROUP BY p.poll_id ORDER BY p.ingested_at ASC LIMIT $1`,
+         GROUP BY p.poll_id, r.chamber ORDER BY p.ingested_at ASC LIMIT $1`,
         [limit]
       );
       return sendJson(req, res, 200, { reviewerId: REVIEWER_ID, pending: rows.map(rowToPoll) });
@@ -194,7 +196,7 @@ const server = http.createServer(async (req, res) => {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        const selected = await client.query("SELECT * FROM polls WHERE poll_id = $1 FOR UPDATE", [pollId]);
+        const selected = await client.query("SELECT p.*, r.chamber FROM polls p LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id WHERE p.poll_id = $1 FOR UPDATE OF p", [pollId]);
         if (selected.rows.length === 0) {
           await client.query("ROLLBACK");
           return sendJson(req, res, 404, { error: "poll not found" });
