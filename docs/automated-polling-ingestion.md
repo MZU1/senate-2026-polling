@@ -54,8 +54,11 @@ A source connector must not be enabled until all of these are true:
 
 - Keep the 2028 election catalogue separate from historical 2026 Senate records.
 - Keep the Emerson adapter restricted to its known 2026 Senate scope.
-- Record provider provenance and licence metadata in the normalized model before enabling an aggregator adapter. The provider and the original pollster must remain distinct.
-- Add fixture tests for each provider's documented response shape and negative tests for wrong-cycle, unknown-pollster and unknown-race rows.
+- **Implemented on 6 December 2026:** the normalized poll model and PostgreSQL schema now distinguish provider from original pollster and retain provider record ID/URL, original source URL, row-level licence, source grade/type, retrieval time, optional payload SHA-256/parser version, review state and superseded-poll pointer.
+- **Implemented on 6 December 2026:** an additive migration is available at `db/migrations/002_poll_provenance.sql`; existing rows are explicitly marked `unknown` licence and `legacy_unreviewed`, not silently treated as cleared.
+- **Implemented on 6 December 2026:** validation rejects unknown/restricted licences, incomplete aggregator lineage, Grade C aggregator rows, unreviewed aggregator records and CC BY-SA records. Share-alike rows are quarantined until a separately licensed storage/publication layer is implemented.
+- Fixture tests cover accepted Grade A/B CC BY-4.0 aggregator lineage and the rejection/quarantine cases above.
+- Remaining before a provider adapter: direct verification of live 2028 rows and provider terms, a parser fixture from the real endpoint, explicit human review workflow, and a separate share-alike data layer if those records are ever to be supported.
 - Keep the UI honest: show "No verified 2028 polling yet" rather than reusing 2026 polls or displaying hypothetical projections as polls.
 
 ### Phase 2 — first approved feed
