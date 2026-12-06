@@ -47,14 +47,14 @@
 - [x] The offline demo uses only fictional synthetic fixtures; fixture-integrity tests and the browser CI run verify the synthetic-only path. If real poll content is later proposed, verify explicit internal-storage and model-input rights first.
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
 - [ ] Controlled model evaluation is run and human-scored.
-- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415); a manual narrated walkthrough remains open.
-- [x] Reviewer offline guard is verified in headless browser acceptance [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415); actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
-- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415); a narrated application walkthrough remains open.
+- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a manual narrated walkthrough remains open.
+- [x] Reviewer offline guard is verified in headless browser acceptance [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
+- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a narrated application walkthrough remains open.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
 ## 4. CI evidence baseline
 
-- Latest full code/test and browser verification: [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415) — passed the full suite including deterministic synthetic Grok dry-run, synthetic fixture-integrity and synthetic-mode policy tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits, frontend build and headless Chromium desktop/mobile acceptance.
+- Latest full code/test and browser verification: [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) — passed the full suite including deterministic synthetic Grok dry-run, synthetic fixture-integrity and synthetic-mode policy tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits, frontend build and headless Chromium desktop/mobile acceptance.
 - Earlier full code/test baseline: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
 - Application-packet refresh checkpoint: [CI #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) — passed on commit `35774ab`.
 - Cloud staging is optional and is not an application readiness gate under the agreed local-first strategy.
