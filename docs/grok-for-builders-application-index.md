@@ -27,10 +27,11 @@
 - [Evidence-backed application claim audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-claim-audit.md) — maps each proposed claim to code/test evidence, marks claims that must not be made yet, and lists the remaining submission gates.
 
 - [Local synthetic demo recording checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/local-synthetic-demo-recording-checklist.md) — reproducible local browser rehearsal, desktop/mobile acceptance, recording sequence and evidence bundle.
+- [Demo architecture and evidence map](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-architecture.md) — separates the offline product demo, automated engineering evidence and optional live synthetic Grok test.
 
 ## 3. Agreed demonstration scope
 
-The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. No public deployment, production domain, production database or cloud staging environment is required for the application. Do not show real poll content unless its exact reuse and model-input rights are documented.
+The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. The reviewer console is a separate API-backed route; its warning banner is not a data-isolation control, so use CI evidence unless a synthetic-only local reviewer database is independently verified. No public deployment, production domain, production database or cloud staging environment is required for the application. No real poll content will be shown or sent to Grok unless its exact reuse and model-input rights are documented.
 
 ## 4. Technical evidence
 
@@ -70,7 +71,7 @@ The project will be presented through a local browser demo using bundled fiction
 - Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
 - Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
 - Atomic review/audit transactions, PostgreSQL row locking and append-only audit events.
-- Private reviewer API and console; election UI synthetic mode loads bundled fictional poll fixtures offline, skips the polling API and disables live Grok requests. A fixture-integrity test is included in `npm test`; reviewer-console demo still requires an isolated synthetic staging database.
+- Private reviewer API and console; election UI synthetic mode loads bundled fictional poll fixtures offline, skips the polling API and disables live Grok requests. A fixture-integrity test is included in `npm test`; reviewer-console browser demonstration is not part of the offline demo; use passing PostgreSQL/reviewer HTTP CI evidence unless a separate synthetic-only local reviewer database is verified.
 
 ## 5. What is not yet claimed
 
@@ -90,7 +91,7 @@ The project will be presented through a local browser demo using bundled fiction
 - [ ] Recheck current program details and model/API compatibility.
 - [ ] Decide whether to configure a project xAI API key for a controlled live test; never paste or commit the key.
 - [ ] If a live API test is approved, run only against synthetic or explicitly cleared evidence and record the exact model/version.
-- [ ] Prepare screenshots with the synthetic-data banner or documented reuse permission.
+- [ ] Prepare actual local screenshots and a short recording with the synthetic-data banner visible.
 - [ ] Verify all CI links point to successful runs on the latest relevant commits.
 - [ ] Keep submission separate from merge, deployment and public launch.
 
