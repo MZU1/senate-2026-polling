@@ -40,7 +40,14 @@ Key controls:
 
 ## Safe synthetic demo mode
 
-Build the election UI with `VITE_SYNTHETIC_REVIEW_MODE=true` to load bundled fictional poll fixtures locally. Dedicated unit tests cover mode parsing, denial of polling API fetches in synthetic mode, and denial of Grok submissions. In this mode the election UI does not call the polling API and the live Grok analysis action is disabled. Every fixture uses invented names and percentages, reserved `.example` source links, an explicit synthetic status and no claimed reuse-rights scopes. The persistent banner reads `SYNTHETIC TEST DATA — NOT REAL POLLING`.
+Run the election UI locally with the offline fixtures by starting Vite from the `web` directory:
+
+```bash
+cd web
+VITE_SYNTHETIC_REVIEW_MODE=true npm run dev
+```
+
+For a static build, use `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `web`. Dedicated unit tests cover mode parsing, denial of polling API fetches in synthetic mode, and denial of Grok submissions. In this mode the election UI does not call the polling API and the live Grok analysis action is disabled. Every fixture uses invented names and percentages, reserved `.example` source links, an explicit synthetic status and no claimed reuse-rights scopes. The persistent banner reads `SYNTHETIC TEST DATA — NOT REAL POLLING`.
 
 The reviewer console also displays the banner, but it still reads its queue from the configured API. It must connect only to a separate disposable staging database containing synthetic records. The frontend flag is not a database isolation or access-control mechanism.
 
