@@ -19,6 +19,10 @@ for (const electionId of electionIds) {
   assert.equal(isElectionReadyForPublication(electionId), false);
 }
 
+const senateRoster = getElectionReadiness("senate_2028").find(item => item.area === "contest_roster");
+assert.ok(senateRoster?.authorities.some(authority => authority.url === "https://www.senate.gov/senators/Class_III.htm"));
+assert.match(senateRoster?.note ?? "", /34 expected regular seats/);
+
 const houseBoundaries = getElectionReadiness("house_2028").find(item => item.area === "district_boundaries");
 assert.equal(houseBoundaries?.status, "awaiting_official_release");
 assert.match(houseBoundaries?.note ?? "", /CD120/);
