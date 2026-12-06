@@ -1,0 +1,66 @@
+# Grok for Builders — application evidence index
+
+**Project:** U.S. Election Center 2028  
+**Status:** internal application packet; not submitted  
+**Working branch:** `improve/polling-map-quality`
+
+## 1. Application positioning
+
+**One sentence:** U.S. Election Center 2028 uses Grok to turn a bounded set of eligible election evidence into source-cited briefings, while preserving provenance, source-rights controls and a separate human review gate before factual claims can be treated as approved.
+
+**Why it matters:** election information is fragmented and frequently mixed across polls, forecasts, candidate filings, ballot access rules and party calendars. The product keeps these categories separate and makes the evidence behind model-generated analysis inspectable.
+
+**Why Grok:** Grok is the synthesis layer, not a source of truth or a publishing authority. The model receives only a bounded set of eligible poll records; it cannot browse freely, write to the database, approve its own claims or publish the answer.
+
+## 2. Primary application materials
+
+1. [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md) — product, architecture, safeguards, CI evidence and limitations.
+2. [4–5 minute demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md) — guided product walkthrough and honest demo language.
+3. [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md) — concrete API use, evaluation set, release gates and feedback loop.
+4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining staging/application work.
+
+## 3. Technical evidence
+
+- [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
+- [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
+- [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
+- [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
+- [Source rights and automation audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-source-rights-and-automation-audit-2026-12-06.md) — source-by-source reuse and automation status.
+
+## 4. What is implemented
+
+- Evidence-bounded Grok Responses API integration, with `grok-4.7` as the current default and `store:false` in the request.
+- Eligibility filter for approved poll records, approved pollsters, same-race evidence, HTTPS official source domains and cleared reuse licences.
+- Exact citation-ID audit plus sentence-level citation coverage screening.
+- Separate pending Grok claim review ledger; claim approval rechecks current same-race cited-poll eligibility.
+- Cloudflare Access JWT validation, reviewer allowlist and exact HTTPS Origin checks.
+- Atomic review/audit transactions, PostgreSQL row locking and append-only audit events.
+- Private reviewer API and console; synthetic demo mode shows a persistent warning banner.
+
+## 5. What is not yet claimed
+
+- No live xAI API call has been verified with a project API key.
+- The local signed-JWT HTTP integration test is not a live Cloudflare Access tenant or browser-based staging test.
+- Staging has not been activated and no live migrations or production secrets have been applied.
+- Source rights remain unresolved for several pollsters; those sources remain discovery-only or blocked from automated ingestion/publication.
+- Some 2028 state ballot-access rules remain provisional pending final official guidance.
+- Claim extraction is heuristic; citation-ID membership is not proof of semantic support.
+- No Grok-generated claim is automatically approved or published.
+
+## 6. Before submitting
+
+- [ ] Review the signed-in application form at the official [Grok for Builders page](https://grok.com/builders); do not assume unpublished eligibility criteria or form fields.
+- [ ] Recheck current program details and model/API compatibility.
+- [ ] Decide whether to configure a project xAI API key for a controlled live test; never paste or commit the key.
+- [ ] If a live API test is approved, run only against synthetic or explicitly cleared evidence and record the exact model/version.
+- [ ] Prepare screenshots with the synthetic-data banner or documented reuse permission.
+- [ ] Verify all CI links point to successful runs on the latest relevant commits.
+- [ ] Keep submission separate from merge, deployment and public launch.
+
+## 7. Official program and API references
+
+- [Grok for Builders](https://grok.com/builders) — program description and sign-in application entry point.
+- [xAI Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses) — documented `/v1/responses` interface and storage control.
+- [Grok 4.7 model documentation](https://docs.x.ai/developers/models/grok-4.7) — current model identifier and capabilities.
+
+The public Builders page describes early access to new models/features, an Ultra subscription and a direct line to the Grok team. It lists Grok Build, Grok API, Grok, Grok Bot and X benefits under one shared usage pool. The page does not publish detailed acceptance criteria, application deadlines or a guaranteed outcome. Confirm all details at the point of submission.
