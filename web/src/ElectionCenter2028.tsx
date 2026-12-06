@@ -3,7 +3,7 @@ import { ELECTIONS_2028, type ElectionOffice } from "../../config/elections";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
-type PublicPoll = { pollId: string; pollsterName: string; sponsor: string | null; recordSourceUrl: string; originalSourceUrl: string; fieldStart: string | null; fieldEnd: string | null; sampleSize: number | null; population: string; candidates: Array<{ name: string; party: string; share: number }>; methodologyNote: string | null; provenance: { license: string; reviewStatus: string } };
+type PublicPoll = { pollId: string; race: { geographicId: string | null }; methodologyDisclosure: { sampleMethod: string | null; sampleFrame: string | null; humanResponseCount: number | null; aiUsed: boolean | null; aiTasks: string[] | null; aiOversight: string | null; weightingNote: string | null; dataQualityNote: string | null; limitationsNote: string | null }; pollsterName: string; sponsor: string | null; recordSourceUrl: string; originalSourceUrl: string; fieldStart: string | null; fieldEnd: string | null; sampleSize: number | null; population: string; candidates: Array<{ name: string; party: string; share: number }>; methodologyNote: string | null; provenance: { license: string; reviewStatus: string } };
 const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
   { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
   { id:"senate", label:"U.S. Senate", short:"SENATE", note:"State contests with a confirmed seat up" },
@@ -71,7 +71,7 @@ export default function ElectionCenter2028() {
         </button>)}
       </section>
       <section className="ec-metrics" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}}>
-        <Metric label="Verified 2028 polls" value="0" detail="No poll records imported yet"/>
+        <Metric label="Verified 2028 polls" value={pollLoad==="ready"?String(publicPolls.length):"—"} detail={pollLoad==="ready"?"Approved public records":pollLoad==="error"?"API unavailable":"Awaiting API status"}/>
         <Metric label="Election areas" value="3" detail="President · Senate · House"/>
         <Metric label="Data status" value="Preparing" detail="No unverified figures displayed"/>
       </section>
@@ -123,9 +123,10 @@ export default function ElectionCenter2028() {
           <div style={{fontSize:11,color:C.green}}>{publicPolls.length} approved records · all geographies</div>
           {publicPolls.map(poll=><article key={poll.pollId} style={{padding:14,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}>
             <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b style={{fontSize:13}}>{poll.pollsterName}{poll.sponsor ? " · sponsored by "+poll.sponsor : ""}</b><span style={{fontSize:10,color:C.green}}>APPROVED · {poll.provenance.license}</span></div>
-            <div className="ec-muted" style={{fontSize:11,marginTop:5}}>{poll.fieldStart || "Field dates undisclosed"}{poll.fieldEnd && poll.fieldEnd!==poll.fieldStart ? " – "+poll.fieldEnd : ""} · {poll.sampleSize!==null ? "n="+poll.sampleSize.toLocaleString() : "Sample not disclosed"} · {poll.population}</div>
+            <div className="ec-muted" style={{fontSize:11,marginTop:5}}>{poll.race.geographicId || "National"} · {poll.fieldStart || "Field dates undisclosed"}{poll.fieldEnd && poll.fieldEnd!==poll.fieldStart ? " – "+poll.fieldEnd : ""} · {poll.sampleSize!==null ? "n="+poll.sampleSize.toLocaleString() : "Sample not disclosed"} · {poll.population}</div>
             <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>{poll.candidates.map(candidate=><span key={candidate.name} style={{fontSize:11,padding:"6px 9px",borderRadius:7,background:C.panel2}}>{candidate.name}: <b>{candidate.share}%</b></span>)}</div>
             {poll.methodologyNote ? <p className="ec-muted" style={{fontSize:11,lineHeight:1.5,margin:"9px 0 0"}}>{poll.methodologyNote}</p> : null}
+            <div className="ec-muted" style={{fontSize:10,lineHeight:1.55,marginTop:8}}>Method: {poll.methodologyDisclosure.sampleMethod || "not disclosed"} · Human responses: {poll.methodologyDisclosure.humanResponseCount ?? "not disclosed"} · AI use: {poll.methodologyDisclosure.aiUsed===null?"not disclosed":poll.methodologyDisclosure.aiUsed?"disclosed":"not reported"}</div>
             <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10,fontSize:10}}><a className="ec-source" href={poll.originalSourceUrl} target="_blank" rel="noreferrer">Original poll release ↗</a><a className="ec-source" href={poll.recordSourceUrl} target="_blank" rel="noreferrer">Data record ↗</a></div>
           </article>)}
         </div> : null}
