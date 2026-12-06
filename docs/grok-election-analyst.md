@@ -32,7 +32,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 - The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
 - Model output remains AI-generated analysis; source polls remain the factual record.
 - **Known limitation:** the current IP rate limiter is process-local and best-effort, not a distributed abuse-control system. A production deployment should add an edge/API-gateway rate limit and monitoring. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
-- **Known limitation:** the UI displays the exact evidence set provided to Grok, but it does not yet mechanically validate every poll ID citation in the generated prose against that set. Add citation validation before treating the output as fully auditable.
+- Citation audit: the backend extracts explicit `[poll-…]` references and compares them with the exact evidence IDs sent in that request. It returns valid and invalid IDs separately; any unmatched poll reference is flagged as unverified. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
 - The UI is disabled until the configured polling API returns approved public records. A successful CI run is not proof of a live xAI request or live 2028 poll availability.
 
 ## Environment
@@ -64,7 +64,7 @@ The tests mock the provider response and verify the Responses API request contra
 ## Next steps
 
 1. Add server-route integration tests for request validation, per-IP limiting, CORS behavior, and no-evidence responses.
-2. Validate every generated poll ID citation against the exact evidence set; make citations clickable or clearly flag unmatched references.
+2. Render the returned citation audit visibly in the UI and make verified poll citations clickable.
 3. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
 4. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
 5. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
