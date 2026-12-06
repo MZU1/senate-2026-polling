@@ -17,3 +17,6 @@ web/.env.production
 *.tfplan
 *.tfvars
 !*.tfvars.example
+
+# Local synthetic Grok evaluation outputs (may contain provider responses)
+.local-evidence/
