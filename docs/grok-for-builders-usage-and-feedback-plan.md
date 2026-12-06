@@ -87,9 +87,13 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 4. **If accepted into Builders:** use early model access for version-to-version evaluations and provide concise, reproducible feedback to the Grok team.
 5. **Before public release:** independently review source permissions, 2028 election data, security controls and publication gates.
 
-## 8. Honest limitations
+## 8. Live API smoke test (not yet run)
 
-- No live xAI API call has yet been verified with a project key.
+The repository includes `scripts/grok-api-smoke-test.ts`, invoked with `npm run grok:smoke-test`. It sends one synthetic prompt to `/v1/responses`, sets `store:false`, supplies no tools, uses the configured `XAI_MODEL` or `grok-4.7`, and prints only the returned model and pass/fail status. It is intentionally excluded from CI. Do not configure or use `XAI_API_KEY` until the owner explicitly approves the live request.
+
+## 9. Honest limitations
+
+- No live xAI API call has yet been verified with a project key. A minimal, opt-in synthetic smoke test is available via `npm run grok:smoke-test`; it does not run in CI and must only be executed after an API key is configured and the owner explicitly approves the live request.
 - The evaluation set and feedback workflow described above are planned; they are not claimed as completed.
 - The claim extractor is heuristic and can miss factual claims.
 - Citation-ID validation proves reference membership, not semantic support.
