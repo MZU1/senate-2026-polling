@@ -29,7 +29,7 @@ Configure values only in the hosting provider's secret manager after the owner a
 | `CF_ACCESS_TEAM_DOMAIN` | Staging Cloudflare Access team domain |
 | `CF_ACCESS_AUDIENCE` | Audience tag belonging only to staging Access application |
 | `REVIEWER_EMAILS` | Explicitly approved reviewer identities; minimum necessary set |
-| `REVIEWER_SCHEMA_VERSION` | Set to `007` only after staging migrations 004, 006 and 007 are verified |
+| `REVIEWER_SCHEMA_VERSION` | Set to `008` only after staging migrations 004, 006, 007 and 008 are verified |
 | `XAI_API_KEY` | Optional; only if live Grok staging calls are approved; server-side secret only |
 | `XAI_MODEL` | Explicitly selected supported model; never rely on a guessed default |
 
@@ -69,12 +69,12 @@ Do not assume CORS or a hidden UI is an access-control boundary.
 Only in the dedicated staging database:
 1. Take a staging-only backup/snapshot.
 2. Confirm database identity, host, and schema before migration.
-3. Apply migrations 004, 006 and 007 in order using a migration role.
+3. Apply migrations 004, 006, 007 and 008 in order using a migration role.
 4. Verify tables, indexes, constraints and append-only triggers.
 5. Verify the application role cannot alter/drop audit triggers or rewrite audit rows.
 6. Run PostgreSQL integration tests against the staged schema.
 7. Test a poll decision and its audit event in one transaction.
-8. Test Grok claim approval with same-race, approved, licence-cleared cited polls.
+8. Test Grok claim approval with same-race, approved, licence-cleared cited polls with explicit `model_input` rights scope.
 9. Test stale/revoked/wrong-race citation rejection and concurrent poll revocation.
 10. Verify no poll or claim is automatically published.
 11. Record migration versions and backup identifier.
@@ -91,7 +91,7 @@ Rollback must follow a reviewed forward-fix or restore plan. Do not drop audit t
 - Grok claim approval rechecks current same-race cited poll eligibility under database locks.
 - Every decision records verified reviewer subject/email and an append-only event.
 - A second reviewer cannot silently overwrite a completed decision.
-- Public poll endpoints expose only approved and licence-cleared records.
+- Public poll endpoints expose only approved records with HTTPS rights evidence and explicit `internal_storage` + `public_display` scope. Grok claim approval separately requires `model_input` scope.
 - Grok output remains explicitly unapproved until human review.
 
 ## 7. Secrets, logs and privacy
@@ -118,7 +118,7 @@ Staging can be activated only when:
 
 ## 9. Current known limitations
 
-- The HTTP integration suite starts the actual API server in two modes: unconfigured reviewer authentication fails closed before database initialization; configured authentication is exercised with a test-signed RS256 token and an isolated local HTTPS JWKS server. In CI, it creates a random disposable PostgreSQL schema, applies migrations 004/006/007, seeds a clearly synthetic pending poll, reads it through the authenticated private queue, approves it through the HTTP route, and verifies the poll status plus verified reviewer subject/email/reason in the audit row. It also checks missing-token rejection (401), payload validation (400) and mutation Origin rejection (403). This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
+- The HTTP integration suite starts the actual API server in two modes: unconfigured reviewer authentication fails closed before database initialization; configured authentication is exercised with a test-signed RS256 token and an isolated local HTTPS JWKS server. In CI, it creates a random disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a clearly synthetic pending poll, reads it through the authenticated private queue, approves it through the HTTP route, and verifies the poll status plus verified reviewer subject/email/reason in the audit row. It also checks missing-token rejection (401), payload validation (400) and mutation Origin rejection (403). This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
 - Reviewer auth adapter tests cover injected valid/invalid identity, origin, content type and verifier failure.
 - Rate limits are process-local and are not distributed-safe; enforce edge/shared-store limits before public exposure.
 - No staging deployment, Access application, DNS change, live migration or secret configuration has been performed by this document.
