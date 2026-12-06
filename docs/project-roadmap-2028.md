@@ -29,14 +29,15 @@
 - PostgreSQL 16 integration tests pass in CI for migration execution, poll decision/audit atomicity, rollback after audit constraint failure, concurrent reviewer row locking, stale decision rejection, and append-only audit triggers.
 - HTTP integration tests pass for unauthenticated reviewer queue and mutation requests failing closed before database initialization.
 - Reviewer auth adapter tests cover injected valid/invalid identity, same-origin JSON mutations, invalid origin/content type, insecure origin configuration, and verifier infrastructure failure.
-- Additional PostgreSQL tests now cover concurrent Grok claim approval versus cited-poll revocation and wrong-race/revoked citation rejection; these are awaiting CI confirmation.
+- PostgreSQL tests for concurrent Grok claim approval versus cited-poll revocation and wrong-race/revoked citation rejection pass in CI run #421.
+- New tests are being added for least-privilege runtime database permissions and signed Cloudflare Access JWT validation through the real HTTP server; CI confirmation is pending.
 - Staging runbook documents isolated secrets/database, Cloudflare Access policy, origin bypass tests, migrations, rollback, reviewer walkthrough and go/no-go gates. It does not activate staging.
 
 ## Next execution steps
 
-1. Confirm CI for the new Grok claim concurrency and eligibility tests passes.
-2. Add authenticated HTTP route tests through a test-only dependency injection seam, without adding any production bypass.
-3. Review database role privileges and ensure application credentials cannot mutate or disable append-only audit triggers.
+1. Confirm the new least-privilege database role and signed-JWT HTTP integration tests pass in CI.
+2. Extend authenticated HTTP route tests to exercise reviewer decision writes against a disposable PostgreSQL schema, without adding any production bypass.
+3. Confirm runtime database credentials cannot mutate audit history or disable append-only triggers; reserve DDL and trigger ownership for a separate migration role.
 4. Confirm the full CI suite (unit, PostgreSQL, HTTP, TypeScript, dependency audit and frontend build) passes on one commit.
 5. Present the staging runbook for approval before provisioning staging services or entering secrets.
 6. Continue assembling the application/demo evidence package, including CI links, architecture, provenance/rights controls and known limitations.
