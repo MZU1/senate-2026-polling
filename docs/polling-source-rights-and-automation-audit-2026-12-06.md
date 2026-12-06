@@ -280,3 +280,81 @@ Official sources:
 | Impact Research | Public-opinion research firm; appears as joint pollster on specific releases | **Manual discovery only; permission and per-release rights review required** |
 
 The pollster registry should not collapse joint polling teams into a single generic label when the source release credits multiple firms. The normalized poll record should preserve each conducting organisation's role and the separate sponsor/client identity.
+
+
+---
+
+# Verification addendum — exact terms and source corrections
+
+**Verified:** 2026-12-06
+
+This addendum records the exact official terms text fetched during the follow-up review and corrects several source-level details.
+
+## YouGov — explicit automated extraction prohibition
+
+The current US Public Data License page states that public website data is licensed CC BY-NC 4.0, but separately says automated scraping/crawling by bots, crawlers or scripts is not permitted without express written permission. It also prohibits use for AI/ML training and commercial dataset integration without consent. The licence was last updated March 7, 2025.
+
+This is stronger than a generic absence of permission: the automated extraction restriction is express. Keep `automatedIngestionAllowed=false`. The project must also not train or fine-tune models on YouGov public data. A non-commercial editorial exception does not remove the automated collection restriction.
+
+Official source: https://yougov.com/en-us/about/terms/public-data-license
+
+## SurveyUSA — exact current terms URL and scope
+
+The current official terms are available at https://www.surveyusa.com/terms-and-conditions. They identify SurveyUSA as the trade name of Hypotenuse Inc. The terms say the websites are for personal, non-commercial use and generally prohibit downloading, copying, distributing, reproducing, publishing, licensing or creating derivative works without prior written permission, except as expressly stated.
+
+The specific exception says opinion-poll results appearing on the websites are public domain and may be republished if attribution is given to both SurveyUSA and the commissioning organization. This supports a narrow manual republication path for poll results, not a blanket right to reuse every page asset, questionnaire, PDF, graphic or third-party contribution. The terms do not expressly grant permission for systematic automated extraction or bulk database ingestion.
+
+**Decision unchanged:** manual republication of eligible poll results may be possible with both attributions; keep automated ingestion disabled until SurveyUSA confirms it in writing. If a poll does not disclose its commissioning organization, do not omit that attribution requirement—seek clarification or do not republish.
+
+Official source: https://www.surveyusa.com/terms-and-conditions
+
+## Data for Progress — explicit non-commercial and automated-access conditions
+
+The current official Terms and Conditions grant permission to use and copy website material solely for non-commercial purposes, subject to retaining marks and copyright notices. They require prior consent for other uses. They also restrict automated systems that access the website at a rate exceeding what a human could reasonably produce with a conventional browser. The intellectual-property section reserves rights in website content and does not provide an open-data licence.
+
+This is not a public data licence for a commercial polling database. The automated-system clause is not affirmative permission to scrape, store and republish poll values. The general non-commercial limitation and prior-consent requirement still apply.
+
+**Decision unchanged:** no automated ingestion, bulk storage or republication for this project absent written permission specifying the permitted use. Do not treat the public release archive, Roper Center data-provider status, or downloadable toplines as a data-reuse licence.
+
+Official source: https://www.dataforprogress.org/terms-and-conditions
+
+## High Point University / YouGov — cycle correction
+
+The October 28, 2026 HPU/YouGov release is a **2026 North Carolina U.S. Senate ballot test**, not a 2028 Senate poll. The release identifies the Survey Research Center as survey-instrument author and YouGov as the online panel provider; likely-voter sample was 620. It is useful evidence of the quality and release structure of a potential North Carolina source, but it must not be loaded into a 2028 contest.
+
+The HPU Survey Research Center page states that recent HPU polls were fielded with YouGov online panels and earlier surveys used live interviewers. HPU's hosting of a joint release does not establish a general reuse licence for either HPU or YouGov material.
+
+Official sources:
+- HPU Survey Research Center: https://www.highpoint.edu/communication/survey-research-center
+- October 2026 release: https://www.highpoint.edu/blog/2026/10/hpu-yougov-poll-north-carolina-likely-voters-weigh-in-on-u-s-senate-race-and-more/
+
+## Saint Anselm College — verified current archive path
+
+The current official archive confirms that the Survey Center conducts quarterly New Hampshire voter polls using web-based interviews targeted at known registered voters, with sampling and weighting based on a proprietary voter demographic model. It says it publicly posts weighted marginals, tables and analysis and releases each poll's questionnaire, responses and methodology statement. This materially strengthens the source-provenance assessment, but it does not supply an explicit open-data or redistribution licence.
+
+**Decision unchanged:** manual source discovery only; no automated extraction, storage or public republication without written permission or an applicable licence.
+
+Official source:
+- https://www.anselm.edu/about/offices-centers-institutes/centers-institutes/new-hampshire-institute-politics/programs/polling
+
+## Susquehanna Polling & Research — client packet is not an open licence
+
+The May 2024 prospective-client packet contains a section titled Terms and Conditions. The packet describes client deliverables and says they are SP&R property unless otherwise agreed in writing; clients may use deliverables for their intended purpose but may not reproduce, distribute or modify them without prior authorization. This is a strong reason not to infer reuse rights from a publicly downloadable sample packet or client-facing material.
+
+The public site does not provide a clearly documented open public election-poll dataset. A future source relationship should begin with a direct agreement, not an adapter.
+
+Official source:
+- https://susquehannapolling.com/wp-content/uploads/2024/05/SPR-Prospective-Client-Packet.pdf
+
+## Updated operational matrix
+
+| Source | Explicit finding | Current decision |
+|---|---|---|
+| YouGov | CC BY-NC 4.0 plus express no-automated-scraping rule without written permission; commercial dataset/AI restrictions | **Blocked** |
+| SurveyUSA | Poll results may be republished with SurveyUSA + commissioning-organization attribution; broader site terms remain restrictive | **Manual, narrow result reuse only; automation not approved** |
+| Data for Progress | Non-commercial website-use grant; prior consent for other use; automated systems limited; no open-data licence | **Blocked pending written permission** |
+| High Point University | HPU/YouGov 2026 Senate release verified; no general reuse licence found | **Manual discovery only** |
+| Saint Anselm College | Detailed public poll materials; no open-data licence found | **Manual discovery only** |
+| Susquehanna | Client deliverables restricted absent written agreement; no public poll data licence | **No adapter; direct permission required** |
+
+No source has been granted automated-ingestion permission by this addendum. Registry rights gates remain closed.
