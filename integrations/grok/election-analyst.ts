@@ -124,7 +124,10 @@ export function toEvidenceRecord(poll: Poll) {
   };
 }
 
-export type ElectionAnalystEvidenceRecord = ReturnType<typeof toEvidenceRecord>;
+export type ElectionAnalystEvidenceRecord = Omit<ReturnType<typeof toEvidenceRecord>, "license"> & {
+  license: ReturnType<typeof toEvidenceRecord>["license"] | "synthetic_fixture";
+  dataStatus?: "synthetic_fixture";
+};
 
 export function buildElectionAnalystPrompts(
   question: string,
@@ -152,7 +155,7 @@ export function buildElectionAnalystPrompts(
   return { systemPrompt, userPrompt };
 }
 
-function extractAnswer(payload: ResponsesApiPayload): string | null {
+export function extractAnswer(payload: ResponsesApiPayload): string | null {
   if (typeof payload.output_text === "string" && payload.output_text.trim()) {
     return payload.output_text.trim();
   }
