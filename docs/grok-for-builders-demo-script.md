@@ -64,6 +64,13 @@
 **Say:**  
 “We are intentionally not claiming that every 2028 poll or state filing rule is already verified. Some sources remain discovery-only pending permission, and state-specific candidate-access records remain non-publishable until official guidance is confirmed. The next step is controlled staging acceptance, followed by the application package. Production launch is a separate decision.”
 
+## 4:40–5:00 — Why Grok for Builders
+
+**Show:** the Grok usage and feedback plan.
+
+**Say:**
+“Grok is the core synthesis layer, and we want to evaluate new model versions against a reproducible set of election scenarios. We measure citation integrity, abstention when evidence is missing, race isolation and source-rights isolation. We want to give the Grok team useful, reproducible feedback rather than simply asking for access.”
+
 ## Suggested closing
 
 “U.S. Election Center 2028 demonstrates a practical way to use Grok for election analysis while preserving traceable evidence, source rights, human accountability and reproducible verification. The model helps explain the evidence; it does not replace the evidence or the reviewer.”
@@ -76,3 +83,4 @@
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md)
 - [Synthetic staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
+- [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md)
