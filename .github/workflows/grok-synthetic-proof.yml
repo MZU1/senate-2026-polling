@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: grok-synthetic-proof-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   require-explicit-approval:
     runs-on: ubuntu-24.04
@@ -34,12 +38,9 @@ jobs:
 
   synthetic-grok:
     needs: require-explicit-approval
-    if: inputs.confirm_billable_requests == true
+    if: inputs.confirm_billable_requests == true && github.ref == 'refs/heads/improve/polling-map-quality'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
-      XAI_MODEL: ${{ vars.XAI_MODEL || 'grok-4.7' }}
     steps:
       - name: Check out selected branch
         uses: actions/checkout@v4
@@ -55,6 +56,8 @@ jobs:
 
       - name: Require configured xAI secret without printing it
         shell: bash
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
         run: |
           if [ -z "$XAI_API_KEY" ]; then
             echo "::error::The XAI_API_KEY repository Actions secret is not configured. No xAI request was sent."
@@ -64,10 +67,16 @@ jobs:
 
       - name: Run one synthetic connectivity smoke request
         if: inputs.mode == 'smoke'
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_MODEL: ${{ vars.XAI_MODEL || 'grok-4.7' }}
         run: npm run grok:smoke-test
 
       - name: Run seven-case synthetic Grok evaluation
         if: inputs.mode == 'evaluate'
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_MODEL: ${{ vars.XAI_MODEL || 'grok-4.7' }}
         run: |
           mkdir -p artifacts
           npx tsx scripts/grok-evaluation.ts > artifacts/grok-evaluation-live.json
