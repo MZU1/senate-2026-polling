@@ -26,6 +26,8 @@
 
 - [Evidence-backed application claim audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-claim-audit.md) — maps each proposed claim to code/test evidence, marks claims that must not be made yet, and lists the remaining submission gates.
 
+- [Local synthetic demo recording checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/local-synthetic-demo-recording-checklist.md) — reproducible local browser rehearsal, desktop/mobile acceptance, recording sequence and evidence bundle.
+
 ## 3. Agreed demonstration scope
 
 The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. No public deployment, production domain, production database or cloud staging environment is required for the application. Do not show real poll content unless its exact reuse and model-input rights are documented.
