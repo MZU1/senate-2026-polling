@@ -38,6 +38,10 @@ Key controls:
 - No live Cloudflare Access tenant or staging browser walkthrough has been completed.
 - The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
 
+## Application demo plan
+
+The application strategy is local-first: no public launch, production deployment or cloud staging is required to demonstrate the project. See the [local synthetic demo recording checklist](docs/local-synthetic-demo-recording-checklist.md), [Grok for Builders demo script](docs/grok-for-builders-demo-script.md) and [application evidence index](docs/grok-for-builders-application-index.md). Live xAI API testing remains a separate owner-approved action and must use synthetic evidence only unless exact source rights are documented.
+
 ## Safe synthetic demo mode
 
 Run the election UI locally with the offline fixtures by starting Vite from the `web` directory:
