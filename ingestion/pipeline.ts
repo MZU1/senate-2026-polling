@@ -37,8 +37,7 @@ export async function ingestOne(
   adapter: PollAdapter,
   race: { raceId: RaceId; geographicId: string | null },
   store: PollStore,
-  raceExists: RaceExistsFn,
-  canAutomatedIngest: (pollsterId: string) => boolean = isAutomatedIngestionAllowed
+  raceExists: RaceExistsFn
 ): Promise<IngestionRunResult> {
   const runAt = new Date().toISOString();
   const result: IngestionRunResult = { pollsterId: adapter.pollsterId, raceId: race.raceId, runAt, fetched: 0, accepted: 0, duplicates: 0, rejected: 0, failures: [] };
@@ -47,7 +46,7 @@ export async function ingestOne(
     result.failures.push({ pollsterId: adapter.pollsterId, reason: "pollster_not_whitelisted", occurredAt: runAt });
     return result;
   }
-  if (!canAutomatedIngest(adapter.pollsterId)) {
+  if (!isAutomatedIngestionAllowed(adapter.pollsterId)) {
     result.failures.push({ pollsterId: adapter.pollsterId, reason: "automated_ingestion_not_permitted", occurredAt: runAt });
     return result;
   }
