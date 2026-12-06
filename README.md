@@ -53,7 +53,7 @@ cd web
 VITE_SYNTHETIC_REVIEW_MODE=true npm run dev
 ```
 
-For a static build, use `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `web`. Dedicated unit tests cover mode parsing, denial of polling API fetches in synthetic mode, and denial of Grok submissions. In this mode the election UI does not call the polling API and the live Grok analysis action is disabled. Every fixture uses invented names and percentages, reserved `.example` source links, an explicit synthetic status and no claimed reuse-rights scopes. The persistent banner reads `SYNTHETIC TEST DATA — NOT REAL POLLING`.
+For a static build, use `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `web`. Dedicated unit tests cover mode parsing, denial of polling API fetches in synthetic mode, and denial of Grok submissions. In this mode the election UI does not call the polling API and the live Grok analysis action is disabled. Every fixture uses invented names and percentages, reserved `.example` source links, an explicit synthetic status and no claimed reuse-rights scopes. The persistent election banner reads `SYNTHETIC TEST DATA — NOT REAL POLLING · LOCAL DEMO`.
 
 The reviewer console is a separate route. In offline synthetic mode it now skips all reviewer API reads/writes, disables refresh and decisions, and shows an explicit offline guard. This is a client-side demo safeguard, not a live database-isolation or access-control claim. Actual reviewer workflow behavior is supported by the passing PostgreSQL and authenticated reviewer HTTP CI evidence.
 
