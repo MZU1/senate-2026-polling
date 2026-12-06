@@ -55,7 +55,7 @@ flowchart TD
   K --> L[Protected reviewer console\nCloudflare Access JWT]
   L --> M[Human approval / rejection]
   M --> N[Approved internal claim state]
-  N -. no automatic publication .-> G
+  N
 ```
 
 The two evidence-use paths are deliberately separate. Public display requires `internal_storage` + `public_display`; Grok input requires `internal_storage` + `model_input`. Both require documented HTTPS rights evidence and human-approved poll records. Claim approval is a separate human decision and does not trigger automatic publication.
