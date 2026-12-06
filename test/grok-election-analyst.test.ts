@@ -94,7 +94,7 @@ async function main() {
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
@@ -104,7 +104,7 @@ async function main() {
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
@@ -112,7 +112,7 @@ async function main() {
       { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({ pollsterId: "unknown-pollster" })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
@@ -122,7 +122,7 @@ async function main() {
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
@@ -132,7 +132,7 @@ async function main() {
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
@@ -142,7 +142,7 @@ async function main() {
       })] },
       { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
     ),
-    /no_approved_publishable_polls_for_race/,
+    /no_approved_model_eligible_polls_for_race/,
   );
 
   await assert.rejects(
