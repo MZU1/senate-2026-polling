@@ -17,7 +17,7 @@
 1. [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md) — product, architecture, safeguards, CI evidence and limitations.
 2. [4–5 minute demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md) — guided product walkthrough and honest demo language.
 3. [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md) — concrete API use, evaluation set, release gates and feedback loop.
-4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining staging/application work.
+4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining local demo/application work.
 5. [Grok model selection and evaluation](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md) — why the current baseline stays `grok-4.7`, how candidate models are compared, and why tool-enabled research is kept separate.
 6. [Internal submission readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md) — explicit hard gates and the current no-submit decision.
 7. [Draft application answers](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-answers-draft.md) — prepared narrative for the signed-in form; not submitted.
@@ -26,7 +26,11 @@
 
 - [Evidence-backed application claim audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-claim-audit.md) — maps each proposed claim to code/test evidence, marks claims that must not be made yet, and lists the remaining submission gates.
 
-## 3. Technical evidence
+## 3. Agreed demonstration scope
+
+The project will be presented through a local browser demo using bundled fictional fixtures, plus actual CI evidence for database, reviewer authentication, transaction and audit safeguards. A controlled live Grok test may use synthetic evidence only and requires explicit owner approval for the API credential/request. The offline synthetic UI itself skips the polling API and disables Grok requests. No public deployment, production domain, production database or cloud staging environment is required for the application. Do not show real poll content unless its exact reuse and model-input rights are documented.
+
+## 4. Technical evidence
 
 - [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
 - [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
@@ -46,7 +50,7 @@
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
-- [Staging preflight execution sheet](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md) — ordered activation stages, exact acceptance matrix, stop conditions, rollback and evidence bundle.
+- [Staging preflight execution sheet](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md) — optional reference only; cloud staging is not required for the local-first application demo.
 - [Source rights and automation audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-source-rights-and-automation-audit-2026-12-06.md) — source-by-source reuse and automation status.
 - [Pollster permission outreach template](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-outreach.md) — exact permission scope required before enabling automated collection or public reuse.
 - [Polling rights acceptance checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-rights-permission-acceptance-checklist.md) — field-by-field scope, evidence packet, decision matrix and source enablement gate.
