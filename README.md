@@ -38,7 +38,7 @@ Key controls:
 - No live Cloudflare Access tenant or staging browser walkthrough has been completed.
 - The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
 
-- [Manual synthetic Grok API proof workflow](.github/workflows/grok-synthetic-proof.yml) — manual-only; requires the owner to add the XAI_API_KEY Actions secret and explicitly confirm billable requests before any live xAI call.
+- [Owner-approved synthetic Grok proof runner](scripts/run-grok-proof.sh) — local-only; prompts for a hidden xAI key and explicit cost approval before sending any request.
 ## Application demo plan
 - [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
 
@@ -59,6 +59,8 @@ For a static build, use `VITE_SYNTHETIC_REVIEW_MODE=true npm run build` from `we
 The reviewer console is a separate route. In offline synthetic mode it now skips all reviewer API reads/writes, disables refresh and decisions, and shows an explicit offline guard. This is a client-side demo safeguard, not a live database-isolation or access-control claim. Actual reviewer workflow behavior is supported by the passing PostgreSQL and authenticated reviewer HTTP CI evidence.
 
 The fixture integrity checks run as part of `npm test` through `npm run test:synthetic-poll-fixtures`.
+
+When a live provider check is explicitly approved, run `bash scripts/run-grok-proof.sh smoke` for one minimal request or `bash scripts/run-grok-proof.sh evaluate` for the seven-case synthetic evaluation. The script prompts for the API key without echoing it and requires typing `YES` before any billable request. If approval is not given, no request is sent. Live output is saved under the ignored `.local-evidence/` folder.
 
 ## Getting started
 
