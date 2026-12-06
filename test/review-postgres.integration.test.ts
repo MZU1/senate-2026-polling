@@ -264,7 +264,7 @@ if (!connectionString) {
     } finally {
       await pool.end();
       const cleanup = await admin.connect();
-      try { await cleanup.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`); }
+      try { await cleanup.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`); await cleanup.query(`DROP ROLE IF EXISTS ${runtimeRole}`); }
       finally { cleanup.release(); await admin.end(); }
     }
   }
