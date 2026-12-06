@@ -87,6 +87,20 @@ The following items remain explicit follow-up tasks rather than publishable fact
 - Confirm write-in requirements, federal-office exemptions and candidate forms separately from primary filing rules.
 - Keep source URLs, statutory citations, caveats and next actions attached to each state record.
 
+## Additional five-state research batch — Dec 6, 2026
+
+A separate research memo now documents Wisconsin, Utah, California, New York and Hawaii:
+- [Five-state legal research memo](senate-2028-ballot-access-wi-ut-ca-ny-hi-2026-12-06.md)
+
+This batch adds statutory route and signature baselines, calculated date offsets where supportable, and explicit cycle-specific caveats. Notable points:
+- Wisconsin independent candidates use the same 2,000–4,000 statewide signature range and June 1 filing deadline as the partisan route.
+- Utah separates qualified-party signature access (28,000 statewide) from unaffiliated access (1,000 statewide); its 2026 Candidate Manual is not a Senate-specific guide.
+- California U.S. Senate fee is 2% of first-year salary, not the state-Senate 1% fee; the 2028 salary basis must be calculated at the in-lieu petition opening date.
+- New York independent signature denominator is the 2026 gubernatorial vote; 2028 congressional-district distribution must use the legally operative map.
+- Hawaii's HRS §12-6 contains an electronic-filing provision effective Jan 1, 2028; the 2028 operating process and Senate fee still need confirmation.
+
+All five records remain non-publishable.
+
 ## Publication gate
 
 All 34 Airtable records remain `Publishable = false`. A record must not become publishable solely because a statutory date can be calculated. Publication requires a current official state election authority source, the controlling statute/rule, the applicable federal-office route, the correct denominator/fee where relevant, and the 2028 cycle-specific operational instructions. Actual candidate names and ballot status require official filing/certification evidence.
