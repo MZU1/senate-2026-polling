@@ -1,42 +1,84 @@
-{
-  "name": "polling-arch",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": { "test": "test" },
-  "scripts": {
-    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities && npm run test:senate-2028-regular-contests && npm run test:presidential-primary-calendar && npm run test:democratic-early-window && npm run test:republican-early-window && npm run test:democratic-state-implementation && npm run test:presidential-candidate-access",
-    "typecheck": "tsc --noEmit",
-    "test:dedupe": "tsx test/dedupe.test.ts",
-    "test:emerson": "tsx test/emerson.test.ts",
-    "test:emerson-extraction": "tsx test/emerson-extraction.test.ts",
-    "test:pipeline": "tsx test/pipeline.test.ts",
-    "test:provenance": "tsx test/provenance.test.ts",
-    "test:validate": "tsx test/validate.test.ts",
-    "test:weighting": "tsx test/weighting.test.ts",
-    "test:pollster-registry": "tsx test/pollster-registry.test.ts",
-    "test:elections": "tsx test/elections.test.ts",
-    "test:emerson-scope": "tsx test/emerson-scope.test.ts",
-    "test:run-pass-scope": "tsx test/run-pass-scope.test.ts",
-    "test:run-pass-roster": "tsx test/run-pass-roster.test.ts",
-    "test:publication": "tsx test/publication.test.ts",
-    "test:review-policy": "tsx test/review-policy.test.ts",
-    "test:publication-store": "tsx test/publication-store.test.ts",
-    "test:public-poll": "tsx test/public-poll.test.ts",
-    "test:election-readiness": "tsx test/election-readiness.test.ts",
-    "test:readiness-source-health": "tsx test/readiness-source-health.test.ts",
-    "test:polling-sources": "tsx test/polling-sources.test.ts",
-    "test:state-election-authorities": "tsx test/state-election-authorities.test.ts",
-    "test:senate-2028-regular-contests": "tsx test/senate-2028-regular-contests.test.ts",
-    "test:presidential-primary-calendar": "tsx test/presidential-primary-calendar.test.ts",
-    "test:democratic-early-window": "tsx test/democratic-early-window.test.ts",
-    "test:republican-early-window": "tsx test/republican-early-window.test.ts",
-    "test:democratic-state-implementation": "tsx test/democratic-state-implementation.test.ts",
-    "test:presidential-candidate-access": "tsx test/presidential-candidate-access.test.ts"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devDependencies": { "@types/node": "^26.3.0", "tsx": "^4.23.12", "typescript": "^7.0.2" },
-  "dependencies": { "@mozilla/readability": "^0.6.0", "@types/jsdom": "^30.0.0", "@types/pg": "^8.23.1", "jsdom": "^30.0.1", "pg": "^8.23.0" }
-}
+# U.S. Election Center 2028
+
+An evidence-first U.S. election information project for the 2028 cycle. It combines polling records, election administration data and Grok-assisted analysis with explicit source provenance, use-rights controls and human review.
+
+> **Development status:** active development on `improve/polling-map-quality`. This is not a production election service. The application is not submitted to Grok for Builders, no live xAI API request has been made with a project key, no staging environment is active, and scheduled poll ingestion is disabled.
+
+## What the project is building
+
+- **Polling data:** structured poll intake, pollster registry, sponsor/commissioner lineage, field dates, sample/methodology metadata, deduplication and source links.
+- **Source-rights controls:** private rights-evidence records, explicit allowed-use scopes, permission grant dates and separate gates for internal storage, public display, model input and automated retrieval.
+- **Grok election analysis:** evidence-bounded summaries through the xAI Responses API. The current baseline is `grok-4.7`; requests set `store:false` and do not enable tools.
+- **Human review:** factual-looking claims extracted from Grok responses are stored in a private review ledger. Reviewers approve or reject claims with an audit reason; Grok cannot approve its own claims or publish content.
+- **Election administration:** Senate contest roster, candidate access/filing research, state election authority references and party delegate-calendar data.
+- **Operational tracking:** a separate Airtable data-operations base is used for source and readiness tracking; it is not a public source of truth.
+
+## Architecture and safeguards
+
+See the [application brief](docs/grok-for-builders-application-brief.md) for the architecture diagram and detailed safeguards.
+
+Key controls:
+
+1. A pollster's source-quality approval is not a reuse licence.
+2. A reusable record requires an HTTPS rights-evidence URL and `internal_storage` scope.
+3. Public poll endpoints additionally require `public_display`.
+4. Grok evidence selection additionally requires `model_input`.
+5. A record relying on written permission must have a permission-grant timestamp.
+6. Private permission documents remain behind the protected reviewer console. Only an explicitly public evidence URL may be exposed publicly or included as model context.
+7. Claim approval is a separate human decision. There is no automatic publication.
+8. Poll and claim review decisions are transactional and audited; PostgreSQL integration tests exercise concurrency and rollback behavior.
+
+## Current data and automation limitations
+
+- No pollster is currently approved for scheduled automated ingestion. The ingestion workflow is manual-only and every `automatedIngestionAllowed` flag remains `false`.
+- Public access to a poll, RSS feed, API, PDF or archive is not treated as permission to scrape, store, display or use the content as Grok evidence.
+- Several pollsters and state filing rules still need source-specific permission or 2028 official guidance.
+- Candidate and filing records remain non-publishable until official, current state materials are verified.
+- No live Cloudflare Access tenant or staging browser walkthrough has been completed.
+- The xAI integration and evaluation harness are implemented, but no project API key has been configured or used for a live request.
+
+## Getting started
+
+Requirements: a current Node.js LTS release and npm. PostgreSQL 16 is used by the integration-test workflow.
+
+```bash
+npm install
+npm test
+npm run typecheck
+```
+
+The PostgreSQL and authenticated HTTP integration tests use `TEST_DATABASE_URL`. When that variable is not configured, the local integration tests may skip; the GitHub Actions workflow runs them against an isolated PostgreSQL 16 service/database.
+
+For environment variables, migrations, Cloudflare Access, secrets, rollback and staging acceptance, see [the staging runbook](docs/staging-runbook-2028.md).
+
+## Grok commands
+
+These commands are opt-in and are not run automatically by CI:
+
+- `npm run grok:smoke-test` — sends one synthetic connectivity prompt to xAI.
+- `npm run grok:evaluate` — sends the synthetic model-evaluation cases to xAI, reusing the production prompt builder.
+- `npm run test:grok-evaluation-dry-run` — validates the evaluation prompts and case isolation without any network request; this dry-run is part of `npm test`.
+
+The live commands require a server-side `XAI_API_KEY`. Do not configure or use the key until the project owner explicitly approves the live API calls. The evaluation harness sets `store:false`, enables no tools, records the model ID and prompt hash, and requires human review of completed answers.
+
+## Project documentation
+
+| Document | Purpose |
+|---|---|
+| [Application evidence index](docs/grok-for-builders-application-index.md) | Consolidated application packet, CI evidence and limitations |
+| [Internal readiness gate](docs/grok-for-builders-readiness-gate.md) | Hard requirements before recommending submission |
+| [Application brief](docs/grok-for-builders-application-brief.md) | Product proposition, architecture and technical safeguards |
+| [Demo script](docs/grok-for-builders-demo-script.md) | Reproducible walkthrough and evidence points |
+| [Grok usage and feedback plan](docs/grok-for-builders-usage-and-feedback-plan.md) | Evaluation metrics and feedback loop |
+| [Model selection and evaluation](docs/grok-model-selection-and-evaluation.md) | Baseline model decision and controlled evaluation gates |
+| [Source rights audit](docs/polling-source-rights-and-automation-audit-2026-12-06.md) | Source-by-source rights and automation status |
+| [Permission outreach template](docs/pollster-permission-outreach.md) | Permission request wording and official contact routes |
+| [Automated polling ingestion](docs/automated-polling-ingestion.md) | Ingestion workflow and safety gates |
+| [Staging runbook](docs/staging-runbook-2028.md) | Staging setup, authentication and acceptance checks |
+| [Project roadmap](docs/project-roadmap-2028.md) | Phases, completed work and next steps |
+
+## Contribution and release boundaries
+
+The active working branch is `improve/polling-map-quality`. Changes are being tested there first. Integration into `main` is planned as a reviewed **squash merge** after the application/demo work is accepted by the project owner.
+
+Do not infer production readiness from a passing CI run. No production deployment, public preview, application submission, live xAI API call or source-automation activation is implied by this repository's current state.
