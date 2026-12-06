@@ -20,7 +20,7 @@ The four API endpoints use a server-side Cloudflare Access authenticator. The le
 - JWKS keys are briefly cached; JWKS fetch has a five-second timeout; token size is bounded.
 - Invalid, missing or incomplete configuration fails closed.
 - The API creates its database pool lazily, after the health check. Protected reviewer routes authenticate before their first database access, so missing Access configuration or an unauthenticated request does not trigger a database connection.
-- `api/reviewer-auth.ts` validates verified identity and requires exact allowlisted Origin plus `application/json` for mutations.
+- `api/reviewer-auth.ts` validates verified identity and requires an exact HTTPS origin (scheme + host + port only, no path) from the allowlist plus `application/json` for mutations. Insecure HTTP origins and origin strings containing paths fail closed.
 - `api/server.ts` rate-limits each verified subject to 60 queue reads/minute and 20 decisions/minute with a bounded process-local limiter. This is not distributed-safe; a multi-instance deployment needs edge or shared-store rate limiting.
 - Request bodies are capped at 16 KiB; queue page sizes are bounded.
 - JSON responses use `Cache-Control: no-store`.
