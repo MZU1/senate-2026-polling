@@ -46,7 +46,7 @@ A reproducible local synthetic demo, backed by actual CI evidence, is the prefer
 
 ## Current decision
 
-**Do not submit yet.** The [remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) groups the outstanding work into local demo rehearsal, owner-approved synthetic live Grok proof/evaluation, visual evidence and final application review. The engineering foundation is materially stronger, but the project still lacks a live Grok proof, human-scored model-evaluation results, local browser screenshots/recording and final claim/form review. Cloud staging and real poll rights are not prerequisites for a synthetic-only demo; rights remain mandatory before any real poll content is used or shown.
+**Do not submit yet.** The [remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) groups the outstanding work into local demo rehearsal, owner-approved synthetic live Grok proof/evaluation, a narrated walkthrough and final application review. The engineering foundation is materially stronger, and headless browser screenshots/video are now captured in CI, but the project still lacks a live Grok proof, human-scored model-evaluation results, a narrated walkthrough and final claim/form review. Cloud staging and real poll rights are not prerequisites for a synthetic-only demo; rights remain mandatory before any real poll content is used or shown.
 
 When all hard gates pass, recommend submission before production launch. Production readiness is a later phase and is not required merely to apply.
 
