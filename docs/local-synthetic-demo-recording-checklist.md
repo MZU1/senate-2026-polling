@@ -15,7 +15,8 @@ Create a short, reproducible product demonstration for the Grok for Builders app
 - [ ] Start the frontend from `web` with `VITE_SYNTHETIC_REVIEW_MODE=true npm run dev`.
 - [ ] Confirm the persistent warning `SYNTHETIC TEST DATA — NOT REAL POLLING` is visible before interacting with the page.
 - [ ] Confirm synthetic poll cards are labelled as fixtures and use fictional pollsters/candidates and `.example` source URLs.
-- [ ] Confirm the offline UI does not call the polling API and the live Grok question action is disabled. The automated synthetic-mode tests are part of root `npm test`.
+- [ ] Confirm the election UI does not call the polling API and the live Grok question action is disabled. The automated synthetic-mode tests are part of root `npm test`.
+- [ ] Open `/review` in the same synthetic build. Confirm it displays the explicit offline reviewer notice, disables refresh/decisions, does not claim the queue is clear and makes no reviewer API requests. This is a UI guard, not a database-isolation claim for a live deployment.
 - [ ] Use a clean browser profile/window with no personal account data, API keys, reviewer identities or sensitive browser notifications visible.
 
 ## 2. Browser acceptance — desktop and mobile
@@ -74,6 +75,7 @@ Store only non-secret evidence in the application packet:
 - [ ] Desktop screenshot of a synthetic poll card/detail view.
 - [ ] Mobile screenshot with banner visible and no layout defects.
 - [ ] Screenshot of Grok panel clearly showing offline/disabled status, unless showing a separately verified live test.
+- [ ] Screenshot of the reviewer route's offline guard; no reviewer records or personal data should be present.
 - [ ] Short screen recording (target 4–5 minutes) with the full narrated product/architecture/evidence walkthrough. The CI browser video is supplementary and does not replace the narrated recording.
 - [ ] Commit SHA, date, browser/version and viewport dimensions.
 - [ ] Links to the exact CI runs being shown.
