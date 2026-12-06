@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "npm run test:review-decision-input && npm run test:review-route-validation && npm run test:reviewer-auth && npm run test:cloudflare-access && npm run test:grok-claim-review && npm run test:rate-limit && npm run test:grok-request && npm run test:grok-route && npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities && npm run test:senate-2028-regular-contests && npm run test:presidential-primary-calendar && npm run test:democratic-early-window && npm run test:republican-early-window && npm run test:democratic-state-implementation && npm run test:presidential-candidate-access && npm run test:senate-2028-filing-baselines && npm run test:fec-candidates && npm run test:grok-analyst",
+    "test": "npm run test:review-decision-input && npm run test:review-route-validation && npm run test:reviewer-auth && npm run test:cloudflare-access && npm run test:grok-claim-review && npm run test:rate-limit && npm run test:grok-request && npm run test:grok-route && npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster && npm run test:publication && npm run test:review-policy && npm run test:publication-store && npm run test:public-poll && npm run test:election-readiness && npm run test:readiness-source-health && npm run test:state-election-authorities && npm run test:senate-2028-regular-contests && npm run test:presidential-primary-calendar && npm run test:democratic-early-window && npm run test:republican-early-window && npm run test:democratic-state-implementation && npm run test:presidential-candidate-access && npm run test:senate-2028-filing-baselines && npm run test:fec-candidates && npm run test:grok-analyst && npm run test:review-postgres",
     "typecheck": "tsc --noEmit",
     "test:rate-limit": "tsx test/rate-limit.test.ts",
     "test:grok-claim-review": "tsx test/grok-claim-review.test.ts",
@@ -46,7 +46,8 @@
     "test:reviewer-auth": "tsx test/reviewer-auth.test.ts",
     "test:review-transaction": "tsx test/review-transaction.test.ts",
     "test:review-decision-input": "tsx test/review-decision-input.test.ts",
-    "test:review-route-validation": "tsx test/review-route-validation.test.ts"
+    "test:review-route-validation": "tsx test/review-route-validation.test.ts",
+    "test:review-postgres": "tsx test/review-postgres.integration.test.ts"
   },
   "keywords": [],
   "author": "",
