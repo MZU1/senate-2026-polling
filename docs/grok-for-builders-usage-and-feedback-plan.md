@@ -77,7 +77,8 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 - Poll publication rights, factual review and public release remain independent gates. Rights evidence, `public_display` and `model_input` scopes are checked separately; a generic permission label is insufficient.
 - Code changes require automated tests, dependency checks and human review.
 - No agent may merge to the default branch, deploy, alter production data or enter secrets without explicit owner approval.
-- Model changes are versioned and evaluated before adoption; the application does not silently follow a moving model alias without a review plan.\n- Multi-agent or web-search capabilities remain disabled in the evidence-bound briefing path unless a separate threat model, rights review and evaluation prove they are safe and necessary.
+- Model changes are versioned and evaluated before adoption; the application does not silently follow a moving model alias without a review plan.
+- Multi-agent or web-search capabilities remain disabled in the evidence-bound briefing path unless a separate threat model, rights review and evaluation prove they are safe and necessary.
 
 ## 7. Milestones
 
