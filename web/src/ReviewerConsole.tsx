@@ -193,7 +193,7 @@ export default function ReviewerConsole() {
 
             {source && <div style={{fontSize:10,marginTop:12}}><a href={source} target="_blank" rel="noreferrer">Open original source ↗</a></div>}
             {kind==="polls" && Array.isArray(item.candidates) && <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:11}}>{item.candidates.map((candidate:any,i:number)=><span key={candidate.name??i} style={{fontSize:10,background:palette.panel2,padding:"6px 8px",borderRadius:7}}>{safeText(candidate.name)} · {safeText(candidate.party)} · {safeText(candidate.share)}%</span>)}</div>}
-            {kind==="polls" && <details style={{marginTop:10}}><summary style={{cursor:"pointer",fontSize:10,color:palette.blue}}>Inspect methodology & provenance</summary><pre className="rc-pre">{safeText(item.methodologyDisclosure,"No methodology disclosure stored")}\n\n{safeText(item.provenance,"No provenance object stored")}</pre></details>}
+            {kind==="polls" && <details style={{marginTop:10}}><summary style={{cursor:"pointer",fontSize:10,color:palette.blue}}>Inspect methodology & provenance</summary><pre className="rc-pre">{safeText(item.methodologyDisclosure,"No methodology disclosure stored")}{"\n\n"}{safeText(item.provenance,"No provenance object stored")}</pre></details>}
 
             <div style={{borderTop:"1px solid "+palette.line,marginTop:15,paddingTop:13}}>
               <label htmlFor={"reason-"+kind+"-"+id} style={{display:"block",fontSize:10,fontWeight:650,marginBottom:7}}>Reviewer rationale <span className="rc-muted" style={{fontWeight:400}}>· required, at least 12 characters</span></label>
