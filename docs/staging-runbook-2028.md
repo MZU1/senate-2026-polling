@@ -118,7 +118,7 @@ Staging can be activated only when:
 
 ## 9. Current known limitations
 
-- Existing HTTP integration tests exercise fail-closed unauthenticated route behavior; they do not yet constitute a full browser-to-API authenticated staging acceptance test.
+- HTTP integration tests now exercise signed Cloudflare Access JWT validation through the actual API server using a test-only JWKS stub; they do not yet constitute a full browser-to-API authenticated staging acceptance test.
 - Reviewer auth adapter tests cover injected valid/invalid identity, origin, content type and verifier failure.
 - Rate limits are process-local and are not distributed-safe; enforce edge/shared-store limits before public exposure.
 - No staging deployment, Access application, DNS change, live migration or secret configuration has been performed by this document.
