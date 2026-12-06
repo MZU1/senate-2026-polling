@@ -195,7 +195,7 @@ export default function ReviewerConsole() {
             {kind==="polls" && Array.isArray(item.candidates) && <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:11}}>{item.candidates.map((candidate:any,i:number)=><span key={candidate.name??i} style={{fontSize:10,background:palette.panel2,padding:"6px 8px",borderRadius:7}}>{safeText(candidate.name)} · {safeText(candidate.party)} · {safeText(candidate.share)}%</span>)}</div>}
 
             <div style={{borderTop:"1px solid "+palette.line,marginTop:15,paddingTop:13}}>
-              <label htmlFor={"reason-"+kind+"-"+id} style={{display:"block",fontSize:10,fontWeight:650,marginBottom:7}}>Reviewer rationale <span className="rc-muted" style={{fontWeight:400}}>· required, at least 8 characters</span></label>
+              <label htmlFor={"reason-"+kind+"-"+id} style={{display:"block",fontSize:10,fontWeight:650,marginBottom:7}}>Reviewer rationale <span className="rc-muted" style={{fontWeight:400}}>· required, at least 12 characters</span></label>
               <textarea id={"reason-"+kind+"-"+id} className="rc-reason" value={reason} onChange={event=>setReasons(current=>({...current,[id]:event.target.value}))} maxLength={2000} placeholder={kind==="polls"?"Explain source authenticity, licence, methodology and any limitations…":"Explain whether the claim is directly supported by the cited evidence…"} disabled={busyId===id}/>
               <div className="rc-actions" style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:10}}>
                 <button className="rc-button reject" disabled={busyId===id||reason.trim().length<8} onClick={()=>void decide(item,"rejected")}>{busyId===id?"Saving…":"Reject"}</button>
