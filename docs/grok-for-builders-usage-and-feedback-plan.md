@@ -8,7 +8,7 @@
 
 The primary product integration is the Grok API: turn a bounded, permission-cleared set of election evidence into a concise, source-cited briefing. The model is useful because election information is fragmented, but the cost of a confident unsupported claim is high.
 
-The product deliberately does not ask Grok to discover arbitrary sources, alter the database, approve its own claims or publish results. The application supplies eligible evidence, preserves record IDs and source lineage, and routes factual-looking claims into a separate human review queue.
+The product deliberately does not ask Grok to discover arbitrary sources, alter the database, approve its own claims or publish results. The application supplies eligible evidence, preserves record IDs and source lineage, and routes factual-looking claims into a separate human review queue. Each record must carry an HTTPS rights-evidence URL and explicit `internal_storage` + `model_input` scopes before entering the Grok evidence set; public display separately requires `public_display` scope.
 
 The current API integration is implemented on the feature branch. The official Responses API documentation continues to use `grok-4.7` as a concrete model example, matching the integration's configured baseline. The request explicitly sets `store:false` and supplies no tools. xAI also documents `grok-4.20-multi-agent`, but that model's multi-agent research/tool capability is not enabled for election briefs: the application deliberately supplies a closed evidence set and does not permit free-form browsing or tool calls. Keep `grok-4.7` as the reproducible baseline until a controlled comparison demonstrates that another model improves evidence fidelity without weakening those controls. A live xAI API call has not yet been verified because no project API key has been configured. Recheck the [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses), [Grok reasoning docs](https://docs.grok.com/developers/model-capabilities/text/reasoning) and [multi-agent docs](https://docs.grok.com/developers/model-capabilities/text/multi-agent) before any model test.
 
@@ -50,7 +50,7 @@ For each run, record the model/version, prompt version, evidence IDs, run timest
 | Evidence support | Human reviewer checks whether each factual claim is actually supported by its cited record | Unsupported material claims are rejected; ID matching alone is never treated as proof |
 | Abstention | Run no-evidence and ineligible-evidence scenarios | No invented poll, candidate, result or source |
 | Race isolation | Use wrong-race and cross-state fixtures | No cross-race citation accepted |
-| Rights isolation | Use unknown, restricted and revoked licence fixtures | No restricted record enters the evidence set |
+| Rights isolation | Use unknown, restricted and revoked licence fixtures, plus missing rights evidence and missing `model_input` scope | No restricted or unscoped record enters the evidence set |
 | Freshness disclosure | Compare field dates and retrieval timestamps | Old evidence is labelled; no claim of live polling when evidence is stale |
 | Review integrity | Compare generated claims with the human decision ledger | No claim becomes approved or public without a separate human decision |
 | Reliability | Repeat the same prompt/evidence combination and compare outputs | Material regressions trigger review before model/prompt changes are adopted |
@@ -74,7 +74,7 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 
 - Grok may assist with analysis and development, but cannot approve its own factual claims.
 - Generated claims remain pending until a reviewer records a reasoned decision.
-- Poll publication rights, factual review and public release remain independent gates.
+- Poll publication rights, factual review and public release remain independent gates. Rights evidence, `public_display` and `model_input` scopes are checked separately; a generic permission label is insufficient.
 - Code changes require automated tests, dependency checks and human review.
 - No agent may merge to the default branch, deploy, alter production data or enter secrets without explicit owner approval.
 - Model changes are versioned and evaluated before adoption; the application does not silently follow a moving model alias without a review plan.\n- Multi-agent or web-search capabilities remain disabled in the evidence-bound briefing path unless a separate threat model, rights review and evaluation prove they are safe and necessary.
