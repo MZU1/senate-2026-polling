@@ -122,6 +122,16 @@ async function main() {
 
   await assert.rejects(
     () => generateElectionBrief(
+      { raceId: "senate_2028_AZ", question: "What do these polls suggest?", polls: [poll({
+        race: { ...poll().race, raceId: "senate_2028_NV" },
+      })] },
+      { apiKey: "test-key", fetchImpl: async () => { throw new Error("must_not_call"); } },
+    ),
+    /no_approved_model_eligible_polls_for_race/,
+  );
+
+  await assert.rejects(
+    () => generateElectionBrief(
       { raceId: "senate_2026", question: "What do these polls suggest?", polls: [poll({
         provenance: { ...poll().provenance!, rightsScope: ["internal_storage"] },
       })] },
