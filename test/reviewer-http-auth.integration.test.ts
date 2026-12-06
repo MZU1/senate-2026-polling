@@ -113,7 +113,7 @@ async function main(): Promise<void> {
       },
       body: JSON.stringify({ status: "approved", reason: "short" }),
     });
-    assert.equal(authenticated.status, 400, "valid signed JWT should pass HTTP auth and reach request validation before database access");
+    assert.equal(authenticated.status, 400, `valid signed JWT should pass HTTP auth and reach request validation before database access; got ${authenticated.status}; child output: ${output}`);
     assert.deepEqual(await authenticated.json(), { error: "A review reason between 12 and 1000 characters is required" });
 
     const wrongOrigin = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
