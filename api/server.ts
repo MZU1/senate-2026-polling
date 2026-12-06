@@ -53,6 +53,7 @@ import { getPollster } from "../config/pollsters";
 import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from "./reviewer-auth";
 import { isValidGrokClaimReviewId, isValidPollReviewId } from "./review-route-validation";
 import { parseReviewDecisionInput } from "./review-decision-input";
+import { runReviewTransaction } from "./review-transaction";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -215,39 +216,26 @@ const server = http.createServer(async (req, res) => {
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
       if (!isValidPollReviewId(pollId)) return sendJson(req, res, 400, { error: "invalid poll id" });
 
-      const client = await db().connect();
-      try {
-        await client.query("BEGIN");
+      const outcome = await runReviewTransaction(await db().connect(), async client => {
         const selected = await client.query("SELECT p.*, r.chamber FROM polls p LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id WHERE p.poll_id = $1 FOR UPDATE OF p", [pollId]);
-        if (selected.rows.length === 0) {
-          await client.query("ROLLBACK");
-          return sendJson(req, res, 404, { error: "poll not found" });
-        }
+        if (selected.rows.length === 0) return { commit: false, value: { status: 404, body: { error: "poll not found" } } };
         const candidateRows = await client.query(
           "SELECT candidate_name AS name, party, share FROM poll_candidates WHERE poll_id = $1 ORDER BY candidate_name",
           [pollId]
         );
         const poll = rowToPoll({ ...selected.rows[0], candidates: candidateRows.rows });
         const policyError = reviewDecisionError(poll, decision);
-        if (policyError) {
-          await client.query("ROLLBACK");
-          return sendJson(req, res, 422, { error: policyError });
-        }
+        if (policyError) return { commit: false, value: { status: 422, body: { error: policyError } } };
         const previousStatus = poll.provenance?.reviewStatus ?? "legacy_unreviewed";
         await client.query("UPDATE polls SET review_status = $2 WHERE poll_id = $1", [pollId, decision.status]);
         await client.query(
           `INSERT INTO poll_review_events (poll_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
            VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-          [pollId, previousStatus, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
+          [pollId, previousStatus, decision.status, reviewer.email, decision.reason, reviewer.subject, reviewer.email]
         );
-        await client.query("COMMIT");
-        return sendJson(req, res, 200, { pollId, status: decision.status, reviewedBy: reviewer.email });
-      } catch (err) {
-        await client.query("ROLLBACK");
-        throw err;
-      } finally {
-        client.release();
-      }
+        return { commit: true, value: { status: 200, body: { pollId, status: decision.status, reviewedBy: reviewer.email } } };
+      });
+      return sendJson(req, res, outcome.status, outcome.body);
     }
 
     // Private Grok claim queue. Claim approval is separate from poll approval and never
@@ -292,27 +280,19 @@ const server = http.createServer(async (req, res) => {
       const parsedDecision = parseReviewDecisionInput(body);
       if (!parsedDecision.ok) return sendJson(req, res, 400, { error: parsedDecision.error });
       const decision = parsedDecision.decision;
-      const client = await db().connect();
-      try {
-        await client.query("BEGIN");
+      const outcome = await runReviewTransaction(await db().connect(), async client => {
         const selected = await client.query(
           "SELECT * FROM grok_claim_reviews WHERE id = $1 FOR UPDATE",
           [Number(claimReviewIdPath)]
         );
-        if (selected.rows.length === 0) {
-          await client.query("ROLLBACK");
-          return sendJson(req, res, 404, { error: "claim review not found" });
-        }
+        if (selected.rows.length === 0) return { commit: false, value: { status: 404, body: { error: "claim review not found" } } };
         const claim = selected.rows[0];
         const policyError = grokClaimReviewDecisionError({
           status: claim.status,
           citedPollIds: claim.cited_poll_ids ?? [],
           eligibleCitedPollIds: claim.eligible_cited_poll_ids ?? [],
         }, decision);
-        if (policyError) {
-          await client.query("ROLLBACK");
-          return sendJson(req, res, 422, { error: policyError });
-        }
+        if (policyError) return { commit: false, value: { status: 422, body: { error: policyError } } };
         if (decision.status === "approved") {
           const ids: string[] = claim.cited_poll_ids ?? [];
           const current = await client.query(
@@ -322,30 +302,24 @@ const server = http.createServer(async (req, res) => {
             [ids, claim.race_id]
           );
           if (current.rows.length !== ids.length) {
-            await client.query("ROLLBACK");
-            return sendJson(req, res, 422, { error: "one or more cited polls are no longer approved and licence-cleared" });
+            return { commit: false, value: { status: 422, body: { error: "one or more cited polls are no longer approved and licence-cleared" } } };
           }
         }
         await client.query(
           `UPDATE grok_claim_reviews
            SET status = $2, reviewer_id = $3, review_reason = $4, reviewed_at = now(), reviewer_subject = $5, reviewer_email = $6
            WHERE id = $1`,
-          [claim.id, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
+          [claim.id, decision.status, reviewer.email, decision.reason, reviewer.subject, reviewer.email]
         );
         await client.query(
           `INSERT INTO grok_claim_review_events
            (claim_review_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
            VALUES ($1,'pending',$2,$3,$4,$5,$6)`,
-          [claim.id, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
+          [claim.id, decision.status, reviewer.email, decision.reason, reviewer.subject, reviewer.email]
         );
-        await client.query("COMMIT");
-        return sendJson(req, res, 200, { claimReviewId: claim.id, status: decision.status, reviewedBy: reviewer.email });
-      } catch (err) {
-        await client.query("ROLLBACK");
-        throw err;
-      } finally {
-        client.release();
-      }
+        return { commit: true, value: { status: 200, body: { claimReviewId: claim.id, status: decision.status, reviewedBy: reviewer.email } } };
+      });
+      return sendJson(req, res, outcome.status, outcome.body);
     }
 
     // Grok analysis route delegates policy to a dependency-injected, fixture-tested handler.
