@@ -92,7 +92,7 @@ function isPublishable(poll: Poll, raceId: string): boolean {
     && isOfficialDomain(poll.pollsterId, provenance.originalSourceUrl);
 }
 
-function toEvidenceRecord(poll: Poll) {
+export function toEvidenceRecord(poll: Poll) {
   return {
     pollId: poll.pollId,
     pollsterName: getPollster(poll.pollsterId)?.name ?? "Unknown pollster",
