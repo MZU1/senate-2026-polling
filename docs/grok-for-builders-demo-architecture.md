@@ -6,7 +6,7 @@
 
 ## 1. Why the demo has two evidence lanes
 
-The local election UI deliberately runs offline. It loads bundled fictional poll fixtures, skips the polling API and disables the live Grok action. That makes the browser demonstration safe and reproducible, but it does not demonstrate a live model response or reviewer-console session.
+The local election UI deliberately runs offline. It loads bundled fictional poll fixtures, skips the polling API and disables the live Grok action. A headless Chromium acceptance script runs against the actual Vite dev server in CI, checks desktop/mobile behavior and network isolation, and saves screenshots plus a short browser video as a workflow artifact. That makes the browser demonstration reproducible, but it does not demonstrate a live model response or reviewer-console session.
 
 The application therefore presents two clearly separated lanes:
 
@@ -57,7 +57,7 @@ flowchart TB
 
 | Evidence lane | What it proves | What it does not prove |
 |---|---|---|
-| Local synthetic browser demo | The actual frontend renders and navigates using fictional fixtures; the warning is visible; the UI is offline and disables live Grok | Real polling coverage, live API behavior, reviewer-console database isolation or production deployment |
+| Local synthetic browser demo + headless Chromium CI | The actual frontend renders and navigates using fictional fixtures; the warning is visible; the UI is offline and disables live Grok; desktop/mobile screenshots and a short browser video are captured by CI | Real polling coverage, live API behavior, reviewer-console database isolation or production deployment |
 | Automated unit/policy tests | Implemented policy helpers and route/request safeguards behave as tested | Provider uptime, real-world model quality or deployed infrastructure |
 | PostgreSQL 16 integration CI | Transaction atomicity, rollback, concurrent-review serialization, audit append-only behavior and least-privilege checks under CI | A production database or cloud staging deployment |
 | Signed-JWT reviewer HTTP CI | The API's reviewer authentication and decision workflow work against an isolated test database and local HTTPS JWKS test server | A live Cloudflare Access tenant or browser-based reviewer walkthrough |
@@ -101,9 +101,10 @@ A live provider call is a separate action from the offline UI:
 
 ## 7. Evidence bundle checklist
 
-- [ ] Local desktop screenshot from the running browser build.
-- [ ] Local mobile screenshot from the running browser build.
-- [ ] Short screen recording from the actual local build.
+- [ ] Successful headless Chromium browser-acceptance run with screenshots and video artifact.
+- [ ] Local desktop screenshot from a manual browser rehearsal, if available.
+- [ ] Local mobile screenshot from a manual browser rehearsal, if available.
+- [ ] Short narrated screen recording from the actual local build.
 - [ ] Commit SHA and build command recorded.
 - [ ] Synthetic warning visible in all captured browser frames.
 - [ ] CI links point to completed successful runs on the relevant commits.
