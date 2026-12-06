@@ -54,7 +54,7 @@ export async function runIngestionPass(): Promise<PassSummary> {
   // ingestAll's IngestionRunResult doesn't carry geographicId, so zipping its output back to
   // races only works by coincidence while there's exactly one adapter-backed pollster.
   const results: IngestionRunResult[] = [];
-  for (const pollster of POLLSTERS.filter(p => p.approved)) {
+  for (const pollster of POLLSTERS.filter(p => p.approved && p.automatedIngestionAllowed)) {
     const adapter = pollster.adapterId ? ADAPTERS[pollster.adapterId] : undefined;
     if (!adapter) continue; // manual-only pollster; nothing to run automatically yet
 
