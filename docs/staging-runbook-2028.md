@@ -4,7 +4,7 @@
 **Working branch:** `improve/polling-map-quality`  
 **Release boundary:** staging activation, secret entry, DNS changes, external access, and any deployment require explicit user approval.
 
-## 1. Staging objective
+## Operator execution sheet\n\nUse the [staging preflight and acceptance execution sheet](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md) as the step-by-step operator checklist. It defines ordered activation stages, expected outcomes, browser acceptance scenarios, stop conditions, rollback and the required evidence bundle. This runbook remains preparation only; it does not authorize or perform staging activation.\n\n## 1. Staging objective
 
 Demonstrate the end-to-end election research and human-review workflow without exposing unfinished functionality to the public or changing production data.
 
