@@ -1,6 +1,6 @@
-# Senate 2028 ballot-access audit — Arizona and Florida (2026-12-06)
+# Senate 2028 ballot-access audit — Arizona, Florida and Colorado (2026-12-06)
 
-**Scope:** State-law and election-authority review for the 2028 U.S. Senate contests in Arizona and Florida. This is a research baseline, not a legal opinion or a certified candidate guide. No Airtable publishability flags are changed by this note.
+**Scope:** State-law and election-authority review for the 2028 U.S. Senate contests in Arizona, Florida and Colorado. This is a research baseline, not a legal opinion or a certified candidate guide. No Airtable publishability flags are changed by this note.
 
 ## Arizona
 
@@ -90,14 +90,62 @@ The 2026 Federal Qualifying Handbook states that a write-in candidate does not p
 - [2026 Federal Qualifying Handbook](https://files.floridados.gov/media/710687/2026-federal-qualifying-handbook.pdf)
 - [2026 Candidate Petition Handbook](https://files.floridados.gov/media/710686/2026-candidate-petition-handbook.pdf)
 
-## Colorado — deliberately held for primary-source verification
+## Colorado
 
-Colorado's candidate categories and signature routes are more complex than a simple party/independent split: major-party candidates, minor-party candidates, qualified political organizations and unaffiliated candidates have different nomination paths. Secondary sources indicate different congressional-district signature distributions for U.S. Senate, but this audit does not promote those details to verified facts without the controlling current Colorado Revised Statutes and Colorado Secretary of State candidate instructions.
+### Primary date and general election
 
-Next step: retrieve the official 2026 Colorado candidate guide and current C.R.S. §§1-4-801, 1-4-802 and related party-status provisions; verify the statewide Senate-specific route, each district distribution, assembly alternative, unaffiliated circulation period, filing officer, write-in route and fees. Do not use the 2028 dates published by third-party aggregators as official dates.
+C.R.S. §1-4-101(1) sets the regular primary on the last Tuesday in June of even-numbered years. For 2028, the statutory date is **June 27, 2028**. The general election under §1-4-201 is **November 7, 2028**.
+
+### Major-party route
+
+Major-party candidates for U.S. Senate are nominated through the primary process unless the party validly chooses the assembly/convention alternative for all of its candidates in that election year. Under §1-4-702, that alternative requires a vote of at least three-fourths of the party's state central committee by October 1 of the preceding year; nominations must be made public no later than 75 days before the general election. Check each major party's formal choice by **October 1, 2027**.
+
+Where the party uses the primary:
+- Assembly designation: the assembly must be held no later than 73 days before the primary (**April 15, 2028**). A candidate needs at least 30% of the votes of accredited delegates present and voting to be designated; the statutory second-ballot process applies if no candidate reaches 30%.
+- Petition designation: a U.S. Senate candidate must obtain at least **1,500 eligible electors in each congressional district** under §1-4-801(2)(c)(II). The petition may not be circulated before the first business day in January (**January 3, 2028**) and must be filed by close of business on the third Tuesday in March or the 75th day after that first business day, whichever is later. For 2028, the calculated deadline is **March 21, 2028**.
+- A candidate seeking the party's nomination must have been affiliated with that party in the statewide voter-registration system no later than the first business day of January immediately preceding the election (**January 3, 2028**).
+
+The 1,500 figure is per congressional district, not statewide in total. The district count and any district boundary changes must be rechecked against the official 2028 election materials.
+
+### Minor-party route
+
+C.R.S. §1-4-1304 allows a qualified minor party to nominate by assembly or petition:
+- Assembly: held no later than 73 days before the primary (**April 15, 2028**); a candidate must receive at least 30% of the votes of accredited delegates present and voting. If only one candidate is designated, that candidate is the party's general-election candidate; if multiple candidates are designated or a petition candidate is also nominated, a primary may be required.
+- Petition: §1-4-802(1)(c)(II)(A) requires at least **1,000 eligible electors in each congressional district** for U.S. Senate. The minor-party petition cannot be circulated before the first business day in January (**January 3, 2028**) and must be filed by the later of the third Tuesday in March or the 75th day after that first business day (**March 21, 2028**, calculated).
+- The candidate generally must have been affiliated with the minor party no later than the first business day of January preceding the general election (**January 3, 2028**), subject to the applicable statutory and party-rule provisions.
+
+A minor party must itself be qualified to nominate candidates under Part 13; a candidate's individual petition does not automatically qualify a political organization as a minor party.
+
+### Unaffiliated route
+
+Under C.R.S. §1-4-802:
+- An unaffiliated U.S. Senate candidate must collect at least **1,000 eligible electors in each congressional district**.
+- Circulation cannot begin earlier than 173 days before the general election: **May 18, 2028** (calculated from November 7).
+- The petition must be filed by 5 p.m. on the 117th day before the general election: **July 13, 2028**.
+- The candidate must have been registered as unaffiliated no later than the first business day of January preceding the general election (**January 3, 2028**).
+
+These are statutory calculations. Obtain the 2028 Secretary of State petition packet and confirm forms, circulation instructions, filing hours and any operational updates.
+
+### Write-in route
+
+C.R.S. §§1-4-1101 and 1-4-1102 require a write-in affidavit of intent filed with the Secretary of State for statewide and congressional offices. The statutory deadlines are:
+- primary write-in: close of business on the 67th day before the primary (**April 21, 2028**, calculated);
+- general-election write-in: close of business on the 110th day before the election (**July 20, 2028**, calculated).
+
+A candidate defeated in a primary generally cannot appear in the same general election for the same office as a write-in candidate unless nominated by the party vacancy committee, under §1-4-105.
+
+### Fees and outstanding verification
+
+The reviewed statutory sections establish the routes and signature thresholds but do not by themselves establish every fee or all 2028 operational forms. Do not enter a definitive fee or mark the record publishable until the Colorado Secretary of State's 2028 candidate guide and petition packets are checked. Colorado's current 2026 statutory compilation is the legal baseline; it is not a substitute for the cycle-specific official candidate guide.
+
+### Sources
+
+- [Colorado Revised Statutes 2026 — Title 1, Elections](https://olls.info/crs/crs2026-title-01.htm), especially §§1-4-101, 1-4-102, 1-4-103, 1-4-601, 1-4-604, 1-4-702, 1-4-801, 1-4-802, 1-4-1101 and 1-4-1102.
+- [Colorado Secretary of State — Elections](https://www.coloradosos.gov/pubs/elections/main.html)
+- [Colorado Secretary of State — Candidate and Initiative Filings](https://www.coloradosos.gov/pubs/elections/Candidates/FAQs.html)
 
 ## Publication status
 
-No Arizona or Florida record is marked publishable by this document. The current Airtable records remain subject to the project publication gate: current official election-authority instructions, controlling law, correct federal-office route, correct signature denominator, fee basis and cycle-specific operational details must be confirmed. Colorado remains intentionally unresolved pending primary-source verification.
+No Arizona, Florida or Colorado record is marked publishable by this document. The current Airtable records remain subject to the project publication gate: current official election-authority instructions, controlling law, correct federal-office route, correct signature denominator, fee basis and cycle-specific operational details must be confirmed. Colorado's statutory baseline is now documented, but its 2028 official candidate guide and fee instructions remain outstanding.
 
 No Airtable write was attempted in this session because the required Airtable preflight instruction function was unavailable. No merge, pull request, deployment, scheduled ingestion or public preview was performed.
