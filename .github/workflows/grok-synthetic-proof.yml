@@ -25,11 +25,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require explicit cost approval
+      - name: No-op unless explicit cost approval is checked
         if: inputs.confirm_billable_requests != true
-        run: |
-          echo "::error::No xAI API request was made. Re-run manually and explicitly confirm billable requests."
-          exit 1
+        run: echo "No xAI API request was made. The billable-request confirmation was not checked."
       - name: Confirm approval
         if: inputs.confirm_billable_requests == true
         run: echo "Explicit billable-request approval confirmed for this workflow run."
