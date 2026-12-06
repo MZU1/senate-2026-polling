@@ -6,6 +6,7 @@ export interface GrokRouteDependencies {
   allowedOrigins: readonly string[]; checkRateLimit: (key: string) => number | null;
   getPublishedPolls: (raceId: string, geographicId: string | null, allGeographies: boolean) => Promise<Poll[]>;
   generate: (input: { question: string; raceId: string; polls: Poll[] }) => Promise<unknown>;
+  persistClaims?: (input: { raceId: string; polls: Poll[]; result: unknown }) => Promise<{ analysisId: string; queuedClaimCount: number }>;
 }
 export async function handleGrokBriefRoute(deps: GrokRouteDependencies): Promise<GrokRouteResponse> {
   const headers = { "Content-Type": "application/json", ...corsHeadersForOrigin(deps.origin, deps.allowedOrigins) };
@@ -18,7 +19,14 @@ export async function handleGrokBriefRoute(deps: GrokRouteDependencies): Promise
   if (retryAfterMs !== null) return respond(429, { error: "Grok analysis rate limit reached", retryAfterMs });
   try {
     const polls = await deps.getPublishedPolls(raceId, geographicId, geographicId === null);
-    return respond(200, await deps.generate({ question, raceId, polls }));
+    const generated = await deps.generate({ question, raceId, polls });
+    if (deps.persistClaims) {
+      const humanReview = await deps.persistClaims({ raceId, polls, result: generated });
+      if (generated && typeof generated === "object" && !Array.isArray(generated)) {
+        return respond(200, { ...(generated as Record<string, unknown>), humanReview });
+      }
+    }
+    return respond(200, generated);
   } catch (err) {
     const code = err instanceof Error ? err.message : "";
     if (code === "question_must_be_8_to_600_characters" || code === "invalid_race_id") return respond(400, { error: code });
@@ -26,6 +34,7 @@ export async function handleGrokBriefRoute(deps: GrokRouteDependencies): Promise
     if (code === "grok_api_not_configured") return respond(503, { error: "Grok analysis is not configured" });
     if (code === "grok_rate_limited") return respond(429, { error: "Grok provider rate limit reached" });
     if (code === "grok_request_timeout") return respond(504, { error: "Grok analysis timed out" });
+    if (code === "claim_review_persistence_failed") return respond(503, { error: "Grok analysis review ledger is unavailable; the briefing was not returned." });
     return respond(502, { error: "Grok analysis provider error" });
   }
 }
