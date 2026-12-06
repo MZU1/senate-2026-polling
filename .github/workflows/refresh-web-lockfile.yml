@@ -1,0 +1,37 @@
+name: Refresh web dependency lockfile (temporary)
+
+on:
+  push:
+    branches:
+      - "improve/polling-map-quality"
+    paths:
+      - "web/package.json"
+      - ".github/workflows/refresh-web-lockfile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Regenerate lockfile without running package scripts
+        working-directory: web
+        run: npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Run high-severity audit
+        working-directory: web
+        run: npm audit --audit-level=high --json > npm-audit.json || true
+      - name: Upload regenerated lockfile and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-lockfile-refresh
+          path: |
+            web/package-lock.json
+            web/npm-audit.json
+          retention-days: 1
