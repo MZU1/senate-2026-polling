@@ -31,6 +31,8 @@ const cases: Array<[string, RawPollRecord, boolean]> = [
       providerSourceUrl: "https://pollingforecast.com/us/data/records/123",
       originalSourceUrl: goodPoll.sourceUrl,
       license: "CC-BY-4.0",
+      rightsEvidenceUrl: "https://pollingforecast.com/terms",
+      rightsScope: ["internal_storage", "public_display", "model_input"],
       sourceGrade: "A",
       sourceType: "aggregator_record",
       retrievedAt: "2026-12-06T08:00:00Z",
