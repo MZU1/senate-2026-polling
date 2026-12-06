@@ -75,6 +75,7 @@ For an existing database created before the provenance update, apply the additiv
 ```bash
 psql "$DATABASE_URL" -f db/migrations/002_poll_provenance.sql
 psql "$DATABASE_URL" -f db/migrations/003_methodology_disclosures.sql
+psql "$DATABASE_URL" -f db/migrations/004_poll_review_audit.sql
 ```
 
 The migration preserves existing records and marks their source rights as `unknown` and review state as `legacy_unreviewed`; it does not retroactively grant reuse permission.
@@ -92,6 +93,8 @@ export DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
 export PORT=4001
 export INGEST_SECRET="$(openssl rand -hex 32)"
 export ALLOWED_ORIGINS="http://localhost:5173"
+export REVIEW_SECRET="$(openssl rand -hex 32)"
+export REVIEWER_ID="editorial-reviewer"
 npx tsx api/server.ts
 ```
 
@@ -103,6 +106,8 @@ The API exposes:
 - `GET /api/polls/emerson?raceId=senate_2026` — Emerson records grouped by state
 - `GET /api/polls/average?raceId=senate_2026&geographicId=IA` — weighted average
 - `GET /api/ingestion-status?raceId=senate_2026` — ingestion and database status
+- `GET /api/admin/review-queue` — private pending-review queue; requires `Authorization: Bearer $REVIEW_SECRET`
+- `POST /api/admin/polls/:pollId/review` — approve/reject with a reason; requires `REVIEW_SECRET` and a configured `REVIEWER_ID`
 - `POST /api/ingest` — run ingestion; requires `Authorization: Bearer $INGEST_SECRET`
 
 For the frontend, set `VITE_POLLING_API_BASE` to the API origin at build time. For local Vite development:
@@ -129,6 +134,8 @@ Only sources with a registered adapter are fetched. Records are checked against 
 - Retain source links, pollster identity, field dates, sample size, population, margin of error and attribution when supplied.
 - Keep provider identity separate from the original pollster, with row-level licence, source grade, retrieval timestamp, parser version, payload hash and correction lineage where available.
 - Aggregator rows require an approved licence, Grade A/B provenance, a primary-source URL and explicit human approval. CC BY-SA rows are quarantined until a separately licensed storage/publication layer exists.
+- Public poll endpoints and weighted averages include only `approved` rows with `CC-BY-4.0`, `public-domain` or explicit `permission` reuse clearance. Pending, rejected, legacy-unreviewed, unknown-rights and CC BY-SA rows remain private.
+- Human review decisions are written to the append-only `poll_review_events` audit table with reviewer identity, timestamp and reason. Keep `REVIEW_SECRET` server-side; never embed it in the public frontend. An admin UI must use a server-side authentication proxy.
 - Retain AAPOR-aligned methodology disclosures where the original release provides them: sample method/frame, human response count, AI use/tasks/oversight, weighting, data-quality procedures and limitations. Unknown fields remain unknown; synthetic responses are never represented as human poll participants.
 - Missing source data stays null; it is never silently inferred.
 - Pollster registry entries do not imply that automated collection is implemented.
