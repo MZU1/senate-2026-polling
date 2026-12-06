@@ -36,8 +36,9 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - Invalid signature, issuer, audience, expiry or non-allowlisted identity: denied.
 - Valid staging Access identity: allowed only after the staging Access application and reviewer allowlist are configured.
 - Mutation from an unapproved Origin or with non-JSON content: denied.
-- Direct API-origin access still requires the same server-side identity validation.
-- Direct origin bypass must be blocked at the network/hosting layer; JWT validation alone is not a substitute for origin protection.
+- Direct API-origin access to reviewer routes still requires the same server-side identity validation.
+- `POST /api/analysis/election-brief` without a valid staging Access session must be denied at the Cloudflare edge before reaching the application or triggering a billable xAI request. The application route currently relies on the staging edge policy; its CORS allowlist is not authentication.
+- Direct origin bypass must be blocked at the network/hosting layer. This is especially important for the Grok analysis route because it does not independently validate an Access JWT.
 
 ### B. Poll review and publication
 - SYN-POLL-001 appears only in the private pending queue.
