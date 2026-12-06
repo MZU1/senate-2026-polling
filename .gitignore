@@ -8,9 +8,12 @@ web/.env.production
 !.env.example
 .dev.vars
 .dev.vars.*
+.wrangler/
 
 # Terraform local state, plans and provider cache
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars
+!*.tfvars.example
