@@ -116,3 +116,11 @@ Unit tests cover the adapter configuration gate, missing/invalid Access assertio
 The reviewer-facing UI remains unbuilt. Cloudflare Access policy, hostname protection, origin-side bypass prevention, deployment secrets, database migration and staging identity tests remain operational tasks. No production service was configured or deployed.
 
 Authenticated reviewer requests are now also rate-limited per verified subject: 60 queue reads per minute and 20 review decisions per minute, using a bounded process-local limiter. This is a defence-in-depth measure only; a multi-instance deployment still needs an edge or shared-store rate limit.
+
+## Reviewer console implementation update
+
+A first private reviewer console is now implemented at the frontend route `/review` in `web/src/ReviewerConsole.tsx`, routed by `web/src/main.tsx`. It has separate Poll Intake and Grok Claim queues, shows source/provenance or the stored evidence snapshot, requires a rationale before enabling Approve/Reject, refreshes the queues after a decision, and displays the reviewer email only after the protected API confirms it. The route sets `noindex, nofollow, noarchive` as a search-engine hygiene measure; this is not an access-control mechanism.
+
+The UI uses `VITE_REVIEW_API_BASE` (falling back to `VITE_POLLING_API_BASE`) and sends requests with browser credentials. Exact-origin CORS responses now include `Access-Control-Allow-Credentials: true`; this is covered by the request/CORS test. The browser does not receive or store an API secret or Cloudflare JWT. The Cloudflare edge must protect both the `/review` frontend route and all four `/api/admin/*` API paths, and the origin must not be directly reachable around that policy.
+
+**Not yet deployed or enabled:** the reviewer console is code on the feature branch only. The API remains fail-closed until Cloudflare settings and migration 007 are configured on a controlled staging database. No migration, secrets, Access application, DNS, deployment or public preview has been changed. Before staging, add end-to-end HTTP/database tests for successful and denied authentication, concurrent/stale decisions, audit writes, invalid citations, transaction rollback and cross-race evidence rejection. Review UI display of every poll provenance field against the actual API response before operational use.
