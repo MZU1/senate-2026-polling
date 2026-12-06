@@ -53,3 +53,19 @@ For each state, verify:
 ## Data policy
 
 Every unreviewed baseline has `sourceGrade: secondary_statutory_summary`, `verificationStatus: state_specific_2028_review_pending` and `publishable: false`. Alaska has an official state-authority verification but remains non-publishable until the 2028 filing packet and ballot certification are available. Missing fees, signature thresholds and independent routes remain unknown rather than inferred. The separate Airtable register tracks all 34 state records and the next verification action.
+
+
+### Arizona (AZ)
+
+The Arizona Secretary of State's official [Running for Office — Federal Office](https://azsos.gov/elections/candidates/running-office) guidance expressly covers U.S. Senate candidates. The current 2026 page is useful for the process and signature formula, but its cycle-specific signature counts and calendar dates must not be copied into 2028.
+
+- A.R.S. § 16-201 sets the regular primary on the second-to-last Tuesday in July. For 2028, that statutory date calculates to **July 18, 2028**. A 2026 proposal to move the primary date did not become law; the enacted session-law list does not include SB 1687, and the House third-reading attempt failed.
+- Under A.R.S. §§ 16-311(A) and 16-314(A), party-primary candidates file the nomination paper and nomination petition 150 to 120 days before the primary. Applied to July 18, 2028, the statutory window calculates to **February 19–March 20, 2028**, with a 5 p.m. final filing cutoff under § 16-311(E). Treat the opening-day handling and final 2028 calendar as pending SOS confirmation.
+- The Secretary of State's current federal-candidate instructions require a Statement of Interest through the Candidate Portal before circulating petitions, a nomination paper through the portal, and in-person filing of nomination petitions. A.R.S. § 16-311(H) makes signatures gathered before the Statement of Interest invalid.
+- For U.S. Senate party-primary candidates, A.R.S. § 16-322(A)(1), (B) sets a minimum of 0.25% and maximum of 10% of statewide qualified signers, using the January 2, 2028 registration total. The SOS's 2026 guidance confirms this statewide formula applies to U.S. Senate candidates. The actual 2028 count is not yet available.
+- A.R.S. § 16-311(A) requires a party candidate to be a qualified elector of the party and to remain registered with that party from no later than the first petition signature through the general election. The statute expressly exempts U.S. Senate candidates from the usual at-filing elector/residency requirement.
+- The independent/no-recognized-party route under A.R.S. § 16-341 requires a petition of at least 3% of the relevant non-qualified-party registered-voter base as of January 2, 2028; the statute allows any registered voter in the relevant area to sign regardless of party affiliation. The 2028 denominator and exact signature count remain pending.
+- The current SOS page does not specify a U.S. Senate filing fee. Record the fee as unknown until the 2028 packet or written SOS guidance confirms it; do not infer a zero fee.
+- Arizona's record in Airtable now reflects the official statute and SOS guidance. It remains non-publishable pending the 2028 cycle-specific filing calendar, signature totals, fee confirmation and certified candidate roster.
+
+Official authorities: [A.R.S. § 16-201](https://www.azleg.gov/ars/16/00201.htm), [§ 16-311](https://www.azleg.gov/ars/16/00311.htm), [§ 16-314](https://www.azleg.gov/ars/16/00314.htm), [§ 16-322](https://www.azleg.gov/ars/16/00322.htm), and [§ 16-341](https://www.azleg.gov/ars/16/00341.htm).
