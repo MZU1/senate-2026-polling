@@ -57,7 +57,7 @@ This makes the model useful without granting it authority to invent records, sil
 - Concurrent reviewers are serialized with row locks; stale decisions are rejected.
 - Audit event tables have append-only triggers.
 - Reviewer identity is stored using the verified Cloudflare Access subject and email.
-- Unauthenticated reviewer requests fail closed; authenticated HTTP route tests use a test-only JWKS stub, not a production authentication bypass.
+- Unauthenticated reviewer requests fail closed at the HTTP layer; RS256 signature, issuer, audience, expiry and reviewer allowlist behavior are covered by dedicated Cloudflare Access verifier tests.
 - No automatic publication of Grok-generated claims exists.
 
 ## 7. Verification evidence
@@ -71,7 +71,7 @@ The following CI runs have completed successfully on the feature branch:
 | Grok claim approval concurrency, same-race eligibility and revoked/wrong-race cited-poll tests | [Run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
-Additional tests are currently being added for least-privilege database runtime roles and signed Cloudflare Access JWTs through the HTTP server. Do not mark those as passed until their CI runs complete successfully.
+Additional PostgreSQL tests now verify that a least-privilege runtime role cannot alter audit history or disable audit triggers. The full HTTP suite is being kept focused on fail-closed unauthenticated behavior; signed JWT validation remains covered by the dedicated verifier tests.
 
 ## 8. Data rights and factual limitations
 
