@@ -44,10 +44,9 @@ flowchart TB
   subgraph GROK["C. Optional live model proof — owner approval required"]
     Harness["Synthetic Grok smoke/evaluation harness"]
     Prompt["Production prompt + bounded synthetic evidence"]
-    API["xAI Responses API"]
+    API["xAI Responses API<br/>store=false · no tools"]
     Review["Human scoring and limitations"]
     Harness --> Prompt --> API --> Review
-    API -. "store:false · no tools" .-> API
   end
 
   DEMO -. "Presentation only; not a live end-to-end session" .-> PROOF
