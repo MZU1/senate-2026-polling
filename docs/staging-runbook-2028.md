@@ -32,6 +32,8 @@ Configure values only in the hosting provider's secret manager after the owner a
 | `REVIEWER_SCHEMA_VERSION` | Set to `008` only after staging migrations 004, 006, 007 and 008 are verified |
 | `XAI_API_KEY` | Optional; only if live Grok staging calls are approved; server-side secret only |
 | `XAI_MODEL` | Explicitly selected supported model; never rely on a guessed default |
+| `ORIGIN_GATE_ENABLED` | Set to `true` only after Worker route and matching secret are verified |
+| `ORIGIN_GATE_SECRET` | Random 32+ byte secret; same value stored as Worker `ORIGIN_SHARED_SECRET`, never in frontend variables |
 
 Do not copy production secrets, tokens, cookies, or database dumps into staging.
 
@@ -60,11 +62,21 @@ Run from an external test client after staging is explicitly activated:
 - Non-JSON mutation: 403.
 - Direct request to the API host bypassing the frontend: reviewer routes and Grok analysis must still require a valid Access identity at the application layer.
 - `POST /api/analysis/election-brief` without a valid Access assertion must be denied by the application before request-body parsing, PostgreSQL access or an xAI request; the edge policy must also deny unauthenticated sessions.
-- Direct origin IP/host bypassing Cloudflare: network-level restriction must block it as defence in depth. Application JWT validation remains mandatory even if the edge policy is misconfigured.
+- Direct Render-origin requests without the Worker-injected secret must return 403; requests with an incorrect secret must also return 403. The Worker must overwrite client-supplied `X-Origin-Verify`. The origin gate is a shared-secret application check, not a network firewall; add provider-level private networking/IP restriction where supported. Application JWT validation remains mandatory.
 - Unauthenticated reviewer queue and decision requests must not initialize a database pool.
-- Rate-limit responses must be observed and logged without leaking tokens or claims. Add a shared edge/API-gateway limit for Grok requests; the current process-local limiter is not sufficient across multiple instances.
+- Cloudflare WAF rate-limit rule: `POST /api/analysis/election-brief`, 3 requests per 600 seconds, characteristics `ip.src` + `cf.colo.id`, block for 600 seconds. Verify the rule is attached to the dedicated staging hostname and test from multiple API instances/PoPs. This is data-centre-scoped, not a single globally atomic quota. A strict global budget requires a Durable Object or shared Redis gateway. Keep the process-local limiter as defence in depth.
 
 Do not assume CORS or a hidden UI is an access-control boundary.
+
+### Worker/origin rollout sequence
+
+1. Configure the dedicated staging API hostname and the Worker `API_ORIGIN` as a bare HTTPS origin (no path, credentials, query or fragment).
+2. Generate a random secret of at least 32 bytes. Store it in the API host as `ORIGIN_GATE_SECRET` and in Cloudflare Workers as `ORIGIN_SHARED_SECRET`; do not commit it.
+3. Deploy the Worker and attach its route only to the dedicated staging API hostname. Protect that hostname with the staging Cloudflare Access application.
+4. Verify Worker-to-origin traffic succeeds while direct Render requests without the secret return 403. Confirm client-supplied forged `X-Origin-Verify` is overwritten.
+5. Only after these checks set `ORIGIN_GATE_ENABLED=true` on the API service. Verify `/health` remains available to the hosting probe.
+6. Configure/import the existing zone `http_ratelimit` ruleset before applying the Terraform resource. Never overwrite an existing zone entry-point ruleset blindly. Review `terraform plan` before apply.
+7. Test edge throttling and Access denial from an external staging client. Keep deployment and DNS changes behind explicit owner approval.
 
 ## 5. Database migration and rollback checklist
 
@@ -112,7 +124,8 @@ Staging can be activated only when:
 - [ ] The migration set is reviewed and tested on a disposable database.
 - [ ] The exact staging frontend/API origins are known.
 - [ ] Cloudflare Access policies and audience are independently checked.
-- [ ] Direct-origin access is blocked or independently authenticated.
+- [ ] Worker route, Access policy and shared origin secret are configured; direct Render-origin requests without the Worker header return 403.
+- [ ] Existing Cloudflare `http_ratelimit` ruleset is inspected/imported; Terraform plan is reviewed before applying the endpoint rate limit.
 - [ ] Secrets and least-privilege database roles are prepared.
 - [ ] Backup and rollback plan is rehearsed.
 - [ ] Reviewer acceptance walkthrough passes.
