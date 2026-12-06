@@ -90,7 +90,7 @@ Feedback should focus on concrete product behavior: citation fidelity, source-gr
 4. **If accepted into Builders:** use early model access for version-to-version evaluations and provide concise, reproducible feedback to the Grok team.
 5. **Before public release:** independently review source permissions, 2028 election data, security controls and publication gates.
 
-The manual-only [Grok synthetic API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml) is prepared for an owner-approved smoke or seven-case evaluation run. It requires the XAI_API_KEY repository secret and an explicit billable-request confirmation; the default unchecked state sends no request.
+The local owner-approved runner `scripts/run-grok-proof.sh` is prepared for a smoke or seven-case evaluation run. It prompts for the xAI API key without echoing it and requires explicit typed approval for the expected billable requests; without approval, no request is sent.
 
 ## 8. Live API smoke test (not yet run)
 
