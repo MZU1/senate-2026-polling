@@ -48,12 +48,12 @@ See [Grok for Builders — remaining work and effort estimate](grok-for-builders
 
 ## Next execution steps
 
-1. Preserve the passing code evidence: [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) verifies synthetic fixture integrity, Worker/origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, typecheck, audits and frontend build. Later branch changes in this sequence are documentation-only; the latest staging/application documentation checkpoint [CI #47709610275](https://github.com/MZU1/senate-2026-polling/actions/runs/47709610275) passed. The newest rights-checklist and application-index updates have their own CI runs pending at the time of this edit.
-2. Use the [polling rights acceptance checklist](polling-rights-permission-acceptance-checklist.md) and outreach template to obtain written permission or complete a documented rights review for at least one real polling source that explicitly covers internal storage and third-party Grok inference; add public display and automated retrieval only where separately permitted. No messages have been sent.
-3. After explicit owner approval, configure an xAI key and run the synthetic Grok API smoke test, then execute the controlled model-evaluation cases.
-4. After explicit owner approval, provision staging and complete Cloudflare Access browser login, direct-origin bypass, two-reviewer concurrency and stale-citation revocation checks.
-5. Capture screenshots/recording from the accepted staging build and perform the final signed-in application form review.
-6. Recommend submission only when the internal readiness gate passes; keep application submission separate from squash merge and production deployment.
+1. Preserve the passing code evidence: [full code/test CI #47710161027](https://github.com/MZU1/senate-2026-polling/actions/runs/47710161027) verifies the full suite, PostgreSQL 16 integration, reviewer HTTP workflow, typecheck, audits and frontend build. The current local-first documentation updates have separate docs-only CI runs; verify the latest branch-head run before describing the branch as fully green.
+2. Rehearse the offline synthetic UI locally using the [local demo recording checklist](local-synthetic-demo-recording-checklist.md). Confirm desktop/mobile layout, persistent synthetic warning and absence of polling API/Grok calls.
+3. After explicit owner approval, configure an xAI key safely and run the synthetic Grok API smoke test plus controlled model-evaluation cases. If approval or API access is unavailable, clearly state that live model verification remains pending.
+4. Capture actual local screenshots and a short recording. Use the passing PostgreSQL/reviewer HTTP CI evidence for reviewer and database safeguards unless those browser workflows are independently run locally with synthetic-only data.
+5. Recheck all application claims, CI links, programme details and the signed-in application form; update the claim audit and evidence index.
+6. Recommend submission only when the internal readiness gate passes; keep application submission separate from squash merge and production deployment. Cloud staging and real poll permissions are optional follow-up work unless we decide to demonstrate or publish real poll content.
 
 ## Non-negotiable publication and safety gates
 
