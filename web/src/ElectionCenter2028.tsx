@@ -8,10 +8,11 @@ import { DEMOCRATIC_STATE_IMPLEMENTATION_2028 } from "../../config/democratic-st
 import { REPUBLICAN_EARLY_WINDOW_2028, REPUBLICAN_RULE_16_2028_FRAMEWORK } from "../../config/republican-early-window-2028";
 import type { PublicPoll } from "./public-poll";
 import { SYNTHETIC_POLL_FIXTURES } from "./synthetic-poll-fixtures";
+import { canSubmitAnalystQuestion, isSyntheticReviewMode, shouldFetchPollingApi } from "./synthetic-mode";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
-const SYNTHETIC_MODE = String((import.meta as any).env?.VITE_SYNTHETIC_REVIEW_MODE ?? "").toLowerCase() === "true";
+const SYNTHETIC_MODE = isSyntheticReviewMode((import.meta as any).env?.VITE_SYNTHETIC_REVIEW_MODE);
 const offices: { id: ElectionOffice; label: string; short: string; note: string }[] = [
   { id:"president", label:"President", short:"PRESIDENTIAL", note:"National and state-level polling" },
   { id:"senate", label:"U.S. Senate", short:"SENATE", note:"State contests with a confirmed seat up" },
@@ -64,7 +65,7 @@ export default function ElectionCenter2028() {
       setAnalystResult(null);
       return;
     }
-    if (!API_BASE) { setPublicPolls([]); setPollLoad("unconfigured"); return; }
+    if (!shouldFetchPollingApi(SYNTHETIC_MODE, API_BASE)) { setPublicPolls([]); setPollLoad("unconfigured"); return; }
     const controller = new AbortController();
     setPollLoad("loading"); setPollError(""); setPublicPolls([]);
     const endpoint = API_BASE + "/api/polls/details?raceId=" + encodeURIComponent(office + "_2028");
@@ -79,7 +80,7 @@ export default function ElectionCenter2028() {
     });
     return () => controller.abort();
   }, [office]);
-  const analystEnabled = !SYNTHETIC_MODE && Boolean(API_BASE) && pollLoad === "ready" && publicPolls.length > 0;
+  const analystEnabled = canSubmitAnalystQuestion(SYNTHETIC_MODE, API_BASE, pollLoad, publicPolls.length);
   async function submitAnalystQuestion(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!analystEnabled || analystQuestion.trim().length < 8) return;
