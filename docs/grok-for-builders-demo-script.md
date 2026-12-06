@@ -77,7 +77,7 @@
 
 ## Evidence links to show
 
-- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214)
+- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415)
 - [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
 - [Prompt-injection and rights-scope CI #669](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015)
