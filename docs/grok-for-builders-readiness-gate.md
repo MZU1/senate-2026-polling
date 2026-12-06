@@ -74,7 +74,7 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 - [x] Synthetic-mode policy is extracted into pure helpers and covered by `test/synthetic-mode.test.ts`: environment parsing, API-fetch denial in synthetic mode, and Grok submission denial. The new test is part of `npm test`; latest CI run is pending.
 - [x] Reviewer console displays the synthetic warning banner.
 - [x] Reviewer console now short-circuits all API reads/writes, disables refresh/decisions and displays an explicit offline guard when synthetic mode is enabled. This is a client-side demo safeguard, not a live database-isolation claim.
-- [x] Headless Chromium acceptance verifies the reviewer route makes no API requests and does not imply the queue was checked; passed in [CI #47714962214](https://github.com/MZU1/senate-2026-polling/actions/runs/47714962214).
+- [x] Headless Chromium acceptance verifies the reviewer route makes no API requests and does not imply the queue was checked; passed in [CI #47715289415](https://github.com/MZU1/senate-2026-polling/actions/runs/47715289415).
 - [ ] Screenshot/recording demonstrates the warning on every relevant screen and mobile width.
 
 
