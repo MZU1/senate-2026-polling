@@ -156,8 +156,9 @@ const server = http.createServer(async (req, res) => {
 
     // Private review queue; currently protected by REVIEW_SECRET. Cloudflare Access integration is not yet wired.
     if (url.pathname === "/api/admin/review-queue" && method === "GET") {
-      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
-      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const mutation = req.method === "POST";
+      const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
+      if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
@@ -180,8 +181,9 @@ const server = http.createServer(async (req, res) => {
       ? url.pathname.slice(reviewPrefix.length, -reviewSuffix.length)
       : null;
     if (reviewPollIdPath !== null) {
-      if (!REVIEW_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured" });
-      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const mutation = req.method === "POST";
+      const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
+      if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
       let body: any;
       try { body = await readJsonBody(req); }
       catch (err) {
@@ -234,8 +236,9 @@ const server = http.createServer(async (req, res) => {
     // Private Grok claim queue. Claim approval is separate from poll approval and never
     // changes poll publication status. A reviewer must inspect the original source snapshot.
     if (url.pathname === "/api/admin/grok-claim-reviews" && method === "GET") {
-      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
-      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const mutation = req.method === "POST";
+      const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
+      if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
@@ -255,8 +258,9 @@ const server = http.createServer(async (req, res) => {
       ? url.pathname.slice(claimReviewPrefix.length, -claimReviewSuffix.length)
       : null;
     if (claimReviewIdPath !== null) {
-      if (!REVIEW_SECRET || REVIEW_SECRET === INGEST_SECRET || !REVIEWER_ID) return sendJson(req, res, 503, { error: "review service is not configured with a distinct secret and reviewer identity" });
-      if (!isReviewAuthorized(req)) return sendJson(req, res, 401, { error: "unauthorized" });
+      const mutation = req.method === "POST";
+      const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
+      if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
       if (!/^\\d{1,12}$/.test(claimReviewIdPath)) return sendJson(req, res, 400, { error: "invalid claim review id" });
       let body: any;
       try { body = await readJsonBody(req); }
