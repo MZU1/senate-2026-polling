@@ -6,9 +6,23 @@ This register covers the 34 expected regular Class III U.S. Senate contests for 
 
 The initial statutory baseline was transcribed from the National Conference of State Legislatures (NCSL), [Candidate Filing Deadlines](https://www.ncsl.org/elections-and-campaigns/candidate-filing-deadlines), updated September 1, 2026. NCSL describes these as state statutory candidate filing deadlines and explicitly says the page does not include presidential candidates. This project concerns Senate candidates, but the NCSL summary is still a secondary research aid, not the controlling authority.
 
+## State-specific verification completed
+
+### Alaska (AK)
+
+The Alaska Division of Elections' official [File for Candidacy](https://www.elections.alaska.gov/candidates/file-for-candidacy/) guidance directs U.S. Senate candidates to file a Declaration of Candidacy and directs federal candidates to FEC campaign-finance reporting rather than Alaska Public Offices Commission reporting.
+
+- AS 15.25.040 fixes the declaration deadline at 5 p.m. prevailing time on June 1 of the general-election year. June 1, 2028 is Thursday.
+- The Division's current [federal candidate filing packet](https://www.elections.alaska.gov/doc/forms/Updated/B05P-F.pdf) (2026) lists a $100 non-refundable U.S. Senate filing fee, consistent with AS 15.25.050.
+- AS 15.25.050(b) allows an indigent candidate, as defined by regulation, to submit the prescribed statement of indigency in place of the fee.
+- Reliable electronic transmission of the required declaration statements by the deadline is permitted, with the original declaration physically received within 15 days.
+- The 2028 filing packet is not yet available. Recheck the fee, form and any statutory amendments before candidate-level publication.
+
+Airtable's Alaska record now reflects this official-source review. It remains non-publishable pending the 2028 packet and actual candidate/ballot certification.
+
 ## Important limits
 
-- These are baseline filing rules, not confirmed 2028 filing dates.
+- Except for the Alaska statutory deadline noted above, these are baseline filing rules, not confirmed 2028 filing dates.
 - The 2028 primary date may not yet be certified by the state.
 - A state may have separate procedures for major-party primary candidates, minor-party candidates, independents, write-ins, conventions and petition candidates.
 - Petition thresholds, fees, party qualification, filing officers, notarization and campaign-finance registration need separate state-specific checks.
@@ -38,4 +52,4 @@ For each state, verify:
 
 ## Data policy
 
-Every baseline has `sourceGrade: secondary_statutory_summary`, `verificationStatus: state_specific_2028_review_pending` and `publishable: false`. Missing fees, signature thresholds and independent routes remain unknown rather than inferred. The separate Airtable register tracks all 34 state records and the next verification action.
+Every unreviewed baseline has `sourceGrade: secondary_statutory_summary`, `verificationStatus: state_specific_2028_review_pending` and `publishable: false`. Alaska has an official state-authority verification but remains non-publishable until the 2028 filing packet and ballot certification are available. Missing fees, signature thresholds and independent routes remain unknown rather than inferred. The separate Airtable register tracks all 34 state records and the next verification action.
