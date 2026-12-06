@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateElectionBrief } from "../integrations/grok/election-analyst";
+import { auditPollCitations, generateElectionBrief } from "../integrations/grok/election-analyst";
 import type { Poll } from "../types/poll";
 
 function poll(overrides: Partial<Poll> = {}): Poll {
@@ -58,6 +58,10 @@ async function main() {
 
   assert.equal(result.model, "grok-4.7");
   assert.equal(result.pollCount, 1);
+  assert.deepEqual(result.citationAudit, { validPollIds: ["poll-az-001"], invalidPollIds: [], hasUnverifiedCitations: false });
+  assert.deepEqual(auditPollCitations("Lead [poll-az-001], but source [poll-fake-999].", ["poll-az-001"]), {
+    validPollIds: ["poll-az-001"], invalidPollIds: ["poll-fake-999"], hasUnverifiedCitations: true,
+  });
   assert.equal(result.evidence[0].pollsterName, "Emerson College Polling");
   assert.equal(result.evidence[0].sourceUrl, "https://emersoncollegepolling.com/polls/az");
   assert.equal("pollsterId" in result.evidence[0], false);
