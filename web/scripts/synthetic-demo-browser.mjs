@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const baseUrl = "http://127.0.0.1:4173";
+const artifactsDir = new URL("../artifacts/", import.meta.url);
+const videoDir = new URL("../artifacts/video/", import.meta.url);
+await mkdir(artifactsDir, { recursive: true });
+await mkdir(videoDir, { recursive: true });
+
+const server = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+  cwd: new URL("..", import.meta.url),
+  env: { ...process.env, VITE_SYNTHETIC_REVIEW_MODE: "true" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+
+let serverOutput = "";
+server.stdout.on("data", chunk => { serverOutput += chunk.toString(); });
+server.stderr.on("data", chunk => { serverOutput += chunk.toString(); });
+
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (server.exitCode !== null) throw new Error("Vite dev server exited early:\n" + serverOutput);
+    try {
+      const response = await fetch(baseUrl);
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  assert.equal(ready, true, "Vite dev server did not become ready:\n" + serverOutput);
+
+  browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    recordVideo: { dir: videoDir.pathname, size: { width: 1440, height: 1000 } },
+  });
+  const page = await context.newPage();
+  const apiRequests = [];
+  const pageErrors = [];
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/api/")) apiRequests.push(request.url());
+  });
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.getByRole("alert").filter({ hasText: "SYNTHETIC TEST DATA — NOT REAL POLLING" }).waitFor();
+  await page.getByText("SYNTHETIC · LIVE GROK OFF").waitFor();
+  await page.getByText("SYNTHETIC FIXTURES · NOT REAL POLLING").waitFor();
+  await page.getByText("SYNTHETIC FIXTURE · NOT A REAL POLL").first().waitFor();
+
+  const grokButton = page.getByRole("button", { name: "Analyze with Grok" });
+  assert.equal(await grokButton.isDisabled(), true, "Grok submit button must be disabled in offline synthetic mode");
+
+  const senateTab = page.getByRole("button", { name: /U\.S\. Senate/ });
+  await senateTab.click();
+  assert.equal(await senateTab.getAttribute("aria-pressed"), "true", "Senate tab should become selected");
+  await page.getByText("SYNTHETIC FIXTURE · NOT A REAL POLL").first().waitFor();
+
+  await page.screenshot({ path: new URL("../artifacts/synthetic-demo-desktop.png", import.meta.url).pathname, fullPage: true });
+  const desktopDimensions = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    documentHeight: document.documentElement.scrollHeight,
+  }));
+  assert.ok(desktopDimensions.documentWidth <= desktopDimensions.viewportWidth, "Desktop page has horizontal overflow");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  await page.getByRole("alert").filter({ hasText: "SYNTHETIC TEST DATA — NOT REAL POLLING" }).waitFor();
+  const mobileDimensions = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    documentHeight: document.documentElement.scrollHeight,
+  }));
+  assert.ok(mobileDimensions.documentWidth <= mobileDimensions.viewportWidth, "Mobile page has horizontal overflow");
+  await page.screenshot({ path: new URL("../artifacts/synthetic-demo-mobile.png", import.meta.url).pathname, fullPage: true });
+
+  assert.deepEqual(apiRequests, [], "Offline synthetic demo must not make polling or analyst API requests");
+  assert.deepEqual(pageErrors, [], "Browser page should not emit uncaught errors");
+
+  await context.close();
+  textLog("PASS: offline synthetic browser demo");
+  textLog("Desktop: " + JSON.stringify(desktopDimensions));
+  textLog("Mobile: " + JSON.stringify(mobileDimensions));
+  textLog("API requests: " + apiRequests.length);
+  textLog("Uncaught page errors: " + pageErrors.length);
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill("SIGTERM");
+}
+
+function textLog(message) {
+  process.stdout.write(message + "\n");
+}
