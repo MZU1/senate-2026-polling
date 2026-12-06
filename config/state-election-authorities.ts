@@ -69,7 +69,7 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "FL",
     "Florida",
     "Division of Elections, Office of the Secretary of State",
-    "https://dos.myflorida.com/elections/"
+    "https://dos.fl.gov/elections/for-voters/presidential-election-year/"
   ],
   [
     "GA",
@@ -153,7 +153,7 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "MN",
     "Minnesota",
     "Elections Division, Office of the Secretary of State",
-    "https://www.sos.state.mn.us/elections-voting/"
+    "https://www.sos.mn.gov/elections-voting/how-elections-work/presidential-primary/"
   ],
   [
     "MS",
@@ -273,7 +273,7 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "TX",
     "Texas",
     "Elections Division, Office of the Secretary of State",
-    "https://www.sos.state.tx.us/elections/index.shtml"
+    "https://www.sos.texas.gov/elections/important-election-dates"
   ],
   [
     "UT",
@@ -285,7 +285,7 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "VT",
     "Vermont",
     "Office of the Secretary of State",
-    "https://sos.vermont.gov/elections/"
+    "https://sos.vermont.gov/elections/election-info-resources/candidates/presidential-candidates/"
   ],
   [
     "VA",
@@ -319,12 +319,18 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
   ]
 ];
 export const STATE_ELECTION_AUTHORITIES: StateElectionAuthority[] = [
-  ...STATE_ROWS.map(([abbreviation, jurisdiction, office, url]) => ({
-    abbreviation, jurisdiction, jurisdictionType: "state" as const, office, url,
-    directorySourceUrl: FEC_DIRECTORY_URL, reviewStatus: "not_reviewed" as const,
-    lastReviewed: "2026-12-06",
-    notes: "Listed in the FEC directory; destination page and 2028 calendar not yet individually verified.",
-  })),
+  ...STATE_ROWS.map(([abbreviation, jurisdiction, office, url]) => {
+    const verified2028 = ["TX", "FL", "VT", "MN"].includes(abbreviation);
+    return {
+      abbreviation, jurisdiction, jurisdictionType: "state" as const, office, url,
+      directorySourceUrl: FEC_DIRECTORY_URL,
+      reviewStatus: verified2028 ? "2028_calendar_verified" as const : "not_reviewed" as const,
+      lastReviewed: "2026-12-06",
+      notes: verified2028
+        ? "Individual official 2028 presidential-primary page reviewed. See config/presidential-primary-calendar.ts for the date, exact source and caveats; link and calendar require pre-publication recheck."
+        : "Listed in the FEC directory; destination page and 2028 calendar not yet individually verified.",
+    };
+  }),
   {
     abbreviation: "DC", jurisdiction: "District of Columbia",
     jurisdictionType: "district_of_columbia", office: "District of Columbia Board of Elections",
