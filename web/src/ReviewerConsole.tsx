@@ -4,6 +4,7 @@ type QueueKind = "polls" | "claims";
 type QueueItem = Record<string, any> & { id?: number | string; pollId?: string; claimText?: string; claim_text?: string };
 
 const API_BASE = String((import.meta as any).env?.VITE_REVIEW_API_BASE ?? (import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
+const SYNTHETIC_MODE = String((import.meta as any).env?.VITE_SYNTHETIC_REVIEW_MODE ?? "").toLowerCase() === "true";
 const palette = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B", red:"#D98B8B" };
 
 function safeText(value: unknown, fallback = "Not disclosed"): string {
@@ -114,6 +115,7 @@ export default function ReviewerConsole() {
       a{color:${palette.blue}}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid ${palette.gold};outline-offset:3px}
       @media(max-width:680px){.rc-shell{padding:18px 12px 40px}.rc-actions{flex-direction:column}.rc-actions button{width:100%}}
     `}</style>
+    {SYNTHETIC_MODE && <div role="alert" style={{position:"sticky",top:0,zIndex:20,background:"#F3C969",color:"#241B0A",padding:"11px 16px",textAlign:"center",fontSize:11,fontWeight:800,letterSpacing:".08em"}}>SYNTHETIC TEST DATA — NOT REAL POLLING · STAGING / DEMO ONLY</div>}
     <div className="rc-shell">
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,borderBottom:"1px solid "+palette.line,paddingBottom:20,flexWrap:"wrap"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
