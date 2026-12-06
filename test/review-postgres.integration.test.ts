@@ -10,6 +10,7 @@ if (!connectionString) {
 } else {
   const admin = new Pool({ connectionString, max: 2 });
   const schema = `review_it_${randomBytes(6).toString("hex")}`;
+  const runtimeRole = `review_app_${randomBytes(6).toString("hex")}`;
   const pool = new Pool({ connectionString, max: 6, options: `-c search_path=${schema}` });
 
   async function scopedClient(): Promise<PoolClient> {
@@ -45,6 +46,16 @@ if (!connectionString) {
       } finally {
         client.release();
       }
+
+      // Model least-privilege runtime access: the application role is not the schema/table
+      // owner and receives no DDL or audit-event UPDATE/DELETE privileges.
+      await admin.query(`CREATE ROLE ${runtimeRole} NOLOGIN`);
+      await pool.query(`GRANT USAGE ON SCHEMA ${schema} TO ${runtimeRole}`);
+      await pool.query(`GRANT SELECT, UPDATE ON polls TO ${runtimeRole}`);
+      await pool.query(`GRANT SELECT, INSERT ON poll_review_events TO ${runtimeRole}`);
+      await pool.query(`GRANT SELECT, INSERT, UPDATE ON grok_claim_reviews TO ${runtimeRole}`);
+      await pool.query(`GRANT SELECT, INSERT ON grok_claim_review_events TO ${runtimeRole}`);
+      await pool.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${schema} TO ${runtimeRole}`);
 
       // A real PostgreSQL commit must persist the state change and its audit row together.
       await pool.query("INSERT INTO polls (poll_id, review_status) VALUES ('poll_atomic', 'pending')");
@@ -129,7 +140,30 @@ if (!connectionString) {
         pool.query("UPDATE poll_review_events SET reason = 'tampered audit event' WHERE poll_id = 'poll_atomic'"),
         /append-only/
       );
-      console.log("PASS - PostgreSQL audit trigger rejects mutation of historical review events");
+      console.log("PASS - PostgreSQL audit trigger rejects mutation of historical review events");\n
+      // The application runtime role must not own audit tables, change grants, or disable
+      // append-only triggers. The database owner remains a separate migration identity.
+      const runtime = await scopedClient();
+      try {
+        await runtime.query(`SET ROLE ${runtimeRole}`);
+        await assert.rejects(
+          runtime.query("UPDATE poll_review_events SET reason = 'runtime tampering attempt' WHERE poll_id = 'poll_atomic'"),
+          /permission denied|append-only/
+        );
+        await assert.rejects(
+          runtime.query("ALTER TABLE poll_review_events DISABLE TRIGGER poll_review_events_immutable"),
+          /must be owner|permission denied/
+        );
+        await assert.rejects(
+          runtime.query("DELETE FROM grok_claim_review_events WHERE claim_review_id = -1"),
+          /permission denied/
+        );
+      } finally {
+        await runtime.query("RESET ROLE");
+        runtime.release();
+      }
+      console.log("PASS - least-privilege runtime role cannot rewrite or disable append-only audit controls");
+
 
       // The Grok claim ledger and identity columns are present after applying the real migrations.
       const schemaCheck = await pool.query(
