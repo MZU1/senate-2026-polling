@@ -21,10 +21,10 @@ This is not a commitment to apply after a fixed number of days. Submission remai
 
 ## Remaining work packages
 
-| # | Work package | Remaining tasks | Focused effort estimate | Dependency / gate |
-|---|---|---|---:|---|
 The manual-only [Grok synthetic API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml) is prepared; it requires an owner-added XAI_API_KEY Actions secret and an explicit billable-request confirmation at dispatch.
 
+| # | Work package | Remaining tasks | Focused effort estimate | Dependency / gate |
+|---|---|---|---:|---|
 | 1 | Synthetic Grok proof and evaluation | After explicit approval, configure/use an xAI API key through a safe local/server environment; run synthetic smoke request with `store:false` and no tools; execute evaluation; human-score factuality, abstention, citation precision, race isolation, prompt-injection resistance and latency; record cost/usage safely | 0.5–1 day | Explicit owner approval and valid xAI API access; never commit or paste secrets |
 | 2 | Local demo rehearsal | Review the passing headless Chromium evidence; do one final manual check of the local synthetic UI if a local checkout is available; confirm the warning and rehearse a clearly labelled live or not-live-verified Grok segment | 0.25–0.5 day | Browser CI already passed; live model segment depends on package 1 |
 | 3 | Visual evidence and presentation | Use the actual CI screenshots/browser video already captured; prepare and record the short narrated architecture/evidence walkthrough; show reviewer/database safeguards through real CI evidence | 0.25–0.5 day | Browser visual artifacts already exist in CI #47715289415 (90-day artifact retention); do not fabricate screenshots or claim an unrun workflow |
