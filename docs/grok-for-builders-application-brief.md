@@ -47,7 +47,7 @@ This makes the model useful without granting it authority to invent records, sil
 - **Reviewer authentication:** Cloudflare Access JWT validation, issuer/audience/signature/time checks, reviewer allowlist and exact HTTPS origin controls.
 - **CI:** automated unit tests, real PostgreSQL 16 integration tests, HTTP integration tests, TypeScript checks, high-severity dependency audits and frontend build.
 
-Official compatibility references checked 2026-12-06: [xAI Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses) and [Grok 4.7 model documentation](https://docs.x.ai/developers/models/grok-4.7). These confirm the documented endpoint and model identifier; they do not substitute for a live API call.
+Official compatibility references checked 2026-12-06: [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses), [reasoning model documentation](https://docs.grok.com/developers/model-capabilities/text/reasoning), and [multi-agent model documentation](https://docs.grok.com/developers/model-capabilities/text/multi-agent). The documented `grok-4.7` baseline is retained; `grok-4.20-multi-agent` is not enabled in the evidence-bound path. These references do not substitute for a live API call. See the [model selection and evaluation note](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md).
 
 ## 6. Implemented safeguards
 
