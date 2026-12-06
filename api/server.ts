@@ -51,6 +51,7 @@ import { handleGrokBriefRoute } from "./grok-route";
 import { extractGrokClaimReviewItems, grokClaimReviewDecisionError } from "./grok-claim-review";
 import { getPollster } from "../config/pollsters";
 import { createConfiguredReviewerAuthenticator, reviewerAuthFailureStatus } from "./reviewer-auth";
+import { isValidGrokClaimReviewId, isValidPollReviewId } from "./review-route-validation";
 
 const PORT = Number(process.env.PORT) || 4001;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -207,7 +208,7 @@ const server = http.createServer(async (req, res) => {
       let pollId: string;
       try { pollId = decodeURIComponent(reviewPollIdPath); }
       catch { return sendJson(req, res, 400, { error: "invalid poll id" }); }
-      if (!/^[A-Za-z0-9_-]{1,128}$/.test(pollId)) return sendJson(req, res, 400, { error: "invalid poll id" });
+      if (!isValidPollReviewId(pollId)) return sendJson(req, res, 400, { error: "invalid poll id" });
 
       const client = await pool.connect();
       try {
@@ -277,7 +278,7 @@ const server = http.createServer(async (req, res) => {
       if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
       const retryAfterMs = (mutation ? checkReviewerMutationRateLimit : checkReviewerReadRateLimit)(reviewer.subject);
       if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
-      if (!/^\d{1,12}$/.test(claimReviewIdPath)) return sendJson(req, res, 400, { error: "invalid claim review id" });
+      if (!isValidGrokClaimReviewId(claimReviewIdPath)) return sendJson(req, res, 400, { error: "invalid claim review id" });
       let body: any;
       try { body = await readJsonBody(req); }
       catch (err) {
