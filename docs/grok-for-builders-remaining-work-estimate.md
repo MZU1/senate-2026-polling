@@ -12,7 +12,7 @@ The core product architecture, security controls, database integration tests, so
 
 The remaining path is **five main work packages plus a final decision**:
 
-- Approximately **2–4 focused engineering/review days** once the required credentials, permissions and staging approvals are available.
+- Approximately **2.5–4.5 focused engineering/review days** once the required credentials, permissions and staging approvals are available.
 - **External rights clearance may take longer and has no reliable estimate.** This is the least predictable dependency.
 - If the owner cannot or does not want to activate staging or provide a live xAI API key, those proof points remain blocked; they must not be represented as completed.
 - The program's public page does not publish detailed acceptance criteria, a deadline or a guaranteed outcome. The application should be evidence-led, not built around guessed scoring criteria.
