@@ -65,6 +65,16 @@ export function validatePoll(raw: RawPollRecord, raceExists: RaceExistsFn): Vali
     }
   }
 
+  if (raw.methodologyDisclosure?.sampleMethod === "ai_generated") {
+    return fail("synthetic_data_is_not_a_poll", "AI-generated or synthetic responses are not human poll participants and cannot be published as a poll");
+  }
+  if (raw.methodologyDisclosure?.sampleMethod === "mixed" && raw.methodologyDisclosure.aiUsed !== true) {
+    return fail("mixed_sample_ai_disclosure_missing", "A mixed human/AI sample must explicitly disclose AI use");
+  }
+  if (raw.methodologyDisclosure?.aiUsed === false && raw.methodologyDisclosure.sampleMethod === "ai_generated") {
+    return fail("synthetic_sample_mislabeled", "An AI-generated sample cannot be marked as no-AI");
+  }
+
   if (!raw.race?.raceId) return fail("missing_race_id");
   if (!raceExists(raw.race.raceId, raw.race.geographicId)) {
     return fail("unknown_race", `${raw.race.raceId} / ${raw.race.geographicId ?? "national"}`);
