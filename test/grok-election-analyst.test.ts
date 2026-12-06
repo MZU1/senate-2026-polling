@@ -4,7 +4,7 @@ import type { Poll } from "../types/poll";
 
 function poll(overrides: Partial<Poll> = {}): Poll {
   return {
-    pollId: "poll-az-001",
+    pollId: "poll_1234abcd",
     pollsterId: "emerson",
     sourceUrl: "https://emersoncollegepolling.com/polls/az",
     race: { raceId: "senate_2026", geographicId: "AZ", chamber: "senate" },
@@ -49,7 +49,7 @@ async function main() {
           id: "resp_test",
           output: [{
             type: "message",
-            content: [{ type: "output_text", text: "The poll shows a narrow Democratic lead [poll-az-001]." }],
+            content: [{ type: "output_text", text: "The poll shows a narrow Democratic lead [poll_1234abcd]." }],
           }],
         }), { status: 200, headers: { "Content-Type": "application/json" } });
       },
@@ -58,9 +58,9 @@ async function main() {
 
   assert.equal(result.model, "grok-4.7");
   assert.equal(result.pollCount, 1);
-  assert.deepEqual(result.citationAudit, { validPollIds: ["poll-az-001"], invalidPollIds: [], hasUnverifiedCitations: false });
-  assert.deepEqual(auditPollCitations("Lead [poll-az-001], but source [poll-fake-999].", ["poll-az-001"]), {
-    validPollIds: ["poll-az-001"], invalidPollIds: ["poll-fake-999"], hasUnverifiedCitations: true,
+  assert.deepEqual(result.citationAudit, { validPollIds: ["poll_1234abcd"], invalidPollIds: [], hasUnverifiedCitations: false });
+  assert.deepEqual(auditPollCitations("Lead [poll_1234abcd], but source [poll_deadbeef].", ["poll_1234abcd"]), {
+    validPollIds: ["poll_1234abcd"], invalidPollIds: ["poll_deadbeef"], hasUnverifiedCitations: true,
   });
   assert.equal(result.evidence[0].pollsterName, "Emerson College Polling");
   assert.equal(result.evidence[0].sourceUrl, "https://emersoncollegepolling.com/polls/az");
