@@ -9,10 +9,17 @@ export interface ReviewerAuthConfig {
   schemaReady: boolean;
 }
 
-export function createConfiguredReviewerAuthenticator(config: ReviewerAuthConfig) {
+export interface ReviewerAuthDependencies {
+  verifyAccessToken?: (token: string) => Promise<CloudflareAccessIdentity | null>;
+}
+
+export function createConfiguredReviewerAuthenticator(
+  config: ReviewerAuthConfig,
+  dependencies: ReviewerAuthDependencies = {},
+) {
   const configured = Boolean(config.teamDomain.trim() && config.audience.trim() &&
     config.allowedEmails.length && config.allowedOrigins.length && config.schemaReady);
-  const verify = createCloudflareAccessVerifier({
+  const verify = dependencies.verifyAccessToken ?? createCloudflareAccessVerifier({
     teamDomain: config.teamDomain, audience: config.audience, allowedEmails: config.allowedEmails,
   });
   return {
