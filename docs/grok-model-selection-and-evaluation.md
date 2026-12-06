@@ -33,6 +33,16 @@ Required cases:
 
 Record model identifier/version, prompt hash/version, evidence fixture IDs, request settings, response, token/latency metadata if available, citation audit, and independent human review.
 
+## Reproducible evaluation harness
+
+The shared production prompt builder is used by the opt-in synthetic evaluation runner:
+
+```bash
+npm run grok:evaluate
+```
+
+The harness covers conflicting polls, stale evidence, poll-versus-forecast questions, hostile source metadata, citation discipline, rights isolation and a no-evidence abstention case. It uses only fictional `example.test` sources, sets `store:false`, enables no tools, records the model ID and prompt hash, and requires human review of every completed answer. The no-evidence case is skipped before any xAI request. This command is excluded from CI and sends multiple live xAI requests; do not run it until the owner explicitly approves configuring and using `XAI_API_KEY`.
+
 ## Adoption gates
 
 A candidate may replace the baseline only if:
@@ -56,4 +66,4 @@ Semantic support must be judged by a human reviewer; citation-ID membership alon
 
 ## Honest status
 
-The model comparison is planned, not completed. The current `grok-4.7` default is documented and the opt-in synthetic connectivity smoke test passes CI as code, but no real API request has been sent with a project key.
+The model comparison is planned, not completed. The current `grok-4.7` default is documented and both the opt-in connectivity smoke test and synthetic evaluation harness pass code/CI checks, but no real API request has been sent with a project key.
