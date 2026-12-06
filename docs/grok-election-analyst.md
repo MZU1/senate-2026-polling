@@ -32,7 +32,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 - The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
 - Model output remains AI-generated analysis; source polls remain the factual record.
 - **Known limitation:** the current IP rate limiter is process-local and best-effort, not a distributed abuse-control system. A production deployment should add an edge/API-gateway rate limit and monitoring. The route is not user-authenticated; it relies on the server-held xAI key, evidence gating and rate limiting. Review this exposure before public deployment.
-- Citation audit: the backend extracts explicit `[poll-…]` references and compares them with the exact evidence IDs sent in that request. It returns valid and invalid IDs separately; any unmatched poll reference is flagged as unverified. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
+- Citation audit: the backend extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request. It returns valid and invalid IDs separately; any unmatched poll reference is flagged as unverified. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
 - The UI is disabled until the configured polling API returns approved public records. A successful CI run is not proof of a live xAI request or live 2028 poll availability.
 
 ## Environment
