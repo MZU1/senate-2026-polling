@@ -45,7 +45,7 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "CA",
     "California",
     "Elections Division, Office of the Secretary of State",
-    "https://www.sos.ca.gov/elections"
+    "https://www.sos.ca.gov/elections/political-parties/political-party-qualification/"
   ],
   [
     "CO",
@@ -123,13 +123,13 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
     "LA",
     "Louisiana",
     "Elections Division, Office of the Secretary of State",
-    "https://www.sos.la.gov/ElectionsAndVoting/Pages/default.aspx"
+    "https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/ElectionsCalendar2028.pdf"
   ],
   [
     "ME",
     "Maine",
     "Bureau of Corporations, Elections and Commissions, Office of the Secretary of State",
-    "https://www.maine.gov/sos/cec/elec/index.html"
+    "https://www.legislature.maine.gov/statutes/21-A/title21-Asec441.html"
   ],
   [
     "MD",
@@ -320,15 +320,18 @@ const STATE_ROWS: Array<[string, string, string, string]> = [
 ];
 export const STATE_ELECTION_AUTHORITIES: StateElectionAuthority[] = [
   ...STATE_ROWS.map(([abbreviation, jurisdiction, office, url]) => {
-    const verified2028 = ["TX", "FL", "VT", "MN"].includes(abbreviation);
+    const verified2028 = ["TX", "FL", "VT", "MN", "CA", "LA"].includes(abbreviation);
+    const pageVerified = verified2028 || abbreviation === "ME";
     return {
       abbreviation, jurisdiction, jurisdictionType: "state" as const, office, url,
       directorySourceUrl: FEC_DIRECTORY_URL,
-      reviewStatus: verified2028 ? "2028_calendar_verified" as const : "not_reviewed" as const,
+      reviewStatus: verified2028 ? "2028_calendar_verified" as const : pageVerified ? "page_verified" as const : "not_reviewed" as const,
       lastReviewed: "2026-12-06",
       notes: verified2028
-        ? "Individual official 2028 presidential-primary page reviewed. See config/presidential-primary-calendar.ts for the date, exact source and caveats; link and calendar require pre-publication recheck."
-        : "Listed in the FEC directory; destination page and 2028 calendar not yet individually verified.",
+        ? "Individual official 2028 presidential-primary source reviewed. See config/presidential-primary-calendar.ts for the date, exact source and caveats; link and calendar require pre-publication recheck."
+        : abbreviation === "ME"
+          ? "Official Maine statute reviewed. It sets the March 2028 date only for parties that certify a contested nomination by October 1, 2027; party participation remains conditional."
+          : "Listed in the FEC directory; destination page and 2028 calendar not yet individually verified.",
     };
   }),
   {
