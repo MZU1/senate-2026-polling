@@ -75,6 +75,7 @@ The following CI runs have completed successfully on the feature branch:
 | Full verification pipeline including all test suites, PostgreSQL 16, DB-backed signed-JWT HTTP reviewer queue/decision, TypeScript, dependency audits and frontend build | [Run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) |
 | Follow-up CI after the opt-in Grok smoke-test TypeScript module fix | [Run #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) |
 | Full CI after scoped rights migration 008, private/public rights evidence separation and model-input/public-display gate tests | [Run #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865) |
+| Network-free synthetic Grok evaluation dry-run, transaction lifecycle tests, full PostgreSQL/HTTP checks and frontend build | [Run #f938](https://github.com/MZU1/senate-2026-polling/actions/runs/47699533693) |
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 
