@@ -184,7 +184,7 @@ if (!connectionString) {
         [schema]
       );
       const columns = new Set(schemaCheck.rows.map(row => row.column_name));
-      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids", "rights_evidence_url", "rights_scope", "permission_granted_at"]) {
+      for (const column of ["reviewer_subject", "reviewer_email", "evidence_snapshot", "eligible_cited_poll_ids", "rights_evidence_url", "rights_evidence_public_url", "rights_scope", "permission_granted_at"]) {
         assert.ok(columns.has(column), `missing grok_claim_reviews.${column}`);
       }
       console.log("PASS - migrations 006/007 create the Grok claim ledger and verified reviewer identity fields");
