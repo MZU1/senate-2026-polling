@@ -24,7 +24,9 @@ jobs:
       - name: Regenerate lockfile without running package scripts
         working-directory: web
         run: npm install --package-lock-only --ignore-scripts --no-audit
-      - name: Run high-severity audit
+      - name: Run high-severity audit for root dependencies
+        run: npm audit --audit-level=high --json > root-npm-audit.json || true
+      - name: Run high-severity audit for web dependencies
         working-directory: web
         run: npm audit --audit-level=high --json > npm-audit.json || true
       - name: Upload regenerated lockfile and audit report
@@ -34,4 +36,5 @@ jobs:
           path: |
             web/package-lock.json
             web/npm-audit.json
+            root-npm-audit.json
           retention-days: 1
