@@ -21,7 +21,7 @@ This is not a commitment to apply after a fixed number of days. Submission remai
 
 ## Remaining work packages
 
-The manual-only [Grok synthetic API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml) is prepared; it requires an owner-added XAI_API_KEY Actions secret and an explicit billable-request confirmation at dispatch.
+The local owner-approved runner `scripts/run-grok-proof.sh` is prepared; it prompts for the xAI key without echoing it and requires explicit typed cost approval before any request.
 
 | # | Work package | Remaining tasks | Focused effort estimate | Dependency / gate |
 |---|---|---|---:|---|
