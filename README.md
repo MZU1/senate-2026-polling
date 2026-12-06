@@ -19,6 +19,7 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 - [2028 official-source inventory](docs/2028-data-sources.md) documents election-reference sources and boundary caveats.
 - [State election authority directory](docs/state-election-authorities.md) records the FEC directory seed for all 50 states plus DC, with page-level and 2028-calendar verification still pending.
 - [Senate 2028 expected regular contest roster](docs/senate-2028-regular-contests.md) tracks the 34 expected Class III seats separately from state-certified ballot rosters and special elections.
+- [2028 presidential primary calendar](docs/presidential-primary-calendar.md) records a verified subset of official state dates; unverified states remain unknown and all entries remain non-publishable.
 - [Source acceptance matrix](docs/source-acceptance-matrix.md) is the current compact decision register for official references and polling providers.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
 
