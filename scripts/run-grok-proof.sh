@@ -26,17 +26,15 @@ if [[ -z "${XAI_API_KEY:-}" ]]; then
   export XAI_API_KEY
 fi
 
-if [[ "${CONFIRM_BILLABLE_REQUESTS:-}" != "true" ]]; then
-  if [[ "$mode" == "smoke" ]]; then
-    prompt="This sends one synthetic xAI API request and may incur usage charges. Type YES to approve: "
-  else
-    prompt="This sends seven synthetic xAI API requests and may incur usage charges. Type YES to approve: "
-  fi
-  read -r -p "$prompt" approval
-  if [[ "$approval" != "YES" ]]; then
-    echo "Approval not given; no request was sent."
-    exit 0
-  fi
+if [[ "$mode" == "smoke" ]]; then
+  prompt="This sends one synthetic xAI API request and may incur usage charges. Type YES to approve: "
+else
+  prompt="This sends seven synthetic xAI API requests and may incur usage charges. Type YES to approve: "
+fi
+read -r -p "$prompt" approval || true
+if [[ "$approval" != "YES" ]]; then
+  echo "Approval not given; no request was sent."
+  exit 0
 fi
 
 export XAI_MODEL="${XAI_MODEL:-grok-4.7}"
