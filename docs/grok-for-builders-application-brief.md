@@ -107,6 +107,7 @@ Use synthetic or explicitly cleared records in screenshots and demos. Never impl
 - Verify Cloudflare Access and direct-origin restrictions in staging.
 - Prepare a concise screen-recorded demo and screenshots using cleared data.
 - Recheck xAI model/API compatibility and application requirements immediately before submission.
+- Run the opt-in synthetic API smoke test (`npm run grok:smoke-test`) only after the owner has approved configuring and using `XAI_API_KEY`.
 - Keep production deployment, public launch and live migrations separate from the application process.
 
 ## 11. Grok for Builders program fit
