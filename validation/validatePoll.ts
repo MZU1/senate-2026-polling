@@ -52,6 +52,17 @@ export function validatePoll(raw: RawPollRecord, raceExists: RaceExistsFn): Vali
     if (p.sourceType === "wikipedia_derived" && p.license !== "CC-BY-SA-4.0") {
       return fail("wikipedia_license_mismatch", "Wikipedia-derived rows must retain CC-BY-SA-4.0 lineage");
     }
+    // Share-alike rows are retained as a future separate data layer, never mixed into
+    // the current general-purpose polling averages or exports.
+    if (p.license === "CC-BY-SA-4.0") {
+      return fail("share_alike_quarantined", "CC BY-SA records require a separately licensed storage and publication layer");
+    }
+    if (p.sourceType === "aggregator_record" && p.sourceGrade === "C") {
+      return fail("source_grade_not_approved", "Only Grade A/B aggregator records are eligible for review");
+    }
+    if (p.sourceType === "aggregator_record" && p.reviewStatus !== "approved") {
+      return fail("aggregator_record_not_human_approved", "Aggregator records must be explicitly reviewed before ingestion");
+    }
   }
 
   if (!raw.race?.raceId) return fail("missing_race_id");
