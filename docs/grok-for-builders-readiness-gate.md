@@ -64,7 +64,8 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 
 - [x] Election UI synthetic mode loads bundled fictional poll fixtures locally, skips the polling API and disables live Grok requests.
 - [x] Fixtures use fictional pollster/candidate names, reserved `.example` links, `SYNTHETIC_TEST_ONLY` status and no real rights scopes.
-- [x] Dedicated fixture-integrity test is part of `npm test` and passed in CI #47707490803.
+- [x] Dedicated fixture-integrity test is part of `npm test` and passed in [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
+- [x] Synthetic-mode policy is extracted into pure helpers and covered by `test/synthetic-mode.test.ts`: environment parsing, API-fetch denial in synthetic mode, and Grok submission denial. The new test is part of `npm test`; latest CI run is pending.
 - [x] Reviewer console displays the synthetic warning banner.
 - [ ] Reviewer console is connected to a separate disposable staging database containing only synthetic records; not yet deployed or tested.
 - [ ] Screenshot/recording demonstrates the warning on every relevant screen and mobile width.
