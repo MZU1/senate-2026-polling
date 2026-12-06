@@ -38,6 +38,28 @@ The design deliberately separates:
 
 This makes the model useful without granting it authority to invent records, silently change election data, approve its own claims, or publish unsupported statements.
 
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+  A[Official pollster releases / feeds] --> B[Source discovery and poll intake]
+  B --> C[Rights evidence + permitted-use review]
+  C --> D[Validation, provenance and human poll review]
+  D --> E[(PostgreSQL poll ledger)]
+  E --> F{Separate eligibility gates}
+  F -->|public_display| G[Public poll API]
+  F -->|model_input| H[Grok evidence selector]
+  H --> I[xAI Responses API\nstore=false · no tools]
+  I --> J[Citation ID + sentence coverage audit]
+  J --> K[(Private Grok claim-review ledger)]
+  K --> L[Protected reviewer console\nCloudflare Access JWT]
+  L --> M[Human approval / rejection]
+  M --> N[Approved internal claim state]
+  N -. no automatic publication .-> G
+```
+
+The two evidence-use paths are deliberately separate. Public display requires `internal_storage` + `public_display`; Grok input requires `internal_storage` + `model_input`. Both require documented HTTPS rights evidence and human-approved poll records. Claim approval is a separate human decision and does not trigger automatic publication.
+
 ## 5. Technical architecture
 
 - **Frontend:** React/TypeScript election map and election-center interface.
