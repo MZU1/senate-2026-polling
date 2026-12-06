@@ -27,8 +27,8 @@ function renderAnalystAnswer(
   evidence: Array<{ pollId: string; sourceUrl: string; pollsterName: string }>
 ) {
   const byPollId = new Map(evidence.map(item => [item.pollId, item]));
-  return answer.split(/(\\[poll_[A-Fa-f0-9]{8}\\])/g).map((part, index) => {
-    const match = part.match(/^\\[(poll_[A-Fa-f0-9]{8})\\]$/);
+  return answer.split(/(\[poll_[A-Fa-f0-9]{8}\])/g).map((part, index) => {
+    const match = part.match(/^\[(poll_[A-Fa-f0-9]{8})\]$/);
     const source = match ? byPollId.get(match[1]) : undefined;
     if (!source) return part;
     return <a key={index} href={source.sourceUrl} target="_blank" rel="noreferrer"
