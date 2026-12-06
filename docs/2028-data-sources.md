@@ -37,6 +37,12 @@ The Census Bureau also notes that TIGER/Line files provide geography and entity 
 
 TIGER/Line files provide geographic boundaries and entity codes; they do not provide polling data or demographic estimates.
 
+### U.S. Senate seat classes
+
+- Official Senate Class III roster: https://www.senate.gov/senators/Class_III.htm
+
+The Senate identifies Class III terms as expiring January 3, 2029. The 34 Class III states are therefore the expected regular Senate seat cycle for the 2028 general election. This is a seat-cycle reference only; each state must confirm its actual 2028 contest, primary date, filing deadline and ballot certification. Possible special elections in other classes remain separate.
+
 ### State election authorities
 
 State election offices are the primary reference for state-specific candidate filing, ballot access and certified election information. Use these directories to locate the relevant authority, then cite the state office itself for the fact being published:
