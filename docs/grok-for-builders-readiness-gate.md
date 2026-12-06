@@ -49,6 +49,8 @@ When all hard gates pass, recommend submission before production launch. Product
 
 - [x] Worker proxy and origin shared-secret gate implemented on the feature branch.
 - [x] Unit tests cover correct, missing, incorrect and missing-configuration secrets.
+- [x] Real API HTTP integration test proves direct/forged origin requests return 403, correct Worker secret passes the origin gate, and `/health` remains available.
+- [x] Worker tests prove the client cannot forge the origin header, the configured HTTPS origin is used, unsafe/malformed origins fail closed, and upstream server headers are not exposed.
 - [x] Cloudflare WAF Terraform prepared for the Grok endpoint (3 requests / 600 seconds / IP + colo).
 - [ ] Terraform plan reviewed against the actual zone ruleset; import existing `http_ratelimit` ruleset first.
 - [ ] Worker deployed and route attached to a dedicated staging hostname.
