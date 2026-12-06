@@ -18,7 +18,7 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 5. Only bounded public evidence fields are sent to xAI. Raw excerpts, provider identifiers, parser metadata, payload hashes, candidate private information and review notes are excluded.
 6. The request uses the xAI Responses API with `store: false`; no conversation ID is persisted by this service.
 7. Grok is instructed to cite exact poll IDs, include source URLs, distinguish reported data from interpretation, disclose evidence gaps, and avoid unsupported averages or forecasts.
-8. The API returns the model name, answer, timestamp and the exact poll evidence set supplied. The UI displays the analysis as AI-generated, turns exact poll-ID citations into links to the matching original source, and lists the source links supplied to Grok.
+8. The API returns the model name, answer, timestamp and the exact poll evidence set supplied. The UI displays the analysis as AI-generated, turns exact poll-ID citations into links to the matching original source, reports sentence-level citation coverage, flags checked sentences without a matching supplied poll citation, and lists the source links supplied to Grok.
 
 ## Safety and reliability
 
@@ -32,7 +32,9 @@ Grok turns approved polling records into an evidence-bounded briefing. It is not
 - The service does not browse the web, execute model-selected tools, write to the database, or publish anything.
 - Model output remains AI-generated analysis; source polls remain the factual record.
 - The process-local rate limiter expires stale client keys and caps its key map at 10,000 entries. It remains best-effort and is not distributed-safe; proxy deployments may also see a shared socket IP unless trusted proxy handling is explicitly configured. Add an edge/API-gateway rate limit and monitoring before public exposure. The route is not user-authenticated; review this exposure before public deployment.
-- Citation audit extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request. This is a mechanical consistency check, not proof that the cited poll substantively supports the sentence.
+- Poll-ID audit extracts explicit `[poll_…]` references and compares them with the exact evidence IDs sent in that request.
+- Sentence-level coverage audit flags sufficiently long answer sentences that do not contain a matching supplied poll ID. It skips headings and source-link lines. Sentence segmentation is heuristic; short claims may not be counted, and a citation may still be irrelevant to the sentence.
+- Neither check verifies semantic entailment, factual truth, or whether a source substantively supports a claim. A human reviewer must still inspect the cited poll release before publication or consequential use.
 - The UI is disabled until the configured polling API returns approved public records. CI success is not proof of a live xAI request or live 2028 poll availability.
 
 ## Environment
@@ -55,7 +57,7 @@ npm run test:grok-analyst
 npm run typecheck
 ```
 
-The tests cover request validation, CORS allowlisting, route-handler status mapping, rate-limit short-circuiting, approved-poll lookup scope, no-evidence responses, and an HTTP response over a local fixture server. Provider tests mock xAI and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. These tests do not call xAI or exercise a production database/proxy deployment.
+The tests cover request validation, CORS allowlisting, route-handler status mapping, rate-limit short-circuiting, approved-poll lookup scope, no-evidence responses, HTTP responses over a local fixture server, exact poll-ID matching, and heuristic sentence-level citation coverage. Provider tests mock xAI and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. These tests do not call xAI or exercise a production database/proxy deployment.
 
 ## Official provider references
 
@@ -65,7 +67,7 @@ The tests cover request validation, CORS allowlisting, route-handler status mapp
 
 ## Next steps
 
-1. Add a substantive claim-to-source support-review step; clickable links and ID matching do not prove that a source supports a claim.
+1. Add a human-review workflow or independent evidence-grounded verification step; citation coverage is a screening aid, not semantic verification.
 2. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
 3. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
 4. Consider Grok tool calling later for approved source discovery; do not allow autonomous ingestion or publication.
