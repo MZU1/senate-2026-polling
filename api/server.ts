@@ -249,7 +249,7 @@ const server = http.createServer(async (req, res) => {
          FROM grok_claim_reviews WHERE status = 'pending' ORDER BY created_at ASC LIMIT $1`,
         [limit]
       );
-      return sendJson(req, res, 200, { reviewerId: reviewer.email, pending: rows });
+      return sendJson(req, res, 200, { reviewer: { email: reviewer.email }, pending: rows });
     }
 
     const claimReviewPrefix = "/api/admin/grok-claim-reviews/";
@@ -315,7 +315,7 @@ const server = http.createServer(async (req, res) => {
           `INSERT INTO grok_claim_review_events
            (claim_review_id, previous_status, new_status, reviewer_id, reason, reviewer_subject, reviewer_email)
            VALUES ($1,'pending',$2,$3,$4,$5,$6)`,
-          [claim.id, decision.status, reviewer.email, decision.reason.trim()]
+          [claim.id, decision.status, reviewer.email, decision.reason.trim(), reviewer.subject, reviewer.email]
         );
         await client.query("COMMIT");
         return sendJson(req, res, 200, { claimReviewId: claim.id, status: decision.status, reviewedBy: reviewer.email });
