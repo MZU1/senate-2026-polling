@@ -20,6 +20,10 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 - [State election authority directory](docs/state-election-authorities.md) records the FEC directory seed for all 50 states plus DC, with page-level and 2028-calendar verification still pending.
 - [Senate 2028 expected regular contest roster](docs/senate-2028-regular-contests.md) tracks the 34 expected Class III seats separately from state-certified ballot rosters and special elections.
 - [2028 presidential primary calendar](docs/presidential-primary-calendar.md) records a verified subset of official state dates; unverified states remain unknown and all entries remain non-publishable.
+- [2028 Democratic early window](docs/democratic-early-window-2028.md) records the six DNC-approved party dates separately from state-run election dates.
+- [2028 Democratic delegate-selection rules](docs/democratic-delegate-selection-rules-2028.md) records state-plan submission and approval milestones and the national calendar window.
+- [DNC state implementation checks](docs/democratic-state-implementation-2028.md) compares the six early party dates with current state law and identifies conflicts or unresolved implementation choices.
+- [2028 Republican early-state framework](docs/republican-early-window-2028.md) records the RNC-approved four-state order and current Rule 16 timing without inventing exact dates.
 - [Source acceptance matrix](docs/source-acceptance-matrix.md) is the current compact decision register for official references and polling providers.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
 
