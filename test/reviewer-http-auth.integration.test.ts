@@ -54,6 +54,55 @@ async function stopServer(child: ChildProcess): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // Exercise the real HTTP middleware with the trusted-origin gate enabled.
+  const originSecret = randomBytes(32).toString("hex");
+  let originOutput = "";
+  const originChild = startServer({
+    ALLOWED_ORIGINS: "",
+    CF_ACCESS_TEAM_DOMAIN: "",
+    CF_ACCESS_AUDIENCE: "",
+    REVIEWER_EMAILS: "",
+    REVIEWER_SCHEMA_VERSION: "",
+    XAI_API_KEY: "",
+    ORIGIN_GATE_ENABLED: "true",
+    ORIGIN_GATE_SECRET: originSecret,
+  });
+  originChild.stdout?.on("data", chunk => { originOutput += chunk.toString(); });
+  originChild.stderr?.on("data", chunk => { originOutput += chunk.toString(); });
+  try {
+    await waitForServer(originChild, () => originOutput);
+    const health = await fetch(`${baseUrl}/health`);
+    assert.equal(health.status, 200, "hosting health probe must remain available with origin gate enabled");
+
+    const direct = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "not-json",
+    });
+    assert.equal(direct.status, 403, "direct-origin Grok request without Worker secret must be rejected before auth/body parsing");
+
+    const forged = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-origin-verify": "attacker-controlled" },
+      body: "not-json",
+    });
+    assert.equal(forged.status, 403, "incorrect origin secret must be rejected");
+
+    const proxied = await fetch(`${baseUrl}/api/analysis/election-brief`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-origin-verify": originSecret },
+      body: "not-json",
+    });
+    assert.equal(proxied.status, 503,
+      "correct Worker secret must pass origin gate and continue to the independently enforced application Access gate");
+    assert.deepEqual(await proxied.json(), {
+      error: "Grok analysis authentication unavailable or unauthorized",
+    });
+    console.log("PASS - live HTTP middleware rejects direct/forged origin requests and allows only the configured edge secret");
+  } finally {
+    await stopServer(originChild);
+  }
+
   let output = "";
   const child = startServer({
     ALLOWED_ORIGINS: "",
