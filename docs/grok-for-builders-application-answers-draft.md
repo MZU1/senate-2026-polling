@@ -71,7 +71,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - [Application evidence index](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-index.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
 - [Demo architecture and evidence map](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-architecture.md)
-- [Manual synthetic Grok API proof workflow](https://github.com/MZU1/senate-2026-polling/actions/workflows/grok-synthetic-proof.yml)
+- [Owner-approved local Grok proof runner](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/scripts/run-grok-proof.sh)
 - [Human evaluation scorecard template](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-evaluation-human-review-scorecard-template.md)
 - [Local synthetic demo recording checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/local-synthetic-demo-recording-checklist.md)
 - [Demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md)
