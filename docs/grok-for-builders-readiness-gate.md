@@ -43,3 +43,17 @@ A controlled staging demo with a small, clearly rights-cleared evidence set is p
 **Do not submit yet.** The engineering foundation is materially stronger, but the project still lacks a live Grok proof, accepted staging walkthrough, a rights-cleared real poll example for the Grok evidence path, model-evaluation results and visual demo evidence.
 
 When all hard gates pass, recommend submission before production launch. Production readiness is a later phase and is not required merely to apply.
+
+
+## Cloudflare edge and origin protection
+
+- [x] Worker proxy and origin shared-secret gate implemented on the feature branch.
+- [x] Unit tests cover correct, missing, incorrect and missing-configuration secrets.
+- [x] Cloudflare WAF Terraform prepared for the Grok endpoint (3 requests / 600 seconds / IP + colo).
+- [ ] Terraform plan reviewed against the actual zone ruleset; import existing `http_ratelimit` ruleset first.
+- [ ] Worker deployed and route attached to a dedicated staging hostname.
+- [ ] Matching origin secret configured in Worker and API service; origin gate enabled only after proxy verification.
+- [ ] Direct Render-origin requests verified as 403; health probe verified.
+- [ ] Real Cloudflare Access tenant and end-to-end rate-limit behavior tested.
+
+The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scoped, not one globally atomic counter across all Cloudflare PoPs. A strict global budget would require a Durable Object or shared Redis-backed gateway. The process-local API limiter remains defence in depth.
