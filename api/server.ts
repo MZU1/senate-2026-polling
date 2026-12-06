@@ -167,17 +167,21 @@ const server = http.createServer(async (req, res) => {
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
-        `SELECT p.*,
+        `SELECT p.*, ps.name AS pollster_name,
                 COALESCE(json_agg(json_build_object('name', c.candidate_name, 'party', c.party, 'share', c.share))
                          FILTER (WHERE c.candidate_name IS NOT NULL), '[]') AS candidates
          FROM polls p
          LEFT JOIN races r ON r.race_id = p.race_id AND r.geographic_id IS NOT DISTINCT FROM p.geographic_id
+         LEFT JOIN pollsters ps ON ps.id = p.pollster_id
          LEFT JOIN poll_candidates c ON c.poll_id = p.poll_id
          WHERE p.review_status = 'pending'
-         GROUP BY p.poll_id, r.chamber ORDER BY p.ingested_at ASC LIMIT $1`,
+         GROUP BY p.poll_id, r.chamber, ps.name ORDER BY p.ingested_at ASC LIMIT $1`,
         [limit]
       );
-      return sendJson(req, res, 200, { reviewer: { email: reviewer.email }, pending: rows.map(rowToPoll) });
+      return sendJson(req, res, 200, { reviewer: { email: reviewer.email }, pending: rows.map(row => ({
+        ...rowToPoll(row), pollsterName: row.pollster_name ?? row.pollster_id,
+        raceId: row.race_id, geographicId: row.geographic_id,
+      })) });
     }
 
     const reviewPrefix = "/api/admin/polls/";
