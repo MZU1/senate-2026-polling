@@ -124,6 +124,8 @@ function sendJson(req: http.IncomingMessage, res: http.ServerResponse, status: n
 // check, this keeps one leaked/misused secret from being able to hammer Emerson's site by
 // spamming this endpoint. Not distributed-safe (fine — this runs as one process). ----
 const checkGrokRateLimit = createInMemoryRateLimiter({ limit: 3, windowMs: 10 * 60_000, maxKeys: 10_000 });
+const checkReviewerReadRateLimit = createInMemoryRateLimiter({ limit: 60, windowMs: 60_000, maxKeys: 2_000 });
+const checkReviewerMutationRateLimit = createInMemoryRateLimiter({ limit: 20, windowMs: 60_000, maxKeys: 2_000 });
 
 let lastIngestAt = 0;
 const MIN_INGEST_INTERVAL_MS = Number(process.env.MIN_INGEST_INTERVAL_MS) || 60_000;
@@ -160,6 +162,8 @@ const server = http.createServer(async (req, res) => {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
       if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
+      const retryAfterMs = (mutation ? checkReviewerMutationRateLimit : checkReviewerReadRateLimit)(reviewer.subject);
+      if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
@@ -185,6 +189,8 @@ const server = http.createServer(async (req, res) => {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
       if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
+      const retryAfterMs = (mutation ? checkReviewerMutationRateLimit : checkReviewerReadRateLimit)(reviewer.subject);
+      if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       let body: any;
       try { body = await readJsonBody(req); }
       catch (err) {
@@ -240,6 +246,8 @@ const server = http.createServer(async (req, res) => {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
       if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
+      const retryAfterMs = (mutation ? checkReviewerMutationRateLimit : checkReviewerReadRateLimit)(reviewer.subject);
+      if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       const requestedLimit = Number(url.searchParams.get("limit") ?? 50);
       const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 50;
       const { rows } = await pool.query(
@@ -262,6 +270,8 @@ const server = http.createServer(async (req, res) => {
       const mutation = req.method === "POST";
       const reviewer = await REVIEWER_AUTH.authenticate(req, mutation);
       if (!reviewer) return sendJson(req, res, reviewerAuthFailureStatus(REVIEWER_AUTH.configured, req, mutation, ALLOWED_ORIGINS), { error: "review authentication unavailable or unauthorized" });
+      const retryAfterMs = (mutation ? checkReviewerMutationRateLimit : checkReviewerReadRateLimit)(reviewer.subject);
+      if (retryAfterMs !== null) return sendJson(req, res, 429, { error: "review rate limited", retryAfterMs });
       if (!/^\\d{1,12}$/.test(claimReviewIdPath)) return sendJson(req, res, 400, { error: "invalid claim review id" });
       let body: any;
       try { body = await readJsonBody(req); }
