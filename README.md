@@ -18,6 +18,7 @@ The 2026 Senate map and its polling snapshot are historical and must not be used
 
 - [2028 official-source inventory](docs/2028-data-sources.md) documents election-reference sources and boundary caveats.
 - [State election authority directory](docs/state-election-authorities.md) records the FEC directory seed for all 50 states plus DC, with page-level and 2028-calendar verification still pending.
+- [Senate 2028 expected regular contest roster](docs/senate-2028-regular-contests.md) tracks the 34 expected Class III seats separately from state-certified ballot rosters and special elections.
 - [Source acceptance matrix](docs/source-acceptance-matrix.md) is the current compact decision register for official references and polling providers.
 - [Automated polling source audit](docs/automated-polling-ingestion.md) documents feed availability, licensing constraints and the phased implementation plan.
 
@@ -38,6 +39,7 @@ The readiness source-link checker (`scripts/check-readiness-sources.ts`) dedupli
 | `config/elections.ts` | Election-year and office catalogue |
 | `config/election-readiness.ts` | Per-office official-source gates and publication readiness checks |
 | `config/state-election-authorities.ts` | Official election authority directory for 50 states plus DC; seeded entries remain unverified |
+| `config/senate-2028-regular-contests.ts` | Provisional 34-seat Class III roster; all seats remain non-publishable pending state confirmation |
 | `config/pollsters.ts` | Pollster allowlist, source domains and ingestion metadata |
 | `ingestion/` | Ingestion pipeline, pass runner and scheduler |
 | `validation/` | Poll validation and duplicate detection |
