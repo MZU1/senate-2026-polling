@@ -110,7 +110,7 @@ export async function ingestAll(
   raceExists: RaceExistsFn
 ): Promise<IngestionRunResult[]> {
   const results: IngestionRunResult[] = [];
-  for (const pollster of POLLSTERS.filter(p => p.approved)) {
+  for (const pollster of POLLSTERS.filter(p => p.approved && p.automatedIngestionAllowed)) {
     const adapter = pollster.adapterId ? adapters[pollster.adapterId] : undefined;
     if (!adapter) continue; // manual-only pollster; nothing to run automatically
     for (const race of races) {
