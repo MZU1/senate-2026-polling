@@ -71,7 +71,7 @@ All synthetic records must use clearly fictitious names and reserved .example so
 - No screenshot contains credentials, cookies, JWTs, database URLs, private reviewer email addresses or internal payloads.
 - CI links are presented as automated test evidence, not proof of a live provider call, live data feed or deployed staging environment.
 - The staging Cloudflare Access policy denies unauthenticated calls to the Grok analysis endpoint; a valid session reaches the application only through the protected origin.
-- Shared edge/API-gateway rate limiting is active for Grok analysis; the process-local limiter is treated only as defence in depth.
+- Shared edge/API-gateway rate limiting is active for Grok analysis; the process-local limiter is treated only as defence in depth. The prepared WAF rule is 3 POSTs per 600 seconds per source IP and Cloudflare colo; it is not a globally atomic counter across all PoPs.
 
 ## 4. Required test evidence
 
@@ -84,7 +84,7 @@ Before staging approval, assemble one evidence bundle containing:
 6. A screenshot checklist confirming synthetic labels and secret redaction.
 7. A staging rollback/restore rehearsal record.
 
-The current HTTP integration suite starts the actual API server in unconfigured and configured modes. For Grok analysis it verifies unconfigured auth fails closed (503), missing Access assertion is rejected (401), a valid signed assertion from an unapproved Origin is rejected (403), and a valid signed assertion reaches the safe missing-xAI-key response (503). The route authenticates before body parsing, PostgreSQL access or xAI. The reviewer integration uses a test-signed RS256 Access token and isolated local HTTPS JWKS server, creates a disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a synthetic pending poll, reads it through the authenticated reviewer queue, approves it through the HTTP route, and verifies persisted status plus reviewer subject, email and reason in the audit row. Separate verifier tests cover signature/issuer/audience/expiry and allowlist cases. This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
+The current HTTP integration suite starts the actual API server in unconfigured and configured modes. A separate origin-gate unit test verifies missing/wrong secrets are denied, short/missing configuration fails closed, and `/health` remains available for the hosting probe. For Grok analysis it verifies unconfigured auth fails closed (503), missing Access assertion is rejected (401), a valid signed assertion from an unapproved Origin is rejected (403), and a valid signed assertion reaches the safe missing-xAI-key response (503). The route authenticates before body parsing, PostgreSQL access or xAI. The reviewer integration uses a test-signed RS256 Access token and isolated local HTTPS JWKS server, creates a disposable PostgreSQL schema, applies migrations 004/006/007/008, seeds a synthetic pending poll, reads it through the authenticated reviewer queue, approves it through the HTTP route, and verifies persisted status plus reviewer subject, email and reason in the audit row. Separate verifier tests cover signature/issuer/audience/expiry and allowlist cases. This is automated integration evidence, not a live Cloudflare Access tenant or browser-to-API staging acceptance test.
 
 ## 5. Go/no-go criteria
 
