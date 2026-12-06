@@ -79,6 +79,10 @@ CREATE TABLE polls (
   CHECK (rights_evidence_url IS NULL OR rights_evidence_url ~ '^https://'),
   CHECK (rights_evidence_public_url IS NULL OR rights_evidence_public_url ~ '^https://'),
   CHECK (
+    source_license NOT IN ('CC-BY-4.0','public-domain','permission')
+    OR (rights_evidence_url IS NOT NULL AND rights_scope @> ARRAY['internal_storage']::TEXT[])
+  ),
+  CHECK (
     source_license <> 'permission'
     OR (
       rights_evidence_url IS NOT NULL
