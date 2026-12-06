@@ -11,6 +11,7 @@ const sources = [
   { name:"Federal Election Commission", detail:"Campaign finance filings and registered committees", url:"https://www.fec.gov/data/" },
   { name:"U.S. Census Bureau", detail:"Official state and congressional district geography", url:"https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" },
   { name:"State election offices", detail:"Candidate filing, ballot access and certified results", url:"https://www.usa.gov/voting" },
+  { name:"AAPOR standards", detail:"Poll methodology, sample disclosure and AI transparency", url:"https://aapor.org/standards-and-ethics/" },
 ];
 
 export default function ElectionCenter2028() {
@@ -56,7 +57,7 @@ export default function ElectionCenter2028() {
       <section className="ec-card" style={{padding:20,marginBottom:14}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
           <div><div className="ec-eyebrow">The verification desk</div><h2 style={{fontFamily:"Georgia,serif",fontWeight:500,fontSize:23,margin:"7px 0 4px"}}>From source to published poll.</h2><p className="ec-muted" style={{fontSize:12,lineHeight:1.6,margin:0,maxWidth:650}}>A poll is published only after its original release, election cycle, race, field dates and reported figures can be checked. Aggregator feeds help us discover records; they do not automatically make a record publishable.</p></div>
-          <a className="ec-source" href="https://agent.tinyfish.ai/research/01a247bc-9e6f-7b30-96de-889084884f8c" target="_blank" rel="noreferrer" style={{fontSize:11}}>Read source research ↗</a>
+          <a className="ec-source" href="https://aapor.org/standards-and-ethics/" target="_blank" rel="noreferrer" style={{fontSize:11}}>AAPOR methodology standard ↗</a>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginTop:17}} className="ec-metrics">
           {[["01 · DISCOVER","Find candidate records","Public feeds and pollster releases"],["02 · VERIFY","Check the original poll","Pollster, sponsor, dates and methodology"],["03 · PUBLISH","Keep a full audit trail","Corrections, attribution and cycle checks"]].map(([step,title,detail])=><div key={step} style={{padding:14,border:"1px solid "+C.line,borderRadius:11,background:C.panel}}><div className="ec-eyebrow">{step}</div><div style={{fontSize:13,fontWeight:650,marginTop:8}}>{title}</div><div className="ec-muted" style={{fontSize:11,lineHeight:1.5,marginTop:5}}>{detail}</div></div>)}
@@ -75,14 +76,14 @@ export default function ElectionCenter2028() {
           <div style={{minHeight:190,display:"grid",placeItems:"center",textAlign:"center",padding:20,border:"1px dashed rgba(145,160,183,.28)",borderRadius:12,background:"radial-gradient(ellipse at center,rgba(71,112,159,.10),transparent 68%)"}}>
             <div><div style={{width:46,height:46,margin:"0 auto 13px",borderRadius:14,display:"grid",placeItems:"center",background:C.panel2,color:C.gold,fontSize:21}}>⌖</div>
               <div style={{fontSize:14,fontWeight:650}}>Verified race map in preparation</div>
-              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"District boundaries will be added only after the official 121st Congress geography is confirmed.":office==="senate"?"State contests will appear when the 2028 seat roster, including special elections, is verified.":"National and state polling views will appear when qualifying public polls are available."}</p>
+              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"The 2026 Census geography is for the 120th Congress (CD120), not the 2028 House. District boundaries will be added only after the appropriate 121st Congress geography and state plans are confirmed.":office==="senate"?"State contests will appear when the 2028 seat roster, including special elections, is verified.":"National and state polling views will appear when qualifying public polls are available."}</p>
             </div>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,marginTop:14,color:C.faint,fontSize:10}}><span>Geography: {election.geography==="congressional_district"?"Congressional district":"State + national"}</span><span>Election day: {election.electionDay}</span></div>
         </div>
         <aside style={{display:"flex",flexDirection:"column",gap:14}}>
           <div className="ec-card" style={{padding:19}}><div className="ec-eyebrow">Data integrity</div><h3 style={{fontSize:16,margin:"8px 0 12px"}}>No numbers without sources.</h3>
-            {["Source-linked|Every poll must link to its original release.","Methodology visible|Field dates, sample and population shown when published.","Historical data separated|2026 results won't be mixed into 2028 polling."].map((v)=><div key={v} style={{display:"flex",gap:9,alignItems:"flex-start",padding:"10px 0",borderTop:"1px solid "+C.line}}><span style={{color:C.green}}>✓</span><div><div style={{fontSize:12,fontWeight:600}}>{v.split("|")[0]}</div><div className="ec-muted" style={{fontSize:11,marginTop:3}}>{v.split("|")[1]}</div></div></div>)}
+            {["Source-linked|Every poll must link to its original release.","Methodology visible|Field dates, sample and population shown when published.","Historical data separated|2026 results won't be mixed into 2028 polling.","AI disclosed|Synthetic or modelled responses are never presented as human polling."].map((v)=><div key={v} style={{display:"flex",gap:9,alignItems:"flex-start",padding:"10px 0",borderTop:"1px solid "+C.line}}><span style={{color:C.green}}>✓</span><div><div style={{fontSize:12,fontWeight:600}}>{v.split("|")[0]}</div><div className="ec-muted" style={{fontSize:11,marginTop:3}}>{v.split("|")[1]}</div></div></div>)}
           </div>
           <div className="ec-card" style={{padding:19}}><div className="ec-eyebrow">Reference data</div><h3 style={{fontSize:16,margin:"8px 0 7px"}}>Official sources</h3><p className="ec-muted" style={{fontSize:11,lineHeight:1.55,margin:"0 0 10px"}}>Primary references for committees, geography and ballot information.</p>
             {sources.map(source=><a key={source.name} className="ec-source" href={source.url} target="_blank" rel="noreferrer" style={{display:"block",padding:"9px 0",borderTop:"1px solid "+C.line}}><div style={{fontSize:12,fontWeight:650}}>{source.name} ↗</div><div className="ec-muted" style={{fontSize:10,marginTop:3}}>{source.detail}</div></a>)}
