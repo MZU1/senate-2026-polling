@@ -1,3 +1,16 @@
 node_modules/
 web/dist/
 web/.env.production
+
+# Local environment and Cloudflare Worker secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Terraform local state, plans and provider cache
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
