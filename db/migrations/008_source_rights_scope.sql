@@ -3,6 +3,7 @@
 -- their rights evidence and permitted scopes are reviewed and populated.
 ALTER TABLE polls
   ADD COLUMN IF NOT EXISTS rights_evidence_url TEXT,
+  ADD COLUMN IF NOT EXISTS rights_evidence_public_url TEXT,
   ADD COLUMN IF NOT EXISTS rights_scope TEXT[] NOT NULL DEFAULT '{}',
   ADD COLUMN IF NOT EXISTS permission_granted_at TIMESTAMPTZ;
 
@@ -18,6 +19,10 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'polls_rights_evidence_https_check') THEN
     ALTER TABLE polls ADD CONSTRAINT polls_rights_evidence_https_check
       CHECK (rights_evidence_url IS NULL OR rights_evidence_url ~ '^https://') NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'polls_rights_evidence_public_https_check') THEN
+    ALTER TABLE polls ADD CONSTRAINT polls_rights_evidence_public_https_check
+      CHECK (rights_evidence_public_url IS NULL OR rights_evidence_public_url ~ '^https://') NOT VALID;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'polls_permission_evidence_check') THEN
     ALTER TABLE polls ADD CONSTRAINT polls_permission_evidence_check
