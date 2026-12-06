@@ -45,6 +45,7 @@
 - [Source rights and automation audit](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-source-rights-and-automation-audit-2026-12-06.md) — source-by-source reuse and automation status.
 - [Pollster permission outreach template](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-outreach.md) — exact permission scope required before enabling automated collection or public reuse.
 - [Polling rights acceptance checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-rights-permission-acceptance-checklist.md) — field-by-field scope, evidence packet, decision matrix and source enablement gate.
+- [Source-specific permission email drafts](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-email-drafts.md) — tailored, unsent requests for SurveyUSA, Emerson and YouGov.
 
 ## 4. What is implemented
 
