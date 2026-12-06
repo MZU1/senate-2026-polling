@@ -68,4 +68,27 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 - [x] Reviewer console displays the synthetic warning banner.
 - [ ] Reviewer console is connected to a separate disposable staging database containing only synthetic records; not yet deployed or tested.
 - [ ] Screenshot/recording demonstrates the warning on every relevant screen and mobile width.
-\n\n## Application claim integrity\n\n- [x] Evidence-backed claim audit added: [grok-for-builders-application-claim-audit.md](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-claim-audit.md). It distinguishes implemented/tested claims from live-provider, staging, source-rights and production claims that remain prohibited.\n\n## Staging execution preparation\n\n- [x] Ordered staging preflight and acceptance execution sheet added: [staging-preflight-execution-sheet-2028.md](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md).\n- [x] Explicit stage boundaries, no-production-data rules, stop conditions, rollback sequence and evidence bundle documented.\n- [ ] Owner-approved staging provisioning and browser acceptance; not activated.\n- [ ] Separate owner approval and live synthetic xAI smoke test; not performed.\n
+
+
+## Application claim integrity
+
+- [x] Evidence-backed claim audit added: [grok-for-builders-application-claim-audit.md](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-claim-audit.md). It distinguishes implemented/tested claims from live-provider, staging, source-rights and production claims that remain prohibited.
+
+## Staging execution preparation
+
+- [x] Ordered staging preflight and acceptance execution sheet added: [staging-preflight-execution-sheet-2028.md](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-preflight-execution-sheet-2028.md).
+- [x] Explicit stage boundaries, no-production-data rules, stop conditions, rollback sequence and evidence bundle documented.
+- [ ] Owner-approved staging provisioning and browser acceptance; not activated.
+- [ ] Separate owner approval and live synthetic xAI smoke test; not performed.
+
+
+## Polling source-rights acceptance
+
+- [x] Source-specific rights audit documents the current manual/blocked decisions; no pollster is approved for scheduled automated ingestion.
+- [x] Permission outreach template remains a draft; no messages have been sent.
+- [x] New [polling rights acceptance checklist](polling-rights-permission-acceptance-checklist.md) distinguishes manual discovery, storage, public display, third-party Grok inference, model training and automation, with evidence and human-review gates.
+- [ ] Obtain written rights for at least one real poll source covering internal storage and third-party Grok inference.
+- [ ] Separately obtain public-display and automated-retrieval rights wherever those uses are intended.
+- [ ] Review the grant, enter exact scopes and evidence in the source-rights register, and test both allowed and denied paths before any source is enabled.
+
+No outreach, source activation, ingestion scheduling or permission-state change is performed by this documentation work.
