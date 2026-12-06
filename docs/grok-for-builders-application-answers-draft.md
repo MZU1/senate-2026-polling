@@ -62,7 +62,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
 - The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed.
 - Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
-- Source-specific reuse permissions remain unresolved for several pollsters. At least one real rights-cleared poll evidence example is still required before the application is recommended for submission.
+- The browser demo and model evaluation use fictional synthetic fixtures only. No real poll content is included or sent to Grok; source-specific reuse permissions remain unresolved for several pollsters and would be required before adding real poll evidence.
 - No production release or application submission has occurred.
 
 ## Useful links
