@@ -7,12 +7,13 @@
     "test": "test"
   },
   "scripts": {
-    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster",
+    "test": "npm run test:dedupe && npm run test:emerson && npm run test:emerson-extraction && npm run test:pipeline && npm run test:provenance && npm run test:validate && npm run test:weighting && npm run test:pollster-registry && npm run test:elections && npm run test:emerson-scope && npm run test:run-pass-scope && npm run test:run-pass-roster",
     "typecheck": "tsc --noEmit",
     "test:dedupe": "tsx test/dedupe.test.ts",
     "test:emerson": "tsx test/emerson.test.ts",
     "test:emerson-extraction": "tsx test/emerson-extraction.test.ts",
     "test:pipeline": "tsx test/pipeline.test.ts",
+    "test:provenance": "tsx test/provenance.test.ts",
     "test:validate": "tsx test/validate.test.ts",
     "test:weighting": "tsx test/weighting.test.ts",
     "test:pollster-registry": "tsx test/pollster-registry.test.ts",
