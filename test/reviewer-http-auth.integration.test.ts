@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import https from "node:https";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { Pool } from "pg";
 
 const port = 20_000 + (process.pid % 25_000);
 const baseUrl = `http://127.0.0.1:${port}`;
@@ -26,7 +27,7 @@ function makeToken(issuer: string): string {
 
 function startServer(env: NodeJS.ProcessEnv): ChildProcess {
   return spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "api/server.ts"], {
-    env: { ...process.env, ...env, PORT: String(port), DATABASE_URL: "", INGEST_SECRET: "" },
+    env: { ...process.env, ...env, PORT: String(port), DATABASE_URL: env.DATABASE_URL ?? "", INGEST_SECRET: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
@@ -103,6 +104,71 @@ async function main(): Promise<void> {
   const teamDomain = `localhost:${address.port}`;
   const issuer = `https://${teamDomain}`;
 
+  const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+  let databasePool: Pool | null = null;
+  let adminPool: Pool | null = null;
+  let scopedDatabaseUrl: string | undefined;
+  let schema: string | undefined;
+  if (testDatabaseUrl) {
+    schema = `review_http_${randomBytes(6).toString("hex")}`;
+    adminPool = new Pool({ connectionString: testDatabaseUrl, max: 2 });
+    const schemaAdmin = await adminPool.connect();
+    try { await schemaAdmin.query(`CREATE SCHEMA ${schema}`); }
+    finally { schemaAdmin.release(); }
+    const scopedUrl = new URL(testDatabaseUrl);
+    scopedUrl.searchParams.set("options", `-c search_path=${schema}`);
+    scopedDatabaseUrl = scopedUrl.toString();
+    databasePool = new Pool({ connectionString: scopedDatabaseUrl, max: 2 });
+    await databasePool.query(`
+      CREATE TABLE polls (
+        poll_id TEXT PRIMARY KEY, pollster_id TEXT NOT NULL, sponsor TEXT,
+        source_url TEXT NOT NULL, race_id TEXT NOT NULL, geographic_id TEXT NOT NULL,
+        field_start DATE, field_end DATE, published_at TIMESTAMPTZ,
+        sample_size INTEGER, population TEXT, margin_of_error NUMERIC,
+        methodology_note TEXT, undecided_share NUMERIC, other_share NUMERIC,
+        raw_excerpt TEXT, ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        ingestion_method TEXT, sample_method TEXT, sample_frame TEXT,
+        human_response_count INTEGER, ai_used BOOLEAN, ai_tasks TEXT, ai_oversight TEXT,
+        weighting_note TEXT, data_quality_note TEXT, limitations_note TEXT,
+        provider_id TEXT, provider_record_id TEXT, provider_source_url TEXT,
+        original_source_url TEXT, source_license TEXT, source_grade TEXT,
+        source_type TEXT, retrieved_at TIMESTAMPTZ, raw_payload_sha256 TEXT,
+        parser_version TEXT, review_status TEXT NOT NULL DEFAULT 'pending',
+        supersedes_poll_id TEXT
+      );
+      CREATE TABLE races (race_id TEXT NOT NULL, geographic_id TEXT NOT NULL, chamber TEXT NOT NULL,
+        PRIMARY KEY (race_id, geographic_id));
+      CREATE TABLE pollsters (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+      CREATE TABLE poll_candidates (poll_id TEXT NOT NULL REFERENCES polls(poll_id),
+        candidate_name TEXT NOT NULL, party TEXT NOT NULL, share NUMERIC NOT NULL);
+    `);
+    for (const migration of [
+      "db/migrations/004_poll_review_audit.sql",
+      "db/migrations/006_grok_claim_review.sql",
+      "db/migrations/007_verified_reviewer_identity.sql",
+    ]) {
+      await databasePool.query(readFileSync(migration, "utf8"));
+    }
+    await databasePool.query("INSERT INTO races (race_id, geographic_id, chamber) VALUES ('senate_2028_AZ','AZ','senate')");
+    await databasePool.query("INSERT INTO pollsters (id, name) VALUES ('synthetic_pollster','Synthetic Test Pollster')");
+    await databasePool.query(`
+      INSERT INTO polls
+        (poll_id,pollster_id,source_url,race_id,geographic_id,field_start,field_end,
+         published_at,sample_size,population,margin_of_error,methodology_note,
+         ingestion_method,sample_method,source_license,source_grade,source_type,review_status)
+      VALUES
+        ('poll_http_fixture','synthetic_pollster','https://source.example/poll',
+         'senate_2028_AZ','AZ','2028-01-02','2028-01-04','2028-01-05T12:00:00Z',
+         800,'likely_voters',3.5,'Synthetic HTTP reviewer integration fixture',
+         'manual','live_telephone','permission','A','direct_pollster_release','pending')
+    `);
+    await databasePool.query(`
+      INSERT INTO poll_candidates (poll_id,candidate_name,party,share) VALUES
+        ('poll_http_fixture','Fictional Democratic Candidate','D',48),
+        ('poll_http_fixture','Fictional Republican Candidate','R',46)
+    `);
+  }
+
   output = "";
   const authenticatedChild = startServer({
     ALLOWED_ORIGINS: "https://review.example.test",
@@ -111,13 +177,14 @@ async function main(): Promise<void> {
     REVIEWER_EMAILS: "reviewer@example.test",
     REVIEWER_SCHEMA_VERSION: "007",
     NODE_EXTRA_CA_CERTS: certPath,
+    ...(scopedDatabaseUrl ? { DATABASE_URL: scopedDatabaseUrl } : {}),
   });
   authenticatedChild.stdout?.on("data", chunk => { output += chunk.toString(); });
   authenticatedChild.stderr?.on("data", chunk => { output += chunk.toString(); });
 
   try {
     await waitForServer(authenticatedChild, () => output);
-    const noToken = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
+    const noToken = await fetch(`${baseUrl}/api/admin/polls/poll_http_fixture/review`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: "https://review.example.test" },
       body: JSON.stringify({ status: "approved", reason: "A valid reason for this review" }),
@@ -125,7 +192,16 @@ async function main(): Promise<void> {
     assert.equal(noToken.status, 401, "configured reviewer route must reject a missing Access assertion");
 
     const validToken = makeToken(issuer);
-    const authenticated = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
+    if (databasePool) {
+      const queue = await fetch(`${baseUrl}/api/admin/review-queue`, {
+        headers: { "cf-access-jwt-assertion": validToken },
+      });
+      assert.equal(queue.status, 200, `valid Access identity should read the private queue; child output: ${output}`);
+      const queueBody = await queue.json() as { reviewer: { email: string }; pending: Array<{ pollId: string }> };
+      assert.equal(queueBody.reviewer.email, "reviewer@example.test");
+      assert.deepEqual(queueBody.pending.map(row => row.pollId), ["poll_http_fixture"]);
+    }
+    const authenticated = await fetch(`${baseUrl}/api/admin/polls/poll_http_fixture/review`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -137,7 +213,7 @@ async function main(): Promise<void> {
     assert.equal(authenticated.status, 400, `valid signed JWT should pass HTTP auth and reach request validation before database access; got ${authenticated.status}; child output: ${output}`);
     assert.deepEqual(await authenticated.json(), { error: "A review reason between 12 and 1000 characters is required" });
 
-    const wrongOrigin = await fetch(`${baseUrl}/api/admin/polls/poll_test/review`, {
+    const wrongOrigin = await fetch(`${baseUrl}/api/admin/polls/poll_http_fixture/review`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -147,10 +223,40 @@ async function main(): Promise<void> {
       body: JSON.stringify({ status: "approved", reason: "A valid reason for this review" }),
     });
     assert.equal(wrongOrigin.status, 403, "valid JWT must not bypass the mutation origin allowlist");
+
+    if (databasePool && scopedDatabaseUrl) {
+      const approved = await fetch(`${baseUrl}/api/admin/polls/poll_http_fixture/review`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://review.example.test",
+          "cf-access-jwt-assertion": validToken,
+        },
+        body: JSON.stringify({ status: "approved", reason: "Verified synthetic source, methodology and rights for HTTP test." }),
+      });
+      assert.equal(approved.status, 200, `valid reviewer should complete a DB-backed decision; child output: ${output}`);
+      assert.deepEqual(await approved.json(), {
+        pollId: "poll_http_fixture", status: "approved", reviewedBy: "reviewer@example.test",
+      });
+      const stored = await databasePool.query(
+        `SELECT p.review_status, e.reviewer_subject, e.reviewer_email, e.reason
+         FROM polls p JOIN poll_review_events e USING (poll_id) WHERE p.poll_id='poll_http_fixture'`
+      );
+      assert.equal(stored.rows[0].review_status, "approved");
+      assert.equal(stored.rows[0].reviewer_subject, "test-reviewer-subject");
+      assert.equal(stored.rows[0].reviewer_email, "reviewer@example.test");
+      assert.equal(stored.rows[0].reason, "Verified synthetic source, methodology and rights for HTTP test.");
+      console.log("PASS - authenticated reviewer HTTP decision persists poll status and verified reviewer audit identity in isolated PostgreSQL");
+    }
     console.log("PASS - authenticated HTTP reviewer mutation validates a signed Cloudflare Access JWT, then enforces payload and Origin policy");
   } finally {
     await stopServer(authenticatedChild);
     await new Promise<void>(resolveClose => jwksServer.close(() => resolveClose()));
+    if (databasePool) await databasePool.end();
+    if (adminPool && schema) {
+      await adminPool.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+      await adminPool.end();
+    }
     rmSync(tlsDir, { recursive: true, force: true });
   }
 }
