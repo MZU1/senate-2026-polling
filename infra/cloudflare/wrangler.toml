@@ -1,0 +1,9 @@
+name = "election-center-api-gateway"
+main = "worker.ts"
+compatibility_date = "2026-12-06"
+workers_dev = false
+
+# Configure the production/staging API hostname route in the Cloudflare dashboard
+# only after the API origin has ORIGIN_GATE_ENABLED=true and the same secret is set.
+# Store ORIGIN_SHARED_SECRET with: wrangler secret put ORIGIN_SHARED_SECRET
+# Set API_ORIGIN with: wrangler secret/var configuration (HTTPS Render origin only).
