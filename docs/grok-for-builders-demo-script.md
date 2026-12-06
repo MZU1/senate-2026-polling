@@ -11,6 +11,7 @@
 - Do not display API keys, reviewer tokens, private reviewer email addresses, raw payloads or internal secrets.
 - Confirm the current Grok model and API behavior; do not imply a live API test if no project API key has been configured.
 - Make sure every on-screen record has an explicit provenance and rights status.
+- For a fixture-based demo build, set VITE_SYNTHETIC_REVIEW_MODE=true so the reviewer console displays the persistent SYNTHETIC TEST DATA — NOT REAL POLLING banner.
 - Keep production and public-release controls untouched.
 
 ## 0:00–0:35 — The problem
@@ -72,4 +73,5 @@
 - [Full CI run #435](https://github.com/MZU1/senate-2026-polling/actions/runs/47689961739)
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572)
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md)
+- [Synthetic staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md)
 - [Application brief](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-brief.md)
