@@ -6,7 +6,7 @@
 
 ## 1. Application positioning
 
-**One sentence:** U.S. Election Center 2028 uses Grok to turn a bounded set of eligible election evidence into source-cited briefings, while preserving provenance, source-rights controls and a separate human review gate before factual claims can be treated as approved.
+**One sentence:** U.S. Election Center 2028 implements a Grok integration designed to turn a bounded set of eligible election evidence into source-cited briefings, while preserving provenance, source-rights controls and a separate human review gate before factual claims can be treated as approved. Live provider behavior remains unverified.
 
 **Why it matters:** election information is fragmented and frequently mixed across polls, forecasts, candidate filings, ballot access rules and party calendars. The product keeps these categories separate and makes the evidence behind model-generated analysis inspectable.
 
