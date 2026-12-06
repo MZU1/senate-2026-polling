@@ -10,10 +10,15 @@ assert.equal(getStateElectionAuthority("DC")?.jurisdictionType, "district_of_col
 for (const authority of STATE_ELECTION_AUTHORITIES) {
   assert.ok(authority.url.startsWith("https://"), authority.abbreviation + " URL must use HTTPS");
   assert.ok(authority.directorySourceUrl.includes("fec.gov"));
-  assert.equal(authority.reviewStatus, "not_reviewed");
   assert.equal(authority.lastReviewed, "2026-12-06");
+  if (["TX", "FL", "VT", "MN"].includes(authority.abbreviation)) {
+    assert.equal(authority.reviewStatus, "2028_calendar_verified", authority.abbreviation + " must have an individually verified 2028 page");
+  } else {
+    assert.equal(authority.reviewStatus, "not_reviewed", authority.abbreviation + " must not be marked reviewed without page-level evidence");
+  }
 }
 console.log("PASS - all 50 states are represented");
 console.log("PASS - DC is represented separately from the 50 states");
 console.log("PASS - abbreviations are unique and lookup is case-insensitive");
-console.log("PASS - all entries retain FEC directory provenance and unverified status");
+console.log("PASS - all entries retain FEC directory provenance");
+console.log("PASS - exactly TX, FL, VT and MN have individually verified 2028 calendar pages");
