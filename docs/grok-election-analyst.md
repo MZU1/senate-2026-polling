@@ -53,7 +53,7 @@ npm run test:grok-analyst
 npm run typecheck
 ```
 
-The tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. The bounded in-memory API limiter has isolated tests for quotas, window resets, client isolation and key expiry. These are fixture tests; they do not call xAI.
+The Grok service tests mock the provider response and verify the Responses API request contract, `store: false`, the secret header, approved-record gate, licence gate, source-domain gate, question validation, provider rate-limit handling and citation matching. Separate tests cover request validation, allowed-origin policy and the bounded in-memory limiter. These are fixture/policy tests; they do not exercise the complete HTTP route or call xAI.
 
 ## Official provider references
 
@@ -63,7 +63,7 @@ The tests mock the provider response and verify the Responses API request contra
 
 ## Next steps
 
-1. Add server-route integration tests for request validation, per-IP limiting, CORS behavior, and no-evidence responses.
+1. Pure request-validation and CORS policy helpers now have fixture tests (`api/grok-request.ts`, `test/grok-request.test.ts`). Full HTTP route integration tests for per-IP limiting, database no-evidence responses and actual CORS response headers remain outstanding.
 2. Make verified poll citations clickable and add a semantic-support review step; ID matching alone does not verify that a source supports a claim.
 3. Replace the process-local rate limiter with a production-grade edge/API-gateway limit before public exposure.
 4. Add a controlled live integration test only after the owner supplies and explicitly authorizes use of an xAI API key.
