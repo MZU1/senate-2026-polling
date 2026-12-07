@@ -101,7 +101,7 @@ The following CI runs have completed successfully on the feature branch:
 | Staging safeguards, synthetic fixture and documentation updates | [Run #450](https://github.com/MZU1/senate-2026-polling/actions/runs/47694128419) |
 | Staging runbook and roadmap documentation CI | [Run #423](https://github.com/MZU1/senate-2026-polling/actions/runs/47688928253) |
 | Synthetic offline election UI fixtures, fixture-integrity tests, Worker header hardening, origin-gate tests, PostgreSQL 16 integration, reviewer HTTP workflow, TypeScript, dependency audits and frontend build | [Run #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) |
-| Headless Chromium offline synthetic browser acceptance, desktop/mobile screenshots, reviewer offline guard and browser video artifact | [Run #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) |
+| Headless Chromium offline synthetic browser acceptance, desktop/mobile screenshots, reviewer offline guard and browser video artifact | [Run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949) |
 | Later branch-head documentation verification after synthetic-demo isolation updates | [Run #47707626579](https://github.com/MZU1/senate-2026-polling/actions/runs/47707626579) |
 | Application packet refresh and latest pre-staging documentation checkpoint | [Run #47707991250](https://github.com/MZU1/senate-2026-polling/actions/runs/47707991250) |
 
@@ -134,7 +134,7 @@ Use only fictional fixtures in the browser demo. Never imply that a pending or r
 - Present reviewer/database safeguards through the passing PostgreSQL and signed-JWT reviewer HTTP CI evidence unless a synthetic-only reviewer workflow is separately run locally. The current reviewer console banner is not a data-isolation mechanism.
 - Recheck xAI model/API compatibility and application requirements immediately before submission.
 - Run the opt-in synthetic API smoke test and controlled evaluation only after the owner has approved configuring and using `XAI_API_KEY`.
-- Complete the human-scored evaluation and application claim/form review.
+- The network-free evaluation dry-run is covered by CI; live model scoring is optional and not a submission gate. Complete the narrated owner recording and signed-in form/claim review before submission.
 - Keep cloud staging, production deployment, public launch and live migrations separate from the application process; none is required for this local-first demo.
 
 ## 11. Grok for Builders program fit
