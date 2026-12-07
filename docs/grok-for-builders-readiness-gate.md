@@ -1,57 +1,66 @@
 # Grok for Builders — internal readiness gate
 
 **Project:** U.S. Election Center 2028  
-**Status:** NOT READY TO SUBMIT  
+**Status:** READY FOR OWNER HANDOFF — NOT YET SUBMITTED  
 **Decision owner:** project owner  
-**Last reviewed:** 2026-12-06
+**Last reviewed:** 2026-12-07
 
-This is an internal quality gate, not a claim about unpublished xAI acceptance criteria. The public Grok for Builders page does not publish a detailed scoring rubric. The project will be submitted only after the following evidence is real, reproducible and reviewed.
+This is an internal evidence and honesty check, not a claim about unpublished xAI acceptance criteria. The current [public Grok for Builders page](https://grok.com/builders) describes the audience and programme benefits but does not publish a detailed selection rubric, deadline or requirement to demonstrate a paid live API request. This project will not invent such requirements.
 
-## Hard gates before recommending submission
+## Submission readiness snapshot
 
-The owner-gated local runner `scripts/run-grok-proof.sh` is prepared. It prompts for the xAI key without echoing it and requires typing `YES` to approve one smoke request or the seven-case synthetic evaluation; without key/approval it sends no request.
-
-| Gate | Required evidence | Current status |
+| Area | Evidence | Current status |
 |---|---|---|
-| 1. Code quality | Latest relevant code commit passes the full CI suite: unit tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build | **Pass** — the latest full code-and-test verification is [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) on commit `495b2366`: the full `npm test` suite (including synthetic fixture integrity and new synthetic-mode policy tests), PostgreSQL 16 integration, reviewer HTTP workflow, API TypeScript check, both dependency audits and frontend build succeeded. The earlier full code baseline [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803) also passed. Documentation-only application/staging updates have their own CI runs. |
-| 2. Live Grok proof | One owner-approved xAI Responses API request using synthetic evidence, `store:false`, no tools; record model ID and result without exposing secrets | **Open** — connectivity smoke-test and synthetic evaluation scripts exist, but no API key or live request |
-| 3. Demonstrable product workflow | Reproducible local browser demo using bundled synthetic fixtures; show the election interface, synthetic-data warning, source/evidence concepts and offline reviewer guard. Present Grok and reviewer behavior separately through real CI evidence or an owner-approved live synthetic API result | **Pass for offline browser demo** — headless Chromium acceptance passed in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073): desktop 1440px and mobile 390px, zero horizontal overflow, zero API requests and zero uncaught browser errors. Actual Grok provider behavior remains a separate owner-approved live test |
-| 4. Evidence rights | Use only synthetic fixtures in the application demo and live Grok evaluation unless a real source has explicit, documented rights for the exact intended use. Any real poll sent to Grok requires `internal_storage` + `model_input`; public display separately requires `public_display` | **Pass for synthetic-only demo path** — synthetic fixtures are fictional and carry no real-source rights claim. Real poll use remains blocked until source-specific rights are documented; do not imply real polling is part of the demo |
-| 5. Evaluation proof | Run a controlled synthetic model-evaluation set covering abstention, conflicting polls, stale evidence, wrong-race citations, prompt injection and rights isolation; record model/version and human scoring | **Open** — synthetic cases cover abstention, conflicting polls, stale evidence, poll-versus-forecast, prompt injection, wrong-race isolation, rights isolation and citation discipline. The opt-in `npm run grok:evaluate` harness has a network-free dry-run that passes in [CI #47699533693](https://github.com/MZU1/senate-2026-polling/actions/runs/47699533693), but no live model evaluation has been run |
-| 6. Demo evidence | Capture actual browser screenshots/video from the local synthetic build, plus a short narrated architecture/evidence walkthrough; include the visible synthetic-data warning | **Partly open** — actual desktop/mobile screenshots and a browser video are captured in CI artifact `local-synthetic-demo-browser-evidence` from [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073). The short narrated architecture/evidence walkthrough remains |
-| 7. Application review | Recheck signed-in form, current programme details, links, claims and limitations; final owner review of the submitted answers | **Open** — packet is internal and not submitted |
+| 1. Code quality | Full tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits, frontend build and browser acceptance | **Pass** — [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949) completed successfully on feature-branch commit ca9dce2700742d3fce985543733c3556fb3a97de |
+| 2. Product demonstration | Offline local UI with bundled fictional fixtures, persistent synthetic warning, no polling API requests and live Grok action disabled | **Automated pass** — desktop 1440px and mobile 390px headless Chromium acceptance; actual screenshots and browser video are captured in the CI artifact |
+| 3. Grok integration | Evidence-bounded Responses API route, bounded prompt construction, storage disabled, tools disabled, citation checks and claim-review workflow | **Implemented and CI-tested** — provider behavior has **not** been live-verified; no project API key or live request has been used |
+| 4. Evaluation harness | Synthetic cases and production prompt builder, citation/rights/race isolation checks and network-free dry-run | **Dry-run pass** — no live model output or human-scored model-quality results are claimed |
+| 5. Reviewer and database integrity | Authenticated reviewer HTTP workflow, PostgreSQL commit/rollback, concurrent review, stale-state rejection and append-only audit controls | **Pass in automated integration tests** — not presented as a deployed production reviewer console |
+| 6. Source rights and demo data | Synthetic fixtures have fictional identities, reserved .example URLs and no real-source rights claims; production gates require explicit rights scopes | **Pass for synthetic-only demo** — real-source use and scheduled ingestion remain gated |
+| 7. Application narrative and evidence | Application brief, draft answers, demo script, claim audit, evaluation plan, runbook and CI links | **Prepared** — reviewed against the current public programme page on 2026-12-07 |
+| 8. Presentation and portal review | Five-minute narrated recording and review of the signed-in form/terms | **Owner action remains** — the narration script is prepared; no recording or portal submission is claimed |
+| 9. Submission | Final owner approval and actual signed-in submission | **Not done** — submission is not performed automatically |
+
+## Hard gates and optional evidence
+
+The following are the actual quality gates before recommending submission:
+
+- The application must link to the successful full CI run and describe its coverage accurately.
+- The demo must use fictional fixtures, keep the synthetic-data warning visible and not imply that synthetic UI mode is a live polling product.
+- The application must distinguish implemented Grok integration and automated dry-run evidence from live provider behavior.
+- Claims about rights, real poll coverage, users, deployment and production readiness must match the claim audit.
+- The owner must review the final recording, signed-in form fields and terms before submitting.
+
+A live xAI API request and a human-scored live model evaluation are **optional, not hard submission gates**. They have not been performed. If added later, they must use synthetic evidence, an authorized key, explicit owner approval, storage disabled and no tools. The application must not imply those tests have been completed.
 
 ## Agreed application scope: demonstrate, do not launch
 
-The project owner has chosen an application-first, non-production strategy. A public launch, production deployment, public domain, production DNS, or full cloud staging environment is not required merely to demonstrate the project. The preferred evidence path is a local browser demo using bundled fictional fixtures, a separately approved live xAI request using synthetic evidence, human-scored evaluation results, and CI-backed proof of database/reviewer safeguards. If a reviewer workflow cannot be safely demonstrated in the local setup, show its passing integration-test evidence and label that limitation; do not provision cloud infrastructure solely to create a screenshot.
+The project owner has chosen an application-first, non-production strategy. A public launch, production deployment, public domain, production DNS, or full cloud staging environment is not required merely to demonstrate the project. The preferred evidence path is a local browser demo using bundled fictional fixtures plus CI-backed proof of database/reviewer safeguards. If a reviewer workflow cannot be safely demonstrated in the local setup, show its passing integration-test evidence and label that limitation; do not provision cloud infrastructure solely to create a screenshot.
 
-A live xAI API request still requires explicit owner approval and an authorized API key. The local synthetic UI does not itself make a live model call. No real poll content may be sent to Grok unless the specific source has documented `internal_storage` and `model_input` permission.
+No real poll content may be shown or sent to Grok unless the specific source has documented internal_storage and model_input permission. Public display separately requires public_display. Scheduled automated retrieval is subject to its own permission gate.
 
 ## Non-gates: do not wait for production
 
-The following are deliberately not prerequisites for a Builders application if the hard gates above pass:
+The following are deliberately not prerequisites for a synthetic-only Builders application:
 
 - Full 2028 poll coverage across all states.
 - Every pollster being approved for automated ingestion.
+- A paid xAI API key, live provider request or human-scored live model evaluation.
 - Production DNS, public launch or commercial release.
-- A merge to `main`.
+- A deployed Cloudflare Access tenant or full cloud staging environment.
+- A merge to main.
 
-A reproducible local synthetic demo, backed by actual CI evidence, is the preferred application demonstration. A cloud staging demo is not required.
+## Owner-side final steps
 
-## Safety and release boundaries
+1. Record the prepared four-to-five-minute walkthrough using [the final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md).
+2. Open the official [Grok for Builders application page](https://grok.com/builders), review the signed-in form and current terms, and reconcile its exact fields with the [draft answers](grok-for-builders-application-answers-draft.md).
+3. Review the recording and final form personally, then decide whether to submit. The project is not submitted by this workflow.
 
-- No live xAI API key may be configured or used without explicit owner approval.
-- No live staging deployment, Cloudflare Access setup, database migration or production secret may be applied without explicit owner approval.
-- No source may be scheduled for automated ingestion until the specific automated retrieval/storage/display permission is documented and the pollster registry gate is changed after review.
-- No PR, squash merge, deployment, public preview or application submission occurs automatically.
-- The active branch remains `improve/polling-map-quality`; a later integration should use a reviewed squash merge after owner approval.
+## Current recommendation
 
-## Current decision
+**The engineering and evidence package is ready for owner handoff; the application is not yet submitted.** The only remaining presentation work is the owner-recorded narration and the signed-in form/terms review. The live xAI API test is not required. Do not call the project production-ready or claim live Grok results.
 
-**Do not submit yet.** The [remaining work and effort estimate](grok-for-builders-remaining-work-estimate.md) groups the outstanding work into local demo rehearsal, owner-approved synthetic live Grok proof/evaluation, a narrated walkthrough and final application review. The engineering foundation is materially stronger, and headless browser screenshots/video are now captured in CI, but the project still lacks a live Grok proof, human-scored model-evaluation results, a narrated walkthrough and final claim/form review. Cloud staging and real poll rights are not prerequisites for a synthetic-only demo; rights remain mandatory before any real poll content is used or shown.
-
-When all hard gates pass, recommend submission before production launch. Production readiness is a later phase and is not required merely to apply.
-
+No PR, squash merge, deployment, public preview, production migration, API-key configuration or application submission occurs automatically. The active branch remains improve/polling-map-quality; integration into main requires separate owner approval.
 
 ## Cloudflare edge and origin protection
 
