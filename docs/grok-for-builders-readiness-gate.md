@@ -82,11 +82,11 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 - [x] Election UI synthetic mode loads bundled fictional poll fixtures locally, skips the polling API and disables live Grok requests.
 - [x] Fixtures use fictional pollster/candidate names, reserved `.example` links, `SYNTHETIC_TEST_ONLY` status and no real rights scopes.
 - [x] Dedicated fixture-integrity test is part of `npm test` and passed in [CI #47707490803](https://github.com/MZU1/senate-2026-polling/actions/runs/47707490803).
-- [x] Synthetic-mode policy is extracted into pure helpers and covered by `test/synthetic-mode.test.ts`: environment parsing, API-fetch denial in synthetic mode, and Grok submission denial. The new test is part of `npm test` and passed in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
+- [x] Synthetic-mode policy is extracted into pure helpers and covered by `test/synthetic-mode.test.ts`: environment parsing, API-fetch denial in synthetic mode, and Grok submission denial. The new test is part of `npm test` and passed in [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 - [x] Reviewer console displays the synthetic warning banner.
 - [x] Reviewer console now short-circuits all API reads/writes, disables refresh/decisions and displays an explicit offline guard when synthetic mode is enabled. This is a client-side demo safeguard, not a live database-isolation claim.
 - [x] Headless Chromium acceptance verifies the reviewer route makes no API requests and does not imply the queue was checked; passed in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
-- [x] Headless Chromium screenshots demonstrate the synthetic warning on the election view at desktop/mobile widths and the explicit offline guard on the reviewer route; browser video is in the 90-day CI artifact [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
+- [x] Headless Chromium screenshots demonstrate the synthetic warning on the election view at desktop/mobile widths and the explicit offline guard on the reviewer route; browser video is in the 90-day CI artifact [#47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
 
 
 ## Application claim integrity
