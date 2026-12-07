@@ -27,17 +27,23 @@ Do not describe level 1 or 2 as level 3. The absence of a live provider call is 
 
 The latest full CI run is the primary link. Older links are supporting history, not substitutes for the latest run.
 
+## Interactive map implementation
+
+The state map uses state outlines derived from the `us-atlas` Census cartographic boundary dataset (2017 edition), redistributed under ISC. It includes the 50 states and DC; Alaska and Hawaii are inset. State geography is a locator layer, not a 2028 congressional district map. The component includes click/keyboard selection, zoom buttons, wheel zoom, drag pan, touch pinch zoom, reset and state quick-select controls. It displays poll counts only for matching supplied state/district geography IDs and never converts synthetic percentages into a partisan map colour.
+
 ## Visual evidence review
 
-The downloaded CI artifact was inspected: the 1440px desktop screenshot and 390px mobile screenshot both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The Senate overview's map panel visibly says that the verified race map is in preparation. Do not frame the map as a finished interactive feature.
+The downloaded CI artifact was inspected: the 1440px desktop screenshot and 390px mobile screenshot both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The interactive state map now renders all 50 states and DC from the Census-derived us-atlas state geometry. It supports state selection, keyboard access, wheel zoom, drag pan, touch pinch zoom, reset controls and a quick-select state strip. It uses neutral map fills: selection is highlighted, but no partisan lean or outcome is inferred. State-level poll counts are shown only when matching records are present; synthetic records are explicitly labelled. Congressional district boundaries remain intentionally absent pending confirmation of 121st Congress geography.
 
 ## Four-to-five-minute narrated walkthrough
 
-Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. The reviewed screenshots show a clear synthetic-data banner and a polished responsive dark interface. The Senate overview currently contains a map-preparation placeholder, so describe it as a map/verification area in preparation; do not claim that a complete interactive state map is implemented. Keep the synthetic warning visible whenever fixture data is on screen.
+The revised word-for-word voice-over is maintained in [the final narration script](grok-for-builders-final-voiceover-script.md). Use the generated companion narration file only as clearly disclosed synthetic narration, not as a human recording.
+
+Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. The reviewed screenshots show a clear synthetic-data banner and a polished responsive dark interface. The map is now an implemented interactive state-level map. Do not claim that congressional district or county-level maps are implemented; those remain gated on authoritative 121st Congress geography and validated source data. Keep the synthetic warning visible whenever fixture data is on screen.
 
 ### 0:00–0:40 — Product and problem
 
-**Show:** the election overview and President/Senate/House selector in the local synthetic build. Point out the Senate map-preparation panel and state clearly that the verified state map is still in preparation. Keep the persistent synthetic-data banner visible.
+**Show:** the election overview and President/Senate/House selector in the local synthetic build. Select Arizona, zoom in, pan, reset, then select New Hampshire. Show the selected-state details and the state quick-select strip. Explain that neutral fills avoid implying an unverified party advantage. Keep the persistent synthetic-data banner visible.
 
 **Narration:**
 
