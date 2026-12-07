@@ -19,25 +19,25 @@ Do not describe level 1 or 2 as level 3. The absence of a live provider call is 
 
 ## Evidence to use
 
-- **Latest full code/test and browser CI:** [run #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182), on branch commit fb29bb4d407b00076ac1b2563d451349af8e750f. The run passed.
+- **Latest full code/test and browser CI:** [run #47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082), on branch commit 1e7ce5bf645a0162dd7002c17b17edac35523649. The run passed.
 - **Browser demo evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Use its actual CI artifact for desktop/mobile screenshots, the reviewer offline-guard screenshot and a brief automated browser capture (about three seconds, not a narrated walkthrough). Check the artifact's expiry before relying on it; GitHub workflow artifacts are time-limited.
 - **Previous browser acceptance checkpoint:** [run #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
 - **Source-rights and prompt-injection verification:** [run #47698866015](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015).
 - **PostgreSQL and authenticated reviewer HTTP evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 
-The latest full CI run is the primary link. It passed the full test suite, type check, dependency audits, frontend build and Chromium browser acceptance, including state-map selection, zoom/reset, quick-select, desktop/mobile overflow, zero API requests and zero uncaught browser errors. Its 90-day artifact contains fresh desktop/mobile screenshots and a short browser capture. Older links are supporting history, not substitutes for the latest run.
+The latest full CI run is the primary link. It passed the full test suite, type check, dependency audits, frontend build and Chromium browser acceptance, including direct SVG-path state selection, zoom/reset, quick-select, desktop/mobile overflow, zero API requests and zero uncaught browser errors. Its 90-day artifact contains fresh desktop/mobile screenshots and a short browser capture. Older links are supporting history, not substitutes for the latest run.
 
 ## Interactive map implementation
 
-The state map uses state outlines derived from the `us-atlas` Census cartographic boundary dataset (2017 edition), redistributed under ISC. It includes the 50 states and DC; Alaska and Hawaii are inset. State geography is a locator layer, not a 2028 congressional district map. The component includes click/keyboard selection, zoom buttons, wheel zoom, drag pan, touch pinch zoom, reset and state quick-select controls. It displays poll counts only for matching supplied state/district geography IDs and never converts synthetic percentages into a partisan map colour.
+The state map uses state outlines derived from the `us-atlas` Census cartographic boundary dataset (2017 edition), redistributed under ISC. It includes the 50 states and DC; Alaska and Hawaii are inset. State geography is a locator layer, not a 2028 congressional district map. The component includes click/keyboard selection, zoom buttons, wheel zoom, drag pan, touch pinch zoom, reset and state quick-select controls. The latest browser acceptance explicitly clicks California and Arizona SVG paths and verifies the selected state changes. It displays poll counts only for matching supplied state/district geography IDs and never converts synthetic percentages into a partisan map colour.
 
 ## Visual evidence review
 
-The downloaded CI artifact from run #47773082182 was inspected: the 1440px desktop screenshot shows the full map and selected New Hampshire panel; the 390px mobile screenshot shows the responsive map and state quick-select strip. Both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The interactive state map now renders all 50 states and DC from the Census-derived us-atlas state geometry. It supports state selection, keyboard access, wheel zoom, drag pan, touch pinch zoom, reset controls and a quick-select state strip. It uses neutral map fills: selection is highlighted, but no partisan lean or outcome is inferred. State-level poll counts are shown only when matching records are present; synthetic records are explicitly labelled. Congressional district boundaries remain intentionally absent pending confirmation of 121st Congress geography.
+The downloaded CI artifact from run #47776178082 was inspected: the 1440px desktop screenshot shows the full map and selected New Hampshire panel; the 390px mobile screenshot shows the responsive map and state quick-select strip. Both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The interactive state map now renders all 50 states and DC from the Census-derived us-atlas state geometry. It supports state selection, keyboard access, wheel zoom, drag pan, touch pinch zoom, reset controls and a quick-select state strip. It uses neutral map fills: selection is highlighted, but no partisan lean or outcome is inferred. State-level poll counts are shown only when matching records are present; synthetic records are explicitly labelled. Congressional district boundaries remain intentionally absent pending confirmation of 121st Congress geography.
 
 ## Four-to-five-minute narrated walkthrough
 
-The word-for-word voice-over is maintained in [the final narration script](grok-for-builders-final-voiceover-script.md). A 4:52 English (US) synthetic text-to-speech MP3 has been generated and supplied alongside this handoff. It is a finished narration asset, but it must be disclosed as synthetic; it is not a human voice recording.
+The word-for-word voice-over is maintained in [the final narration script](grok-for-builders-final-voiceover-script.md). A 4:55 English (US) synthetic text-to-speech MP3 has been regenerated, normalized and supplied alongside this handoff. It is a finished narration asset, but it must be disclosed as synthetic; it is not a human voice recording.
 
 Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. The reviewed screenshots show a clear synthetic-data banner and a polished responsive dark interface. The map is now an implemented interactive state-level map. Do not claim that congressional district or county-level maps are implemented; those remain gated on authoritative 121st Congress geography and validated source data. Keep the synthetic warning visible whenever fixture data is on screen.
 
@@ -106,7 +106,7 @@ Use the actual local synthetic build for the product portion and the GitHub Acti
 - [ ] Keep the branch/commit and run ID visible in the evidence notes.
 - [ ] Do not show credentials, tokens, private reviewer data, secrets or private source-permission documents.
 - [ ] Do not add a mock Grok response and describe it as a real provider response.
-- [x] Generate and listen-check the 4:52 synthetic TTS narration MP3; it is supplied separately from the repository.
+- [x] Generate and listen-check the 4:55 synthetic TTS narration MP3; it is supplied separately from the repository.
 - [ ] Owner reviews the MP3 and confirms whether synthetic narration is acceptable for the application, or records a human voice-over instead.
 
 ## Final application form review
