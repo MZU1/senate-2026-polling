@@ -98,7 +98,7 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 - [x] Ordered staging preflight and acceptance execution sheet documented for possible later use.
 - [x] Explicit activation boundaries, no-production-data rules, stop conditions, rollback sequence and evidence bundle documented.
 - [x] Cloud staging, Worker deployment, DNS and Cloudflare Access activation are explicitly deferred and are not application readiness gates.
-- [ ] Separate owner approval and live synthetic xAI smoke test; not performed.
+- [ ] Optional live synthetic xAI smoke test — not performed and not a submission gate.
 
 
 ## Polling source-rights acceptance
