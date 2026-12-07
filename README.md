@@ -2,7 +2,7 @@
 
 An evidence-first U.S. election information project for the 2028 cycle. It combines polling records, election administration data and Grok-assisted analysis with explicit source provenance, use-rights controls and human review.
 
-> **Development status:** active development on `improve/polling-map-quality`. This is not a production election service. The application is not submitted to Grok for Builders; no live xAI API request has been made with a project key; no staging environment is active; and scheduled poll ingestion is disabled. The engineering/evidence package is prepared for owner handoff; the narrated demo recording and signed-in application form review remain.
+> **Development status:** active development on `improve/polling-map-quality`. This is not a production election service. The application is not submitted to Grok for Builders; no live xAI API request has been made with a project key; no staging environment is active; and scheduled poll ingestion is disabled. The engineering/evidence package is prepared for owner handoff; the generated synthetic voice-over and interactive state map are ready for owner review; the signed-in application form review remains.
 
 ## What the project is building
 
@@ -41,7 +41,7 @@ Key controls:
 - [Owner-approved synthetic Grok proof runner](scripts/run-grok-proof.sh) — local-only; prompts for a hidden xAI key and explicit cost approval before sending any request.
 ## Application demo plan
 
-Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Its 90-day artifact contains desktop/mobile screenshots, reviewer offline guard, browser video and the network-free evaluation report.
+Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182). Its 90-day artifact contains desktop/mobile screenshots of the interactive state map, reviewer offline guard, browser video and the network-free evaluation report.
 
 - [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
 
