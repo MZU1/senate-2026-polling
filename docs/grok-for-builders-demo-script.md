@@ -63,7 +63,7 @@
 **Show:** project roadmap and source-rights status, plus the explicit local-first/no-public-launch scope.
 
 **Say:**  
-“We are intentionally not claiming that every 2028 poll or state filing rule is already verified. Some sources remain discovery-only pending permission, and state-specific candidate-access records remain non-publishable until official guidance is confirmed. The next step is to finish the local demonstration, evaluate the Grok integration and finalize the application package. A public launch or production environment is a separate decision after any programme response.”
+“We are intentionally not claiming that every 2028 poll or state filing rule is already verified. Some sources remain discovery-only pending permission, and state-specific candidate-access records remain non-publishable until official guidance is confirmed. The integration is implemented and CI-tested; a live provider check is optional and has not been run. The remaining presentation actions are the owner-recorded narration and signed-in form review. A public launch or production environment is a separate decision after any programme response.”
 
 ## 4:40–5:00 — Why Grok for Builders
 
@@ -78,8 +78,8 @@
 
 ## Evidence links to show
 
-- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
-- [Latest full code/test, deterministic Grok dry-run and browser acceptance — CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
+- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
+- [Latest full code/test, deterministic Grok dry-run and browser acceptance — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
 - [Earlier full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
 - [Prompt-injection and rights-scope CI #669](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015)
@@ -106,3 +106,8 @@
 - [ ] Confirm no credentials, JWTs, cookies, database URLs, private rights documents or reviewer personal details appear.
 - [ ] Record the exact Git commit, CI run and build flags used for the demo.
 - [ ] Rehearse the full five-minute script once without recording; stop if any screen contradicts the stated status.
+
+
+## Final recording handoff
+
+Use the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md) for a timed narration that accurately separates implemented integration, automated CI evidence and unverified live provider behavior. The owner recording is not represented as complete until an actual recording exists.
