@@ -18,7 +18,7 @@ This is an internal evidence and honesty check, not a claim about unpublished xA
 | 5. Reviewer and database integrity | Authenticated reviewer HTTP workflow, PostgreSQL commit/rollback, concurrent review, stale-state rejection and append-only audit controls | **Pass in automated integration tests** — not presented as a deployed production reviewer console |
 | 6. Source rights and demo data | Synthetic fixtures have fictional identities, reserved .example URLs and no real-source rights claims; production gates require explicit rights scopes | **Pass for synthetic-only demo** — real-source use and scheduled ingestion remain gated |
 | 7. Application narrative and evidence | Application brief, draft answers, demo script, claim audit, evaluation plan, runbook and CI links | **Prepared** — reviewed against the current public programme page on 2026-12-07 |
-| 8. Presentation and portal review | Five-minute narrated recording and review of the signed-in form/terms | **Owner action remains** — the narration script is prepared; no recording or portal submission is claimed |
+| 8. Presentation and portal review | Interactive state map, final narration asset and review of signed-in form/terms | **Demo assets prepared** — map is implemented and a 4:52 synthetic TTS narration MP3 is generated; owner review and signed-in form/terms check remain |
 | 9. Submission | Final owner approval and actual signed-in submission | **Not done** — submission is not performed automatically |
 
 ## Hard gates and optional evidence
@@ -29,7 +29,7 @@ The following are the actual quality gates before recommending submission:
 - The demo must use fictional fixtures, keep the synthetic-data warning visible and not imply that synthetic UI mode is a live polling product.
 - The application must distinguish implemented Grok integration and automated dry-run evidence from live provider behavior.
 - Claims about rights, real poll coverage, users, deployment and production readiness must match the claim audit.
-- The owner must review the final recording, signed-in form fields and terms before submitting.
+- The owner must review the generated narration (or replace it with a human recording if preferred), signed-in form fields and terms before submitting.
 
 A live xAI API request and a human-scored live model evaluation are **optional, not hard submission gates**. They have not been performed. If added later, they must use synthetic evidence, an authorized key, explicit owner approval, storage disabled and no tools. The application must not imply those tests have been completed.
 
@@ -58,7 +58,7 @@ The following are deliberately not prerequisites for a synthetic-only Builders a
 
 ## Current recommendation
 
-**The engineering and evidence package is ready for owner handoff; the application is not yet submitted.** The only remaining presentation work is the owner-recorded narration and the signed-in form/terms review. The live xAI API test is not required. Do not call the project production-ready or claim live Grok results.
+**The engineering and evidence package is ready for owner handoff; the application is not yet submitted.** The interactive state map and a five-minute synthetic TTS narration asset are prepared. The remaining owner-side work is to review the narration and demo, then check the signed-in form/terms. The live xAI API test is not required. Do not call the project production-ready or claim live Grok results.
 
 No PR, squash merge, deployment, public preview, production migration, API-key configuration or application submission occurs automatically. The active branch remains improve/polling-map-quality; integration into main requires separate owner approval.
 
