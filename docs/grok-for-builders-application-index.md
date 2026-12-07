@@ -51,7 +51,7 @@ The project will be presented through a local browser demo using bundled fiction
 - [Staging and application-claim documentation checkpoint](https://github.com/MZU1/senate-2026-polling/actions/runs/47709610275) — passed on commit `6a66f4c7`, after the staging preflight and application claim audit were linked from the readiness gate.
 - [Polling rights acceptance checklist CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47709950646) — passed for the new field-level rights checklist.
 - [Source-specific permission drafts CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47710095480) — passed for the SurveyUSA, Emerson and YouGov draft requests.
-- The latest full code/test/browser verification for executable code revision ca9dce2700742d3fce985543733c3556fb3a97de is CI #47717070949, which passed. Subsequent changes to this packet are documentation-only and have their own final CI verification. The application packet is prepared; a narrated owner recording and signed-in form/terms review remain.
+- The previous full code/test/browser verification is CI #47717070949. The interactive state map and map browser-acceptance checks are now implemented on the current branch; their CI run is linked from the branch Actions history once complete. A five-minute synthetic TTS voice-over MP3 has been generated; it is disclosed as synthetic narration, not a human recording. The owner still needs to review the demo and signed-in form/terms.
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
@@ -103,7 +103,8 @@ Run `bash scripts/run-grok-proof.sh smoke` or `bash scripts/run-grok-proof.sh ev
 
 ## 7. Before submitting
 
-- [ ] Record the prepared narrated walkthrough using the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md), with the synthetic-data banner visible.
+- [x] Generate a five-minute synthetic TTS narration companion; review it against the [final voice-over script](grok-for-builders-final-voiceover-script.md). This is not a human recording.
+- [ ] Rehearse the interactive state map and review the final narration before using the demo.
 - [ ] Review the signed-in application form and current terms at the official [Grok for Builders page](https://grok.com/builders); verify the actual fields rather than assuming them.
 - [ ] Reconcile the final answers with the application claim audit; do not claim a live xAI request, live model results, real user adoption, production deployment or real poll coverage that has not been verified.
 - [ ] Verify the primary CI link points to a successful run and retrieve the actual screenshot/video artifact.
