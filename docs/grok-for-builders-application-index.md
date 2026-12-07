@@ -1,7 +1,7 @@
 # Grok for Builders — application evidence index
 
 **Project:** U.S. Election Center 2028  
-**Status:** internal application packet; not submitted  
+**Status:** application packet prepared for owner handoff; not submitted  
 **Working branch:** `improve/polling-map-quality`
 
 ## 1. Application positioning
@@ -19,8 +19,9 @@
 3. [Grok usage and feedback plan](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-usage-and-feedback-plan.md) — concrete API use, evaluation set, release gates and feedback loop.
 4. [Project roadmap](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/project-roadmap-2028.md) — completed engineering phases and remaining local demo/application work.
 5. [Grok model selection and evaluation](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-model-selection-and-evaluation.md) — why the current baseline stays `grok-4.7`, how candidate models are compared, and why tool-enabled research is kept separate.
-6. [Internal submission readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md) — explicit hard gates and the current no-submit decision.
-7. [Draft application answers](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-answers-draft.md) — prepared narrative for the signed-in form; not submitted.
+6. [Final demo and submission runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-final-demo-and-submission-runbook.md) — timed narration, CI evidence map and owner-side form checklist.
+7. [Internal submission readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md) — explicit hard gates and the current no-submit decision.
+8. [Draft application answers](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-application-answers-draft.md) — prepared narrative for the signed-in form; not submitted.
 
 ## Application claim audit
 
@@ -38,7 +39,7 @@ The project will be presented through a local browser demo using bundled fiction
 ## 4. Technical evidence
 
 - [Full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429) — all test suites, PostgreSQL 16 integration, DB-backed signed-JWT reviewer HTTP workflow, TypeScript, dependency audits and frontend build.
-- [Latest full CI plus headless Chromium synthetic demo acceptance](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) — passed against the actual Vite dev server: 1440px desktop and 390px mobile, zero horizontal overflow, zero polling/analyst/reviewer API requests and zero uncaught browser errors. The workflow artifact is retained for 90 days and contains desktop/mobile screenshots, reviewer offline-guard screenshot, browser video and network-free Grok evaluation dry-run JSON.
+- [Latest full CI plus headless Chromium synthetic demo acceptance](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949) — passed against the actual Vite dev server: 1440px desktop and 390px mobile, zero horizontal overflow, zero polling/analyst/reviewer API requests and zero uncaught browser errors. The workflow artifact is retained for 90 days and contains desktop/mobile screenshots, reviewer offline-guard screenshot, browser video and network-free Grok evaluation dry-run JSON.
 - [Latest follow-up CI #484](https://github.com/MZU1/senate-2026-polling/actions/runs/47695952245) — passed after marking the opt-in Grok API smoke-test script as a TypeScript module.
 - [Rights-scope integration CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865) — passed the full test suite, PostgreSQL 16 migrations 004/006/007/008, rights-evidence checks, reviewer HTTP integration, TypeScript, dependency audits and frontend build.
 - [Prompt-injection and model-rights CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015) — passed after adding adversarial source-metadata handling, private-rights-document isolation and explicit model-input scope checks.
@@ -50,7 +51,7 @@ The project will be presented through a local browser demo using bundled fiction
 - [Staging and application-claim documentation checkpoint](https://github.com/MZU1/senate-2026-polling/actions/runs/47709610275) — passed on commit `6a66f4c7`, after the staging preflight and application claim audit were linked from the readiness gate.
 - [Polling rights acceptance checklist CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47709950646) — passed for the new field-level rights checklist.
 - [Source-specific permission drafts CI](https://github.com/MZU1/senate-2026-polling/actions/runs/47710095480) — passed for the SurveyUSA, Emerson and YouGov draft requests.
-- Further documentation-only updates after these checkpoints have their own workflow runs; check their completion before describing the latest branch head as green.
+- The latest full branch-head verification is CI #47717070949, which passed. The application packet is prepared; a narrated owner recording and signed-in form/terms review remain.
 - [PostgreSQL Grok claim concurrency tests — run #421](https://github.com/MZU1/senate-2026-polling/actions/runs/47688859572) — same-race eligibility, stale/revoked citation and transaction-lock behavior.
 - [Staging acceptance fixture](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-acceptance-fixture-2028.md) — synthetic cases for provenance, licence, citation and reviewer integrity.
 - [Staging runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/staging-runbook-2028.md) — access policy, secrets, migrations, origin protection, rollback and go/no-go gates.
