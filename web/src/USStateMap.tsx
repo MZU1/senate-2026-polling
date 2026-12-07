@@ -9,7 +9,7 @@ const ABBR: Record<string,string> = {
 };
 const COLORS={base:"#17263B",hover:"#263B56",selected:"#D9A94F",stroke:"#40516A",ink:"#F1F4F8",muted:"#91A0B7",gold:"#E3B45B",blue:"#75A9D8"};
 export default function USStateMap({office,polls,synthetic}:{office:Office;polls:PublicPoll[];synthetic:boolean}) {
- const [selectedId,setSelectedId]=useState("AZ");
+ const [selectedId,setSelectedId]=useState("04");
  const [zoom,setZoom]=useState(1);
  const [pan,setPan]=useState({x:0,y:0});
  const [hovered,setHovered]=useState("");
@@ -27,12 +27,13 @@ export default function USStateMap({office,polls,synthetic}:{office:Office;polls
  const zoomBy=(factor:number)=>setZoom(z=>clamp(Number((z*factor).toFixed(2)),1,4));
  function onWheel(e:React.WheelEvent<SVGSVGElement>){e.preventDefault();zoomBy(e.deltaY<0?1.12:0.89);}
  function onPointerDown(e:React.PointerEvent<SVGSVGElement>){
+   if((e.target as Element).closest?.("[data-state-path]")) return;
    pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(pointers.current.size===2){
      const pts=[...pointers.current.values()];
      pinch.current={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom};
      drag.current=null;
-   } else if(pointers.current.size===1 && !(e.target as Element).closest?.("[data-state-path]")){
+   } else if(pointers.current.size===1){
      drag.current={x:e.clientX,y:e.clientY,panX:pan.x,panY:pan.y};
    }
    e.currentTarget.setPointerCapture(e.pointerId);
