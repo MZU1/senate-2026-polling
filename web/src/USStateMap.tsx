@@ -84,7 +84,7 @@ export default function USStateMap({office,polls,synthetic}:{office:Office;polls
            {US_STATE_SHAPES.map(s=><path key={s.id} data-state-path d={s.path} className={"state-shape"+(s.id===selectedId?" is-selected":"")} role="button" tabIndex={0} aria-label={s.name+", "+(ABBR[s.id]??"")} aria-pressed={s.id===selectedId} onClick={()=>setSelectedId(s.id)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelectedId(s.id);}if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();const i=US_STATE_SHAPES.findIndex(x=>x.id===s.id);setSelectedId(US_STATE_SHAPES[(i+1)%US_STATE_SHAPES.length].id);}}} onMouseEnter={()=>setHovered(s.id)} onMouseLeave={()=>setHovered("")}><title>{s.name} ({ABBR[s.id]})</title></path>)}
          </g>
        </svg>
-       <div style={{position:"absolute",left:12,bottom:10,fontSize:9,color:"#64748B",pointerEvents:"none"}}>Albers USA · State outlines · Not to scale for Alaska/Hawaii insets</div>
+       <div style={{position:"absolute",left:12,bottom:10,fontSize:9,color:"#64748B",pointerEvents:"none"}}>Source: Census cartographic boundaries (2017) · Albers USA · Alaska/Hawaii insets not to scale</div>
        {hovered&&<div style={{position:"absolute",top:10,left:12,padding:"6px 9px",border:"1px solid #34465F",borderRadius:7,background:"#101B2D",color:"#F1F4F8",fontSize:10,pointerEvents:"none"}}>{US_STATE_SHAPES.find(s=>s.id===hovered)?.name}</div>}
      </div>
      <aside className="state-detail" aria-live="polite" style={{borderLeft:"1px solid #24344B",padding:16,minHeight:360,background:"rgba(16,27,45,.68)"}}>
