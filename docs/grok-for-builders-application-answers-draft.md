@@ -1,7 +1,7 @@
 # Grok for Builders — draft application answers
 
 **Status:** internal working draft; not submitted.  
-**Use:** adapt these answers to the actual signed-in application form after the project passes the readiness gate.  
+**Use:** copy and adapt these answers to the actual signed-in application form after recording the narrated walkthrough and checking the current form fields and terms.  
 **Important:** this draft does not claim live production use, user adoption, completed model evaluation or a live xAI API test.
 
 ## Project name
@@ -58,12 +58,16 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 ## Current implementation status
 
 - Feature branch: `improve/polling-map-quality`.
-- Latest full CI passes the complete test suite, deterministic synthetic Grok evaluation dry-run, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits, frontend build and headless Chromium desktop/mobile browser acceptance ([run #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)). The workflow artifact contains screenshots, a browser video and the network-free Grok evaluation report, retained for 90 days.
-- The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key.
-- The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed. The offline synthetic browser demo has passed automated desktop/mobile acceptance; a narrated walkthrough remains to be recorded.
+- Latest full CI passes the complete test suite, deterministic synthetic Grok evaluation dry-run, PostgreSQL 16 integration, authenticated reviewer HTTP flow, TypeScript, dependency audits, frontend build and headless Chromium desktop/mobile browser acceptance ([run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)). The workflow artifact contains screenshots, a browser video and the network-free Grok evaluation report, retained for 90 days.
+- The xAI integration and live evaluation scripts are implemented, but no live API request has been made with a project key. Live provider verification and human-scored live model results are optional follow-up evidence, not prerequisites claimed by the application.
+- The application demonstration is intentionally local-first; no cloud staging or live Cloudflare Access browser walkthrough is required or claimed. The offline synthetic browser demo has passed automated desktop/mobile acceptance; the prepared narration remains to be recorded by the project owner.
 - Scheduled poll ingestion is disabled. No pollster is currently approved for automated retrieval.
 - The browser demo and model evaluation use fictional synthetic fixtures only. No real poll content is included or sent to Grok; source-specific reuse permissions remain unresolved for several pollsters and would be required before adding real poll evidence.
 - No production release or application submission has occurred.
+
+## Programme information checked on 2026-12-07
+
+The official [Grok for Builders page](https://grok.com/builders) describes the programme as intended for developers and open-source maintainers building with Grok. It lists early access to new models/features, an Ultra subscription and a direct line to the Grok team. It does not publish a detailed selection rubric, deadline or requirement to complete a paid live API test. The application must not claim or infer unpublished selection criteria.
 
 ## Useful links
 
@@ -73,6 +77,7 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - [Demo architecture and evidence map](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-architecture.md)
 - [Owner-approved local Grok proof runner](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/scripts/run-grok-proof.sh)
 - [Human evaluation scorecard template](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-evaluation-human-review-scorecard-template.md)
+- [Final demo and submission runbook](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-final-demo-and-submission-runbook.md)
 - [Local synthetic demo recording checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/local-synthetic-demo-recording-checklist.md)
 - [Demo script](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-demo-script.md)
 - [Internal readiness gate](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/grok-for-builders-readiness-gate.md)
@@ -80,4 +85,4 @@ The project will maintain a versioned synthetic evaluation set and, once permitt
 - [Polling rights acceptance checklist](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/polling-rights-permission-acceptance-checklist.md)
 - [Source-specific permission email drafts](https://github.com/MZU1/senate-2026-polling/blob/improve/polling-map-quality/docs/pollster-permission-email-drafts.md)
 
-**Submission rule:** do not submit until the internal readiness gate passes and the project owner approves the final application answers.
+**Submission rule:** the technical evidence package is ready for owner handoff. Submit only after the owner has reviewed the narrated recording, checked the signed-in form and terms, and personally approved the final answers. This draft is not submitted.
