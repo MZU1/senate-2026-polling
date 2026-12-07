@@ -8,9 +8,9 @@
 
 ## Executive estimate
 
-The core product architecture, security controls, database integration tests, source-rights enforcement, offline synthetic demo and application narrative are implemented and covered by CI. The latest full verification, including desktop/mobile browser acceptance, passed in [CI #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182).
+The core product architecture, security controls, database integration tests, source-rights enforcement, offline synthetic demo and application narrative are implemented and covered by CI. The latest full verification, including desktop/mobile browser acceptance, passed in [CI #47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082).
 
-The remaining owner-side work is approximately **30–45 focused minutes**, mainly to listen to/review the supplied 4:52 synthetic narration, rehearse the interactive map, and personally review the signed-in application form and terms. This is an estimate, not a time promise.
+The remaining owner-side work is approximately **30–45 focused minutes**, mainly to listen to/review the supplied 4:55 synthetic narration, rehearse the interactive map, and personally review the signed-in application form and terms. This is an estimate, not a time promise.
 
 A live xAI API key, paid request and human-scored live model evaluation are optional. They are not hard application gates. No key is configured; no live request has been made; no live model-quality score is claimed.
 
@@ -32,7 +32,7 @@ External source-rights clearance may take longer, but it is not on the critical 
 
 | # | Action | Estimate | What counts as complete |
 |---|---|---:|---|
-| 1 | Review final demo and narration | 10–15 min | Listen to the supplied 4:52 synthetic TTS asset, rehearse state selection/zoom/pan and confirm the synthetic-data warning remains visible |
+| 1 | Review final demo and narration | 10–15 min | Listen to the supplied 4:55 synthetic TTS asset, rehearse state selection/zoom/pan and confirm the synthetic-data warning remains visible |
 | 2 | Signed-in application form review | 10–15 min | Current fields and terms are checked; every answer is reconciled with the claim audit; no unsupported claim is added |
 | 3 | Submission decision | 5 min | The owner personally decides whether to submit; application remains unsubmitted until that action |
 
