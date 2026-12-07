@@ -28,7 +28,9 @@ For both desktop and a mobile viewport:
 - [x] Landing/election view renders without uncaught browser errors in CI.
 - [x] Synthetic-data warning remains visible at tested desktop and mobile widths.
 - [x] Election selector changes the visible Senate context in CI.
-- [ ] A full interactive state map is not yet demonstrated; the Senate map panel is labelled as in preparation. Do not present it as a finished map feature.
+- [x] Interactive 50-state + DC map rendered with keyboard/click selection, zoom, pan, reset, pinch gestures and quick state selection.
+- [x] Map colours are neutral and no partisan rating is inferred; Senate state context is shown without claiming certified ballot status.
+- [ ] House district/county maps remain out of scope until 121st Congress boundaries and official plans are confirmed.
 - [x] Selecting the Senate race updates the visible synthetic context correctly in CI.
 - [x] Poll cards retain their synthetic fixture labels in CI.
 - [ ] No real polling, forecast or candidate result is implied.
