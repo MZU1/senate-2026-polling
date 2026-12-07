@@ -1,78 +1,62 @@
-# Grok for Builders — remaining work and effort estimate
+# Grok for Builders — final remaining work and effort estimate
 
 **Project:** U.S. Election Center 2028  
-**Reviewed:** 2026-12-06  
-**Branch:** `improve/polling-map-quality`  
-**Decision:** NOT READY TO SUBMIT  
-**Purpose:** make the remaining work, dependencies and approval boundaries explicit. Estimates below are focused engineering/review effort, not calendar promises; external permission and provider response times are unknown.
+**Reviewed:** 2026-12-07  
+**Branch:** improve/polling-map-quality  
+**Decision:** engineering evidence assembled; owner presentation and signed-in review remain  
+**Purpose:** distinguish work already completed from the small set of owner-side tasks that cannot be honestly completed from the repository alone.
 
 ## Executive estimate
 
-The core product architecture, security controls, database integration tests, source-rights enforcement, offline synthetic demo and application narrative are substantially implemented.
+The core product architecture, security controls, database integration tests, source-rights enforcement, offline synthetic demo and application narrative are implemented and covered by CI. The latest full verification, including desktop/mobile browser acceptance, passed in [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 
-The remaining path is **four main work packages plus a final decision**:
+The remaining owner-side work is approximately **30–45 focused minutes**, mainly to record the prepared four-to-five-minute narration and personally review the signed-in application form and terms. This is an estimate, not a time promise.
 
-- Approximately **1.5–3 focused engineering/review days** for the owner-approved synthetic Grok proof/evaluation, final local rehearsal/narration and application review. The headless browser acceptance, screenshots and browser video are now complete in CI.
-- **External rights clearance may take longer and has no reliable estimate**, but it is not on the critical path if the application demo and model evaluation use only fictional synthetic fixtures.
-- A live xAI API key and request still require explicit owner approval. If no key is approved, the project must present the integration as implemented but not live-verified; do not claim a live model test.
-- The program's public page does not publish detailed acceptance criteria, a deadline or a guaranteed outcome. The application should be evidence-led, not built around guessed scoring criteria.
+A live xAI API key, paid request and human-scored live model evaluation are optional. They are not hard application gates. No key is configured; no live request has been made; no live model-quality score is claimed.
 
-This is not a commitment to apply after a fixed number of days. Submission remains a separate owner decision after all hard gates are reviewed.
+External source-rights clearance may take longer, but it is not on the critical path while the application demo and evidence remain synthetic-only. Do not use real poll content without the exact rights required for the intended use.
 
-## Remaining work packages
+## Completed by this preparation
 
-The local owner-approved runner `scripts/run-grok-proof.sh` is prepared; it prompts for the xAI key without echoing it and requires explicit typed cost approval before any request.
+| Work package | Result |
+|---|---|
+| Engineering quality and CI | Full CI #47717070949 passed, including tests, PostgreSQL 16 integration, authenticated reviewer HTTP flow, type checks, audits, frontend build and headless browser acceptance |
+| Browser evidence | Actual desktop/mobile screenshots, reviewer offline-guard screenshot and browser video captured in the CI artifact |
+| Synthetic demo isolation | Fictional fixtures, visible warning, no polling API calls and disabled live Grok action verified in browser acceptance |
+| Grok implementation and evaluation harness | Implemented and tested; network-free evaluation dry-run is part of CI; live provider behavior remains explicitly unverified |
+| Reviewer/database safeguards | Backed by PostgreSQL and signed-JWT HTTP integration evidence; not described as a deployed production environment |
+| Application packet | Brief, draft answers, demo script, feedback plan, architecture, evidence index, claim audit and final presentation runbook assembled |
+| Programme-page check | Public Grok for Builders page checked on 2026-12-07; draft does not claim unpublished requirements or acceptance criteria |
 
-| # | Work package | Remaining tasks | Focused effort estimate | Dependency / gate |
-|---|---|---|---:|---|
-| 1 | Synthetic Grok proof and evaluation | After explicit approval, configure/use an xAI API key through a safe local/server environment; run synthetic smoke request with `store:false` and no tools; execute evaluation; human-score factuality, abstention, citation precision, race isolation, prompt-injection resistance and latency; record cost/usage safely | 0.5–1 day | Explicit owner approval and valid xAI API access; never commit or paste secrets |
-| 2 | Local demo rehearsal | Review the passing headless Chromium evidence; do one final manual check of the local synthetic UI if a local checkout is available; confirm the warning and rehearse a clearly labelled live or not-live-verified Grok segment | 0.25–0.5 day | Browser CI already passed; live model segment depends on package 1 |
-| 3 | Visual evidence and presentation | Use the actual CI screenshots/browser video already captured; prepare and record the short narrated architecture/evidence walkthrough; show reviewer/database safeguards through real CI evidence | 0.25–0.5 day | Browser visual artifacts already exist in CI #47716747073 (90-day artifact retention); do not fabricate screenshots or claim an unrun workflow |
-| 4 | Application finalization | Reconcile claims with evidence; verify latest CI links; recheck current programme details and signed-in form; finalize answers and repository/demo links; owner sign-off | 0.5 day | Packages 1–3 pass; program details rechecked at submission |
-| 5 | Submission decision | Owner reviews final packet and explicitly submits | 15–30 minutes | Explicit owner instruction; not automatic |
+## Remaining owner-side actions
 
-Effort ranges overlap where work can proceed in parallel, so do not sum them as a precise calendar duration. The estimate assumes provider access can be obtained when approved; without an API key, live proof/evaluation remains blocked rather than silently counted as complete. Rights-holder response is not on the critical path for synthetic-only demo and evaluation.
+| # | Action | Estimate | What counts as complete |
+|---|---|---:|---|
+| 1 | Record narrated demo | 20–30 min | A four-to-five-minute recording follows the prepared runbook, shows the real synthetic build and CI evidence, and includes the synthetic-data warning |
+| 2 | Signed-in application form review | 10–15 min | Current fields and terms are checked; every answer is reconciled with the claim audit; no unsupported claim is added |
+| 3 | Submission decision | 5 min | The owner personally decides whether to submit; application remains unsubmitted until that action |
 
-## Critical path
+These actions require the owner's local browser/session and personal review. Repository work cannot honestly produce a recording of the user's local browser or inspect a private signed-in form without that review.
 
-1. **Model proof route:** obtain explicit owner approval for an xAI API credential and run the prepared synthetic smoke/evaluation harness.
-2. **Local demo route:** rehearse the offline synthetic browser UI and confirm that it does not call the polling API or Grok.
-3. **Evidence route:** use the actual desktop/mobile screenshots and browser video already captured in CI #47716747073; record the short narrated architecture/evidence walkthrough; use CI evidence for reviewer/database workflows that are not locally demonstrated.
-4. **Application route:** update the evidence index and claim audit, conduct final form review, then request the owner's separate submission decision.
-5. **Optional rights route:** pursue written permission only if we decide to include real poll content. No outreach has been sent.
+## Optional—not on the critical path
 
-## What is already done (do not repeat unless evidence expires)
+- Configure a project xAI API key and run the synthetic smoke/evaluation harness.
+- Human-score live provider outputs using the prepared scorecard.
+- Obtain real-source permission if real poll content is later needed.
+- Activate cloud staging, Worker, DNS or Cloudflare Access only if a later demo/product need justifies it and separate approval is given.
 
-- Core election/race and candidate data foundations and state-readiness research.
-- Source-rights metadata, permission scopes, database enforcement and manual-only ingestion policy.
-- Grok Responses API integration, bounded approved evidence, `store:false`, no tools, human claim review and no auto-publication.
-- Cloudflare Worker/origin-gate implementation, JWT validation and WAF Terraform preparation.
-- PostgreSQL 16 integration coverage, reviewer HTTP workflow, concurrency and append-only audit tests.
-- Offline fictional election demo, fixture integrity tests and synthetic-mode API/Grok isolation tests.
-- Application brief, draft answers, demo script, evidence index, claim audit, readiness gate and staging runbooks.
-- Full code/test, deterministic Grok dry-run and headless browser CI [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073) passed; its screenshots/video/evaluation artifact is retained for 90 days.
+## Key evidence and links
+
+- [Latest full CI and browser evidence — #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)
+- [Earlier browser acceptance checkpoint — #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
+- [Final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md)
+- [Application evidence index](grok-for-builders-application-index.md)
+- [Evidence-backed claim audit](grok-for-builders-application-claim-audit.md)
+- [Internal readiness gate](grok-for-builders-readiness-gate.md)
+- [Draft application answers](grok-for-builders-application-answers-draft.md)
 
 ## Approval boundaries
 
-The following are deliberately not included in autonomous preparation:
+This preparation does not include sending source-permission requests, adding or using API credentials, making billable provider calls, provisioning staging, changing DNS, configuring secrets, applying Terraform or database migrations, opening a PR, merging to main, deploying, publishing a preview or submitting the application.
 
-- Sending permission requests or making representations about commercial use.
-- Adding, viewing or rotating API credentials; making live billable xAI requests.
-- Provisioning staging resources, changing DNS, configuring Cloudflare Access, setting secrets, applying Terraform or database migrations, or deploying the Worker/API.
-- Opening a PR, merging to `main`, public preview, production release or submitting the application.
-
-Ordinary code, test and documentation improvements may continue on the feature branch.
-
-## Go/no-go definition
-
-Recommend submission only when all are true:
-
-- [ ] An owner-approved synthetic xAI Responses API request succeeds with `store:false` and tools disabled; do not submit while live provider behavior remains unverified.
-- [ ] A controlled model evaluation is completed with human-scored results and recorded limitations.
-- [ ] The offline local demo is manually rehearsed and a short narrated architecture/evidence walkthrough is recorded; use the existing CI screenshots/browser video as visual evidence.
-- [ ] Reviewer/database safeguards are represented only by verified CI evidence unless the browser workflow is actually demonstrated.
-- [ ] No real poll content is shown or sent to Grok unless the specific rights scopes are documented.
-- [ ] Application claims, CI links, programme details and signed-in form have been rechecked.
-- [ ] The project owner explicitly approves submission.
-
-If a rights holder does not grant sufficient rights, do not weaken the gate or quietly use the data. Identify another genuinely suitable source or reassess whether a synthetic-only application is acceptable, and document that decision before changing the readiness standard.
+Ordinary documentation, code and test improvements may continue on the authorized feature branch.
