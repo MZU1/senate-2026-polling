@@ -1,7 +1,7 @@
 # Local synthetic demo — rehearsal and recording checklist
 
 **Project:** U.S. Election Center 2028  
-**Status:** headless Chromium browser acceptance passed in CI #47716747073; manual narrated walkthrough remains open  
+**Status:** headless Chromium browser acceptance and screenshots/video reviewed from CI #47717070949; manual narrated walkthrough remains an owner-side action  
 **Scope:** local-only, fictional fixtures; no public deployment or cloud staging required
 
 ## Purpose
@@ -21,13 +21,14 @@ Create a short, reproducible product demonstration for the Grok for Builders app
 
 ## 2. Browser acceptance — desktop and mobile
 
-The CI workflow runs a pinned headless Chromium acceptance script against the actual Vite dev server in offline synthetic mode. This passed in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073): desktop 1440×1000 with a 1440px document width; mobile 390×844 with a 390px document width; zero API requests and zero uncaught browser errors. The test verifies the warning, synthetic poll labels, disabled Grok action, Senate tab interaction and reviewer-route offline guard. The workflow artifact (retained for 90 days) contains desktop/mobile screenshots, a reviewer offline-guard screenshot, a short browser video and the network-free Grok evaluation dry-run JSON. This is automated CI browser evidence, not a manual narrated recording.
+The CI workflow runs a pinned headless Chromium acceptance script against the actual Vite dev server in offline synthetic mode. This passed in [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073): desktop 1440×1000 with a 1440px document width; mobile 390×844 with a 390px document width; zero API requests and zero uncaught browser errors. The test verifies the warning, synthetic poll labels, disabled Grok action, Senate tab interaction and reviewer-route offline guard. The workflow artifact (retained for 90 days) contains desktop/mobile screenshots, a reviewer offline-guard screenshot, a short browser video and the network-free Grok evaluation dry-run JSON. This is automated CI browser evidence, not a manual narrated recording.
 
 For both desktop and a mobile viewport:
 
 - [x] Landing/election view renders without uncaught browser errors in CI.
 - [x] Synthetic-data warning remains visible at tested desktop and mobile widths.
-- [ ] Election selector and map/navigation controls remain usable.
+- [x] Election selector changes the visible Senate context in CI.
+- [ ] A full interactive state map is not yet demonstrated; the Senate map panel is labelled as in preparation. Do not present it as a finished map feature.
 - [x] Selecting the Senate race updates the visible synthetic context correctly in CI.
 - [x] Poll cards retain their synthetic fixture labels in CI.
 - [ ] No real polling, forecast or candidate result is implied.
