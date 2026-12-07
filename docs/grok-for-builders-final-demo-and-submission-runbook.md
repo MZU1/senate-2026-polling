@@ -20,20 +20,24 @@ Do not describe level 1 or 2 as level 3. The absence of a live provider call is 
 ## Evidence to use
 
 - **Latest full code/test and browser CI:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949), on branch commit ca9dce2700742d3fce985543733c3556fb3a97de. The run passed.
-- **Browser demo evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Use its actual CI artifact for desktop/mobile screenshots, the reviewer offline-guard screenshot and browser video. Check the artifact's expiry before relying on it; GitHub workflow artifacts are time-limited.
+- **Browser demo evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Use its actual CI artifact for desktop/mobile screenshots, the reviewer offline-guard screenshot and a brief automated browser capture (about three seconds, not a narrated walkthrough). Check the artifact's expiry before relying on it; GitHub workflow artifacts are time-limited.
 - **Previous browser acceptance checkpoint:** [run #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
 - **Source-rights and prompt-injection verification:** [run #47698866015](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015).
 - **PostgreSQL and authenticated reviewer HTTP evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 
 The latest full CI run is the primary link. Older links are supporting history, not substitutes for the latest run.
 
+## Visual evidence review
+
+The downloaded CI artifact was inspected: the 1440px desktop screenshot and 390px mobile screenshot both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The Senate overview's map panel visibly says that the verified race map is in preparation. Do not frame the map as a finished interactive feature.
+
 ## Four-to-five-minute narrated walkthrough
 
-Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. Keep the synthetic warning visible whenever fixture data is on screen.
+Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. The reviewed screenshots show a clear synthetic-data banner and a polished responsive dark interface. The Senate overview currently contains a map-preparation placeholder, so describe it as a map/verification area in preparation; do not claim that a complete interactive state map is implemented. Keep the synthetic warning visible whenever fixture data is on screen.
 
 ### 0:00–0:40 — Product and problem
 
-**Show:** election map/navigation in the local synthetic build. Keep the persistent synthetic-data banner visible.
+**Show:** the election overview and President/Senate/House selector in the local synthetic build. Point out the Senate map-preparation panel and state clearly that the verified state map is still in preparation. Keep the persistent synthetic-data banner visible.
 
 **Narration:**
 
