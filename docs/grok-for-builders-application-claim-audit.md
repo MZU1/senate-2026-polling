@@ -48,9 +48,9 @@
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
 - [x] Network-free evaluation dry-run is covered by CI.
 - [ ] Optional live model evaluation and human scoring; not required for the synthetic-only Builders application package and not claimed as completed.
-- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a manual narrated walkthrough remains an owner-side recording action.
+- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949); a manual narrated walkthrough remains an owner-side recording action.
 - [x] Reviewer offline guard is verified in headless browser acceptance [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
-- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a narrated application walkthrough remains an owner-side recording action.
+- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a narrated application walkthrough remains an owner-side recording action.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
 ## 4. CI evidence baseline
