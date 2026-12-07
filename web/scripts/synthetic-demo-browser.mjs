@@ -63,6 +63,14 @@ try {
   await arizona.click();
   assert.equal(await arizona.getAttribute("aria-pressed"), "true", "Arizona should become the selected state");
   await page.getByText("Arizona", { exact: true }).last().waitFor();
+  // Verify a geographic SVG path click changes selection (not just the shortcut controls).
+  const californiaPath = page.locator('[data-state-path][aria-label="California, CA"]');
+  await californiaPath.click();
+  assert.equal(await californiaPath.getAttribute("aria-pressed"), "true", "Clicking California on the map should select it");
+  assert.equal(await arizona.getAttribute("aria-pressed"), "false", "Selecting California on the map should deselect Arizona");
+  const arizonaPath = page.locator('[data-state-path][aria-label="Arizona, AZ"]');
+  await arizonaPath.click();
+  assert.equal(await arizonaPath.getAttribute("aria-pressed"), "true", "Clicking Arizona on the map should select it again");
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   await zoomIn.click();
   assert.match(await page.locator(".usc-map svg g").getAttribute("transform"), /scale\(1\.22\)/, "Zoom button should change map scale");
