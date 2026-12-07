@@ -78,7 +78,7 @@
 
 ## Evidence links to show
 
-- [Headless Chromium local synthetic demo screenshots and brief browser capture — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)
+- [Headless Chromium local synthetic demo screenshots and browser acceptance of the interactive state map — latest CI run pending](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)
 - [Latest full code/test, deterministic Grok dry-run and browser acceptance — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
 - [Earlier full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
@@ -110,4 +110,4 @@
 
 ## Final recording handoff
 
-Use the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md) for a timed narration that accurately separates implemented integration, automated CI evidence and unverified live provider behavior. The owner recording is not represented as complete until an actual recording exists.
+Use the [final voice-over script](grok-for-builders-final-voiceover-script.md) and its generated five-minute companion narration, plus the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md) for a timed narration that accurately separates implemented integration, automated CI evidence and unverified live provider behavior. The owner recording is not represented as complete until an actual recording exists.
