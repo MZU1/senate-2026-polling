@@ -11,14 +11,14 @@ This is an internal evidence and honesty check, not a claim about unpublished xA
 
 | Area | Evidence | Current status |
 |---|---|---|
-| 1. Code quality | Full tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits, frontend build and browser acceptance | **Pass** — [CI #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182) completed successfully on feature-branch commit fb29bb4d407b00076ac1b2563d451349af8e750f |
+| 1. Code quality | Full tests, PostgreSQL 16 integration, signed-JWT reviewer HTTP workflow, TypeScript, dependency audits, frontend build and browser acceptance | **Pass** — [CI #47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082) completed successfully on feature-branch commit 1e7ce5bf645a0162dd7002c17b17edac35523649 |
 | 2. Product demonstration | Offline local UI with bundled fictional fixtures, persistent synthetic warning, no polling API requests and live Grok action disabled | **Automated pass** — desktop 1440px and mobile 390px headless Chromium acceptance; actual screenshots and browser video are captured in the CI artifact |
 | 3. Grok integration | Evidence-bounded Responses API route, bounded prompt construction, storage disabled, tools disabled, citation checks and claim-review workflow | **Implemented and CI-tested** — provider behavior has **not** been live-verified; no project API key or live request has been used |
 | 4. Evaluation harness | Synthetic cases and production prompt builder, citation/rights/race isolation checks and network-free dry-run | **Dry-run pass** — no live model output or human-scored model-quality results are claimed |
 | 5. Reviewer and database integrity | Authenticated reviewer HTTP workflow, PostgreSQL commit/rollback, concurrent review, stale-state rejection and append-only audit controls | **Pass in automated integration tests** — not presented as a deployed production reviewer console |
 | 6. Source rights and demo data | Synthetic fixtures have fictional identities, reserved .example URLs and no real-source rights claims; production gates require explicit rights scopes | **Pass for synthetic-only demo** — real-source use and scheduled ingestion remain gated |
 | 7. Application narrative and evidence | Application brief, draft answers, demo script, claim audit, evaluation plan, runbook and CI links | **Prepared** — reviewed against the current public programme page on 2026-12-07 |
-| 8. Presentation and portal review | Interactive state map, final narration asset and review of signed-in form/terms | **Demo assets prepared** — map is implemented and a 4:52 synthetic TTS narration MP3 is generated; owner review and signed-in form/terms check remain |
+| 8. Presentation and portal review | Interactive state map, final narration asset and review of signed-in form/terms | **Demo assets prepared** — map is implemented and a 4:55 synthetic TTS narration MP3 is generated; owner review and signed-in form/terms check remain |
 | 9. Submission | Final owner approval and actual signed-in submission | **Not done** — submission is not performed automatically |
 
 ## Hard gates and optional evidence
@@ -85,8 +85,8 @@ The edge limiter's `ip.src` + `cf.colo.id` characteristics are data-centre scope
 - [x] Synthetic-mode policy is extracted into pure helpers and covered by `test/synthetic-mode.test.ts`: environment parsing, API-fetch denial in synthetic mode, and Grok submission denial. The new test is part of `npm test` and passed in [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 - [x] Reviewer console displays the synthetic warning banner.
 - [x] Reviewer console now short-circuits all API reads/writes, disables refresh/decisions and displays an explicit offline guard when synthetic mode is enabled. This is a client-side demo safeguard, not a live database-isolation claim.
-- [x] Headless Chromium acceptance verifies the state-map selection/zoom/reset and offline reviewer route; it passes in [CI #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182).
-- [x] Headless Chromium screenshots demonstrate the synthetic warning on the election view at desktop/mobile widths and the explicit offline guard on the reviewer route; browser video and fresh desktop/mobile map screenshots are in the 90-day CI artifact [#47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182).
+- [x] Headless Chromium acceptance verifies the state-map selection/zoom/reset and offline reviewer route; it passes in [CI #47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082).
+- [x] Headless Chromium screenshots demonstrate the synthetic warning on the election view at desktop/mobile widths and the explicit offline guard on the reviewer route; browser video and fresh desktop/mobile map screenshots are in the 90-day CI artifact [#47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082).
 
 
 ## Application claim integrity
