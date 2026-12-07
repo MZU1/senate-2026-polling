@@ -96,7 +96,12 @@ A local owner-approved runner is prepared at `scripts/run-grok-proof.sh`. It has
 
 Run `bash scripts/run-grok-proof.sh smoke` or `bash scripts/run-grok-proof.sh evaluate` from the repository root. The script prompts for the xAI API key without echoing it and requires typing `YES` to approve the corresponding billable requests. Without the key or explicit confirmation, no request is sent. Never paste the key into source, chat or logs. No secret has been configured and no live request has been made.
 
-## 6. Before submitting
+## 6. Final presentation assets
+
+- [Final voice-over script](grok-for-builders-final-voiceover-script.md) — word-for-word narration, visual cues and claim guardrails. A five-minute synthetic TTS companion MP3 was generated for review; it is not represented as a human recording.
+- [Final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md) — local demo, evidence links and signed-in form checks.
+
+## 7. Before submitting
 
 - [ ] Record the prepared narrated walkthrough using the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md), with the synthetic-data banner visible.
 - [ ] Review the signed-in application form and current terms at the official [Grok for Builders page](https://grok.com/builders); verify the actual fields rather than assuming them.
