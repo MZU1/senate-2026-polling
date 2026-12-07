@@ -2,7 +2,7 @@
 
 An evidence-first U.S. election information project for the 2028 cycle. It combines polling records, election administration data and Grok-assisted analysis with explicit source provenance, use-rights controls and human review.
 
-> **Development status:** active development on `improve/polling-map-quality`. This is not a production election service. The application is not submitted to Grok for Builders, no live xAI API request has been made with a project key, no staging environment is active, and scheduled poll ingestion is disabled.
+> **Development status:** active development on `improve/polling-map-quality`. This is not a production election service. The application is not submitted to Grok for Builders; no live xAI API request has been made with a project key; no staging environment is active; and scheduled poll ingestion is disabled. The engineering/evidence package is prepared for owner handoff; the narrated demo recording and signed-in application form review remain.
 
 ## What the project is building
 
@@ -41,12 +41,12 @@ Key controls:
 - [Owner-approved synthetic Grok proof runner](scripts/run-grok-proof.sh) — local-only; prompts for a hidden xAI key and explicit cost approval before sending any request.
 ## Application demo plan
 
-Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073). Its 90-day artifact contains desktop/mobile screenshots, reviewer offline guard, browser video and the network-free evaluation report.
+Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Its 90-day artifact contains desktop/mobile screenshots, reviewer offline guard, browser video and the network-free evaluation report.
 
 - [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
 
 
-The application strategy is local-first: no public launch, production deployment or cloud staging is required to demonstrate the project. See the [local synthetic demo recording checklist](docs/local-synthetic-demo-recording-checklist.md), [Grok for Builders demo script](docs/grok-for-builders-demo-script.md) and [application evidence index](docs/grok-for-builders-application-index.md). Live xAI API testing remains a separate owner-approved action and must use synthetic evidence only unless exact source rights are documented.
+The application strategy is local-first: no public launch, production deployment or cloud staging is required to demonstrate the project. See the [local synthetic demo recording checklist](docs/local-synthetic-demo-recording-checklist.md), [Grok for Builders demo script](docs/grok-for-builders-demo-script.md), [final demo and submission runbook](docs/grok-for-builders-final-demo-and-submission-runbook.md) and [application evidence index](docs/grok-for-builders-application-index.md). Live xAI API testing remains optional, requires separate owner approval and must use synthetic evidence only unless exact source rights are documented.
 
 ## Safe synthetic demo mode
 
