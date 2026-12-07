@@ -41,7 +41,7 @@ Key controls:
 - [Owner-approved synthetic Grok proof runner](scripts/run-grok-proof.sh) — local-only; prompts for a hidden xAI key and explicit cost approval before sending any request.
 ## Application demo plan
 
-Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182). Its 90-day artifact contains desktop/mobile screenshots of the interactive state map, reviewer offline guard, browser video and the network-free evaluation report.
+Latest full CI, deterministic Grok dry-run and headless browser evidence: [CI #47776178082](https://github.com/MZU1/senate-2026-polling/actions/runs/47776178082). Its 90-day artifact contains desktop/mobile screenshots of the interactive state map, reviewer offline guard, browser video and the network-free evaluation report.
 
 - [Demo architecture and evidence map](docs/grok-for-builders-demo-architecture.md) — separates local UI, CI-backed engineering proof and optional live Grok evaluation.
 
