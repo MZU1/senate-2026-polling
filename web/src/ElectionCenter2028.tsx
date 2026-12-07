@@ -9,6 +9,7 @@ import { REPUBLICAN_EARLY_WINDOW_2028, REPUBLICAN_RULE_16_2028_FRAMEWORK } from 
 import type { PublicPoll } from "./public-poll";
 import { SYNTHETIC_POLL_FIXTURES } from "./synthetic-poll-fixtures";
 import { canSubmitAnalystQuestion, isSyntheticReviewMode, shouldFetchPollingApi } from "./synthetic-mode";
+import USStateMap from "./USStateMap";
 
 const C = { bg:"#080F1D", panel:"#101B2D", panel2:"#142238", line:"#24344B", ink:"#F1F4F8", muted:"#91A0B7", faint:"#64748B", gold:"#E3B45B", blue:"#75A9D8", green:"#79B99B" };
 const API_BASE = String((import.meta as any).env?.VITE_POLLING_API_BASE ?? "").replace(/\/$/, "");
@@ -196,12 +197,7 @@ export default function ElectionCenter2028() {
             <span style={{border:"1px solid "+C.line,borderRadius:30,padding:"6px 9px",color:C.gold,fontSize:10,whiteSpace:"nowrap"}}>SETUP PHASE</span>
           </div>
           <div style={{height:1,background:C.line,margin:"19px 0"}}/>
-          <div style={{minHeight:190,display:"grid",placeItems:"center",textAlign:"center",padding:20,border:"1px dashed rgba(145,160,183,.28)",borderRadius:12,background:"radial-gradient(ellipse at center,rgba(71,112,159,.10),transparent 68%)"}}>
-            <div><div style={{width:46,height:46,margin:"0 auto 13px",borderRadius:14,display:"grid",placeItems:"center",background:C.panel2,color:C.gold,fontSize:21}}>⌖</div>
-              <div style={{fontSize:14,fontWeight:650}}>Verified race map in preparation</div>
-              <p style={{maxWidth:410,color:C.muted,fontSize:12,lineHeight:1.65,margin:"7px auto 0"}}>{office==="house"?"The 2026 Census geography is for the 120th Congress (CD120), not the 2028 House. District boundaries will be added only after the appropriate 121st Congress geography and state plans are confirmed.":office==="senate"?"34 expected regular Class III seats are identified. Each state’s 2028 contest, primary calendar and ballot certification still require confirmation; special elections are tracked separately.":"National and state polling views will appear when qualifying public polls are available."}</p>
-            </div>
-          </div>
+          <USStateMap office={office} polls={publicPolls} synthetic={SYNTHETIC_MODE}/>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,marginTop:14,color:C.faint,fontSize:10}}><span>Geography: {election.geography==="congressional_district"?"Congressional district":"State + national"}</span><span>Election day: {election.electionDay}</span></div>
         </div>
         <aside style={{display:"flex",flexDirection:"column",gap:14}}>
