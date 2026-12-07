@@ -19,13 +19,13 @@ Do not describe level 1 or 2 as level 3. The absence of a live provider call is 
 
 ## Evidence to use
 
-- **Latest full code/test and browser CI:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949), on branch commit ca9dce2700742d3fce985543733c3556fb3a97de. The run passed.
+- **Latest full code/test and browser CI:** [run #47773082182](https://github.com/MZU1/senate-2026-polling/actions/runs/47773082182), on branch commit fb29bb4d407b00076ac1b2563d451349af8e750f. The run passed.
 - **Browser demo evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949). Use its actual CI artifact for desktop/mobile screenshots, the reviewer offline-guard screenshot and a brief automated browser capture (about three seconds, not a narrated walkthrough). Check the artifact's expiry before relying on it; GitHub workflow artifacts are time-limited.
 - **Previous browser acceptance checkpoint:** [run #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073).
 - **Source-rights and prompt-injection verification:** [run #47698866015](https://github.com/MZU1/senate-2026-polling/actions/runs/47698866015).
 - **PostgreSQL and authenticated reviewer HTTP evidence:** [run #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949).
 
-The latest full CI run is the primary link. Older links are supporting history, not substitutes for the latest run.
+The latest full CI run is the primary link. It passed the full test suite, type check, dependency audits, frontend build and Chromium browser acceptance, including state-map selection, zoom/reset, quick-select, desktop/mobile overflow, zero API requests and zero uncaught browser errors. Its 90-day artifact contains fresh desktop/mobile screenshots and a short browser capture. Older links are supporting history, not substitutes for the latest run.
 
 ## Interactive map implementation
 
@@ -33,7 +33,7 @@ The state map uses state outlines derived from the `us-atlas` Census cartographi
 
 ## Visual evidence review
 
-The downloaded CI artifact was inspected: the 1440px desktop screenshot and 390px mobile screenshot both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The interactive state map now renders all 50 states and DC from the Census-derived us-atlas state geometry. It supports state selection, keyboard access, wheel zoom, drag pan, touch pinch zoom, reset controls and a quick-select state strip. It uses neutral map fills: selection is highlighted, but no partisan lean or outcome is inferred. State-level poll counts are shown only when matching records are present; synthetic records are explicitly labelled. Congressional district boundaries remain intentionally absent pending confirmation of 121st Congress geography.
+The downloaded CI artifact from run #47773082182 was inspected: the 1440px desktop screenshot shows the full map and selected New Hampshire panel; the 390px mobile screenshot shows the responsive map and state quick-select strip. Both display the persistent synthetic-data banner and readable fictional poll labels; the reviewer screenshot explicitly states that the API is disabled and no review data is loaded. The mobile page is vertically long but has no horizontal overflow in the automated 390px acceptance. The interactive state map now renders all 50 states and DC from the Census-derived us-atlas state geometry. It supports state selection, keyboard access, wheel zoom, drag pan, touch pinch zoom, reset controls and a quick-select state strip. It uses neutral map fills: selection is highlighted, but no partisan lean or outcome is inferred. State-level poll counts are shown only when matching records are present; synthetic records are explicitly labelled. Congressional district boundaries remain intentionally absent pending confirmation of 121st Congress geography.
 
 ## Four-to-five-minute narrated walkthrough
 
