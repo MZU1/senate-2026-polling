@@ -87,7 +87,7 @@ The project will be presented through a local browser demo using bundled fiction
 - Claim extraction is heuristic; citation-ID membership is not proof of semantic support.
 - No Grok-generated claim is automatically approved or published.
 
-## Manual live Grok proof (prepared, not run)
+## Optional live Grok proof (prepared, not run)
 
 A local owner-approved runner is prepared at `scripts/run-grok-proof.sh`. It has two modes:
 
@@ -98,14 +98,13 @@ Run `bash scripts/run-grok-proof.sh smoke` or `bash scripts/run-grok-proof.sh ev
 
 ## 6. Before submitting
 
-- [ ] Review the signed-in application form at the official [Grok for Builders page](https://grok.com/builders); do not assume unpublished eligibility criteria or form fields.
-- [ ] Recheck current program details and model/API compatibility.
-- [ ] Decide whether to configure a project xAI API key for a controlled live test; never paste or commit the key.
-- [ ] If a live API test is approved, run only against synthetic or explicitly cleared evidence and record the exact model/version.
-- [x] Headless Chromium screenshots and browser video captured in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); retrieve the `local-synthetic-demo-browser-evidence` artifact.
-- [ ] Prepare a short narrated architecture/evidence walkthrough with the synthetic-data banner visible.
-- [ ] Verify all CI links point to successful runs on the latest relevant commits.
+- [ ] Record the prepared narrated walkthrough using the [final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md), with the synthetic-data banner visible.
+- [ ] Review the signed-in application form and current terms at the official [Grok for Builders page](https://grok.com/builders); verify the actual fields rather than assuming them.
+- [ ] Reconcile the final answers with the application claim audit; do not claim a live xAI request, live model results, real user adoption, production deployment or real poll coverage that has not been verified.
+- [ ] Verify the primary CI link points to a successful run and retrieve the actual screenshot/video artifact.
 - [ ] Keep submission separate from merge, deployment and public launch.
+
+A live xAI API test is optional and is not a submission gate. If one is later approved, use only synthetic or explicitly cleared evidence and record the exact model/version.
 
 ## 7. Official program and API references
 
