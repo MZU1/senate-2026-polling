@@ -1,6 +1,6 @@
 # Application claim audit — Grok for Builders
 
-**Status:** internal review; not submitted.  
+**Status:** evidence audit complete for owner handoff; not submitted. Last reviewed 2026-12-07.  
 **Reviewed against:** `improve/polling-map-quality` documentation and CI evidence as of 2026-12-06.  
 **Purpose:** ensure every statement in the application packet is traceable to implemented code, automated tests or an explicitly labelled plan.
 
@@ -38,18 +38,19 @@
 ## 3. Application packet consistency checklist
 
 - [x] Application brief distinguishes implementation, CI evidence and remaining work.
-- [x] Draft answers state that no live xAI API request has been made.
+- [x] Draft answers state that no live xAI API request has been made and do not treat it as a hard application gate.
 - [x] Demo script labels the election UI synthetic mode as offline and disables live Grok.
-- [x] Readiness gate remains NOT READY TO SUBMIT.
+- [x] Readiness gate distinguishes automated evidence from live provider behavior and lists the final owner-side recording/form checks.
 - [x] Source rights audit distinguishes source discovery from permission to store, display, use as model input or automate retrieval.
 - [x] Staging runbook says no service, Access app, DNS, secret or database has been provisioned.
 - [x] Staging preflight sheet separates preparation from activation and records stop/rollback conditions.
 - [x] The offline demo uses only fictional synthetic fixtures; fixture-integrity tests and the browser CI run verify the synthetic-only path. If real poll content is later proposed, verify explicit internal-storage and model-input rights first.
 - [ ] A live synthetic xAI request is completed with owner approval and recorded model ID.
-- [ ] Controlled model evaluation is run and human-scored.
-- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a manual narrated walkthrough remains open.
+- [x] Network-free evaluation dry-run is covered by CI.
+- [ ] Optional live model evaluation and human scoring; not required for the synthetic-only Builders application package and not claimed as completed.
+- [x] Headless Chromium acceptance confirms the offline synthetic UI and desktop/mobile warning in [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a manual narrated walkthrough remains an owner-side recording action.
 - [x] Reviewer offline guard is verified in headless browser acceptance [CI #47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); actual reviewer/database safeguards are shown through passing PostgreSQL/reviewer HTTP CI evidence. Do not imply the client-side flag creates a synthetic database.
-- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a narrated application walkthrough remains open.
+- [x] Actual Vite-dev-server desktop/mobile screenshots and a short browser video are captured in CI artifact [#47716747073](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073); a narrated application walkthrough remains an owner-side recording action.
 - [ ] Final signed-in application form is checked against current program requirements and approved by the owner.
 
 ## 4. CI evidence baseline
@@ -67,3 +68,7 @@ Lead with the engineering contribution, not coverage claims:
 > U.S. Election Center 2028 implements a Grok integration designed as an evidence-bounded synthesis layer for election analysis. Deterministic server-side gates decide which poll records may enter the model context; source rights, factual review and public display remain separate decisions. Generated claims are auditable and require human review. The project includes PostgreSQL-backed concurrency and audit tests, a reproducible synthetic evaluation harness and a browser-verified offline synthetic demo. Live provider behavior remains unverified pending an owner-approved synthetic API test; cloud staging is intentionally outside the current application scope.
 
 This narrative is accurate only while the project remains in its current state. Update it when new live evidence is collected, and retain the distinction between code implementation, CI verification and deployed behavior.
+
+
+- [x] Final timed narration and signed-in form review checklist added in [the final demo and submission runbook](grok-for-builders-final-demo-and-submission-runbook.md).
+- [x] Current public programme page rechecked on 2026-12-07; no published detailed selection rubric or live-API submission prerequisite was found.
