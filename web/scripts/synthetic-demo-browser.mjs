@@ -56,6 +56,22 @@ try {
   await page.getByText("SYNTHETIC FIXTURES · NOT REAL POLLING").waitFor();
   await page.getByText("SYNTHETIC FIXTURE · NOT A REAL POLL").first().waitFor();
 
+  // Exercise the real interactive state map in the offline demo.
+  const arizona = page.getByRole("button", { name: "Arizona, AZ" });
+  await arizona.waitFor();
+  assert.equal(await page.locator("[data-state-path]").count(), 51, "Map must render 50 states and DC");
+  await arizona.click();
+  assert.equal(await arizona.getAttribute("aria-pressed"), "true", "Arizona should become the selected state");
+  await page.getByText("Arizona", { exact: true }).last().waitFor();
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  await zoomIn.click();
+  assert.match(await page.locator(".usc-map svg g").getAttribute("transform"), /scale\(1\.22\)/, "Zoom button should change map scale");
+  await page.getByRole("button", { name: "Reset map view" }).click();
+  assert.match(await page.locator(".usc-map svg g").getAttribute("transform"), /scale\(1\)/, "Reset should restore map scale");
+  const newHampshire = page.getByRole("button", { name: "Select New Hampshire" });
+  await newHampshire.click();
+  assert.equal(await page.getByRole("button", { name: "New Hampshire, NH" }).getAttribute("aria-pressed"), "true", "Quick-select should update the selected state");
+
   const grokButton = page.getByRole("button", { name: "Analyze with Grok" });
   assert.equal(await grokButton.isDisabled(), true, "Grok submit button must be disabled in offline synthetic mode");
 
