@@ -3,7 +3,7 @@
 **Project:** U.S. Election Center 2028  
 **Reviewed:** 2026-12-07  
 **Working branch:** improve/polling-map-quality  
-**Disposition:** engineering evidence assembled; ready for owner recording and signed-in form review; not submitted
+**Disposition:** interactive state map and synthetic narration asset prepared; ready for owner review and signed-in form check; not submitted
 
 ## Purpose and truthful status
 
@@ -37,7 +37,7 @@ The downloaded CI artifact was inspected: the 1440px desktop screenshot and 390p
 
 ## Four-to-five-minute narrated walkthrough
 
-The revised word-for-word voice-over is maintained in [the final narration script](grok-for-builders-final-voiceover-script.md). Use the generated companion narration file only as clearly disclosed synthetic narration, not as a human recording.
+The word-for-word voice-over is maintained in [the final narration script](grok-for-builders-final-voiceover-script.md). A 4:52 English (US) synthetic text-to-speech MP3 has been generated and supplied alongside this handoff. It is a finished narration asset, but it must be disclosed as synthetic; it is not a human voice recording.
 
 Use the actual local synthetic build for the product portion and the GitHub Actions run page/artifacts for engineering proof. The reviewed screenshots show a clear synthetic-data banner and a polished responsive dark interface. The map is now an implemented interactive state-level map. Do not claim that congressional district or county-level maps are implemented; those remain gated on authoritative 121st Congress geography and validated source data. Keep the synthetic warning visible whenever fixture data is on screen.
 
@@ -106,7 +106,8 @@ Use the actual local synthetic build for the product portion and the GitHub Acti
 - [ ] Keep the branch/commit and run ID visible in the evidence notes.
 - [ ] Do not show credentials, tokens, private reviewer data, secrets or private source-permission documents.
 - [ ] Do not add a mock Grok response and describe it as a real provider response.
-- [ ] Save the narrated recording as a non-secret local file and add its location/link to the application evidence index only after it exists.
+- [x] Generate and listen-check the 4:52 synthetic TTS narration MP3; it is supplied separately from the repository.
+- [ ] Owner reviews the MP3 and confirms whether synthetic narration is acceptable for the application, or records a human voice-over instead.
 
 ## Final application form review
 
@@ -125,6 +126,6 @@ Before using the signed-in form:
 
 ## Decision and boundaries
 
-**Current handoff:** the technical evidence and application content are assembled; the owner still needs to record the narrated walkthrough and review the signed-in form. The application has not been submitted.
+**Current handoff:** the interactive state map and synthetic narration asset are prepared. The owner still needs to review the narration/demo and the signed-in form/terms. The application has not been submitted.
 
 A paid/live xAI API test is optional and is not a hard gate. No API key is configured or used. No public deployment, staging activation, source permission outreach, PR, squash merge, main update or application submission is performed by this runbook.
