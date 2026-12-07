@@ -17,7 +17,7 @@
 
 ## 0:00–0:35 — The problem
 
-**Show:** U.S. Election Center 2028 map and election selector. If the demo uses fixtures, the persistent synthetic-data banner must be visible before any data is shown. Do not imply that the current build has live 2028 polling.
+**Show:** the election overview and President/Senate/House selector. The Senate map panel is currently labelled as in preparation; do not claim a finished interactive state map. If the demo uses fixtures, the persistent synthetic-data banner must be visible before any data is shown. Do not imply that the current build has live 2028 polling.
 
 **Say:**  
 “Election data is scattered across pollsters, state election authorities, candidate filings and party calendars. The hard part is not just summarizing information. It is keeping polls, forecasts, candidate registration, ballot access, source rights and AI-generated interpretation separate. This project makes those distinctions explicit.”
@@ -78,7 +78,7 @@
 
 ## Evidence links to show
 
-- [Headless Chromium local synthetic demo screenshots/video and offline reviewer guard — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)
+- [Headless Chromium local synthetic demo screenshots and brief browser capture — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47717070949)
 - [Latest full code/test, deterministic Grok dry-run and browser acceptance — CI #47717070949](https://github.com/MZU1/senate-2026-polling/actions/runs/47716747073)
 - [Earlier full CI run #464](https://github.com/MZU1/senate-2026-polling/actions/runs/47695256429)
 - [Rights-scope migration and full verification CI #e917](https://github.com/MZU1/senate-2026-polling/actions/runs/47698660865)
